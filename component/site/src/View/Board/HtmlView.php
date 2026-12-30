@@ -9,10 +9,12 @@
 namespace KoelmanLabs\Component\Corkwall\Site\View\Board;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
 
@@ -39,6 +41,11 @@ class HtmlView extends BaseHtmlView
     /** The note that the actions are for, see default_actions.php. */
     protected ?object $note = null;
 
+    protected MessageButton $messageButton;
+
+    /** The note that a link points to, or 0. */
+    protected int $target = 0;
+
     protected string $search = '';
 
     protected string $topic = '';
@@ -62,7 +69,7 @@ class HtmlView extends BaseHtmlView
         $total = $model->countNotes($this->board, $this->search, $this->topic);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
-        $start = min($input->get->getUint('start', 0), max(0, $total - 1));
+        $start = min($input->get->getUint('start', $this->findTarget($model, $input->get->getUint('noteid', 0))), max(0, $total - 1));
         $start -= $start % $limit;
 
         $this->pagination = new Pagination($total, $start, $limit);
@@ -72,6 +79,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->notes       = $model->getNotes($this->board, $start, $this->search, $this->topic);
+        $this->messageButton = new MessageButton($user, $this->board);
         $this->inColumns   = $this->search !== '' || $this->topic !== '';
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
@@ -93,5 +101,30 @@ class HtmlView extends BaseHtmlView
         $document->addScriptOptions('com_corkwall', ['move' => Uri::base(true) . '/index.php?option=com_corkwall&task=note.move&format=json']);
 
         parent::display($tpl);
+    }
+
+    /** A link in a message can point to one note. Returns where its page starts. */
+    private function findTarget(BoardModel $model, int $id): int
+    {
+        // Searching starts a new list.
+        if (!$id || $this->search !== '' || $this->topic !== '') {
+            return 0;
+        }
+
+        try {
+            $note = $model->getNote($id);
+        } catch (\RuntimeException) {
+            $note = null;
+        }
+
+        if (!$note || (int) $note->board_id !== (int) $this->board->id || !$model->isVisible($this->board, $note)) {
+            Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+
+            return 0;
+        }
+
+        $this->target = $id;
+
+        return $model->findStart($this->board, $note);
     }
 }

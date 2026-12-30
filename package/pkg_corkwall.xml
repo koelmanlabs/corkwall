@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="package" method="upgrade">
+	<name>PKG_CORKWALL</name>
+	<packagename>corkwall</packagename>
+	<creationDate>2026-12</creationDate>
+	<author>Koelman Labs</author>
+	<copyright>(C) 2026 Koelman Labs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>@VERSION@</version>
+	<description>PKG_CORKWALL_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
+	<blockChildUninstall>true</blockChildUninstall>
+	<files>
+		<file type="component" id="com_corkwall">com_corkwall.zip</file>
+		<file type="plugin" id="corkwall" group="system">plg_system_corkwall.zip</file>
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/pkg_corkwall.sys.ini</language>
+		<language tag="nl-NL">nl-NL/pkg_corkwall.sys.ini</language>
+	</languages>
+</extension>

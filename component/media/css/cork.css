@@ -64,3 +64,5 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }
 .is-columns .corkwall-pin { display: none; }
 .is-columns .corkwall-text { max-height: none; }
+.corkwall-note .corkwall-write a { color: #12406f; }
+.corkwall-note.is-target { z-index: 1; }

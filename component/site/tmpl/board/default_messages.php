@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
 <?php else : ?>
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>
-			<li class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?>">
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
 				<div class="corkwall-message-head">
 					<?php if ($note->author) : ?>
 						<span class="corkwall-initial" aria-hidden="true"><?php echo $this->escape(mb_strtoupper(mb_substr($note->author, 0, 1))); ?></span>

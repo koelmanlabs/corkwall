@@ -7,7 +7,7 @@
 			<option value="1">JPUBLISHED</option>
 			<option value="0">COM_CORKWALL_STATE_PENDING</option>
 		</field>
-		<field name="board_id" type="sql" label="COM_CORKWALL_FIELD_BOARD" query="SELECT id AS value, title AS text FROM #__corkwall_boards ORDER BY title" class="js-select-submit-on-change">
+		<field name="board_id" type="sql" value_field="text" label="COM_CORKWALL_FIELD_BOARD" query="SELECT id AS value, title AS text FROM #__corkwall_boards ORDER BY title" class="js-select-submit-on-change">
 			<option value="">COM_CORKWALL_SELECT_BOARD</option>
 		</field>
 	</fields>

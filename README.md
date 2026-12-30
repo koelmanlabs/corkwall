@@ -13,7 +13,7 @@ Early test version. Do not use it on a live site yet.
 
 Joomla 5.4 or 6, PHP 8.1 or later, MySQL/MariaDB or PostgreSQL.
 
-Tested on Joomla 6.2.2 with PHP 8.3 and PostgreSQL 16, without the backward compatibility plugin. Not tested yet: Joomla 5.4, MySQL/MariaDB, and dragging with a finger on a real phone.
+Tested on Joomla 6.2.2 with PHP 8.3, MariaDB 10.11 and PostgreSQL 16. Not tested yet: Joomla 5.4, MySQL itself, and dragging with a finger on a real phone.
 
 ## Start
 
@@ -23,9 +23,18 @@ Tested on Joomla 6.2.2 with PHP 8.3 and PostgreSQL 16, without the backward comp
 
 After a new installation, registered users may post notes and delete their own. Change this in the options, or for each board in its permissions. If guests may post, set a captcha in the options or in the Global Configuration of Joomla.
 
-## Update from 0.1.0
+## Private messages with uddeIM
 
-Install the new package over the old one. Existing boards stay cork boards.
+With uddeIM 6, a note of another user has the link **Send a message**. The message starts with a link back to the note. If the chat window of uddeIM is on, the link opens the chat.
+
+- Turn the button off in the options of CorkWall.
+- Boards that hide the author have no button.
+- The plugin **System - CorkWall** makes the link to the note. The package turns it on.
+- The chat window only appears if uddeIM allows it: **Integration > Other extensions may read messages**.
+
+## Update from 0.1.0 or 0.2.0
+
+Install the new package over the old one. Boards from 0.1.0 stay cork boards.
 
 ## Build
 

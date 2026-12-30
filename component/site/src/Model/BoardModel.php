@@ -57,6 +57,7 @@ class BoardModel extends FormModel
         $query = $this->visibleNotes($board, $search, $topic)
             ->select('a.*')
             ->select($db->quoteName('u.name', 'user_name'))
+            ->select('CASE WHEN ' . $db->quoteName('u.block') . ' = 0 THEN 1 ELSE 0 END AS ' . $db->quoteName('user_active'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
             ->order($db->quoteName('a.created') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
 
@@ -74,6 +75,33 @@ class BoardModel extends FormModel
     public function countNotes(object $board, string $search = '', string $topic = ''): int
     {
         return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $search, $topic)->select('COUNT(*)'))->loadResult();
+    }
+
+    /** If the current user can see this note on the board. */
+    public function isVisible(object $board, object $note): bool
+    {
+        $id    = (int) $note->id;
+        $query = $this->visibleNotes($board, '', '')->select('COUNT(*)')
+            ->where($this->getDatabase()->quoteName('a.id') . ' = :note')
+            ->bind(':note', $id, ParameterType::INTEGER);
+
+        return (bool) $this->getDatabase()->setQuery($query)->loadResult();
+    }
+
+    /** Where the page with this note starts. */
+    public function findStart(object $board, object $note): int
+    {
+        $db      = $this->getDatabase();
+        $id      = (int) $note->id;
+        $created = (string) $note->created;
+        $query   = $this->visibleNotes($board, '', '')->select('COUNT(*)')
+            ->where('(' . $db->quoteName('a.created') . ' > :after OR (' . $db->quoteName('a.created') . ' = :same AND ' . $db->quoteName('a.id') . ' > :note))')
+            ->bind(':after', $created)
+            ->bind(':same', $created)
+            ->bind(':note', $id, ParameterType::INTEGER);
+        $newer = (int) $db->setQuery($query)->loadResult();
+
+        return $newer - $newer % (int) $board->per_page;
     }
 
     public function isFull(object $board): bool

@@ -51,7 +51,7 @@ const makeMovable = (root, wall, note) => {
     const onPin = event.target.closest('[data-corkwall-move]');
 
     // With a finger only the pin moves the note, so the page can still scroll.
-    if (event.button || root.classList.contains('is-columns') || event.target.closest('form') || (event.pointerType !== 'mouse' && !onPin)) return;
+    if (event.button || root.classList.contains('is-columns') || event.target.closest('form, a') || (event.pointerType !== 'mouse' && !onPin)) return;
 
     const [x, y] = position(note);
     drag = { x, y, left: event.clientX, top: event.clientY };

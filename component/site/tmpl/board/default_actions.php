@@ -12,7 +12,12 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
+
+$message = $this->messageButton->getAttributes($this->note);
 ?>
+<?php if ($message !== null) : ?>
+	<p class="corkwall-write"><a <?php echo $message; ?>><?php echo Text::_('COM_CORKWALL_WRITE'); ?><span class="visually-hidden"> <?php echo Text::sprintf('COM_CORKWALL_WRITE_TO', $this->escape($this->note->author)); ?></span></a></p>
+<?php endif; ?>
 <?php if ($this->note->canDelete || (!$this->note->state && $this->canModerate)) : ?>
 	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions">
 		<?php if (!$this->note->state && $this->canModerate) : ?>

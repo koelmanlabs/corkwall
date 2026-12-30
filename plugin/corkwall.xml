@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>plg_system_corkwall</name>
+	<creationDate>2026-12</creationDate>
+	<author>Koelman Labs</author>
+	<copyright>(C) 2026 Koelman Labs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>@VERSION@</version>
+	<description>PLG_SYSTEM_CORKWALL_XML_DESCRIPTION</description>
+	<namespace path="src">KoelmanLabs\Plugin\System\Corkwall</namespace>
+	<files>
+		<folder>language</folder>
+		<folder plugin="corkwall">services</folder>
+		<folder>src</folder>
+	</files>
+</extension>

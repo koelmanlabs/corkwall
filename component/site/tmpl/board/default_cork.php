@@ -25,7 +25,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page);
 	<?php endif; ?>
 	<ul class="corkwall-wall corkwall-bg-<?php echo $this->escape($this->board->background); ?>" style="--corkwall-height:<?php echo $height; ?>rem;--corkwall-full:<?php echo $full; ?>rem">
 		<?php foreach ($this->notes as $note) : ?>
-			<li class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $note->state ? '' : ' is-pending'; ?>"
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>"
 				style="--x:<?php echo (int) $note->pos_x; ?>;--y:<?php echo (int) $note->pos_y; ?>;--tilt:<?php echo ($note->id * 7) % 7 - 3 + ($note->id % 5) - 2; ?>deg"
 				data-id="<?php echo (int) $note->id; ?>" data-x="<?php echo (int) $note->pos_x; ?>" data-y="<?php echo (int) $note->pos_y; ?>"<?php echo $note->canMove && !$this->inColumns ? ' data-movable' : ''; ?>>
 				<?php if ($note->canMove && !$this->inColumns) : ?>
