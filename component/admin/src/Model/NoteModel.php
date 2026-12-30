@@ -9,9 +9,11 @@
 namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
 \defined('_JEXEC') or die;
 
@@ -21,12 +23,34 @@ class NoteModel extends AdminModel
 
     protected $text_prefix = 'COM_CORKWALL';
 
+    /** Only a user who may approve notes on the board decides about these. */
+    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name'];
+
     public function getForm($data = [], $loadData = true)
     {
         $form = $this->loadForm('com_corkwall.note', 'note', ['control' => 'jform', 'load_data' => $loadData]);
 
-        if ($form && $loadData && !$this->getItem()->photo) {
+        if (!$form) {
+            return false;
+        }
+
+        if ($loadData && !$this->getItem()->photo) {
             $form->removeField('remove_photo');
+        }
+
+        $current = $this->getTable();
+        $current->load((int) ($data['id'] ?? $form->getValue('id')));
+        $boardId = (int) $current->board_id;
+        $form->setFieldAttribute('board_id', 'query', $this->getBoardQuery($boardId));
+
+        $target  = (int) ($data['board_id'] ?? $boardId);
+
+        // The same rule as in save(), which has the last word.
+        if (($boardId && !$this->allowed('core.edit.state', $boardId)) || !$this->allowed('core.edit.state', $target)) {
+            foreach (self::MODERATOR_FIELDS as $field) {
+                $form->setFieldAttribute($field, 'disabled', 'true');
+                $form->setFieldAttribute($field, 'filter', 'unset');
+            }
         }
 
         return $form;
@@ -44,7 +68,18 @@ class NoteModel extends AdminModel
         $id      = (int) ($data['id'] ?? 0);
         $waited  = $this->getWaiting([$id]);
         $current = $this->getTable();
-        $current->load($id);
+
+        if ($id && !$current->load($id)) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_RECORD'));
+
+            return false;
+        }
+
+        $data = $this->checkPermissions($data, $current);
+
+        if ($data === null) {
+            return false;
+        }
 
         if (!empty($data['remove_photo'])) {
             $data['photo'] = '';
@@ -59,9 +94,68 @@ class NoteModel extends AdminModel
         }
 
         // A date that the administrator chose in the form stays.
-        $this->approve($waited, (string) $current->publish_down !== (string) ($data['publish_down'] ?? ''));
+        $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
 
         return true;
+    }
+
+    /** The data that the current user may store, or null. The form can be changed in the browser. */
+    private function checkPermissions(array $data, NoteTable $current): ?array
+    {
+        $from  = (int) $current->board_id;
+        $to    = (int) ($data['board_id'] ?? $from);
+        $board = $this->getTable('Board');
+
+        if (!$board->load($to)) {
+            $this->setError(Text::_('COM_CORKWALL_ERROR_BOARD_NOT_FOUND'));
+
+            return null;
+        }
+
+        if (($current->id && !$this->allowed('core.edit', $from)) || ($to !== $from && !$this->allowed('core.create', $to))) {
+            $this->setError(Text::_('COM_CORKWALL_ERROR_BOARD_PERMISSION'));
+
+            return null;
+        }
+
+        $data['board_id'] = $to;
+
+        $moderator = $this->allowed('core.edit.state', $to) && (!$current->id || $this->allowed('core.edit.state', $from));
+
+        if (!$moderator) {
+            $data = array_diff_key($data, array_flip(self::MODERATOR_FIELDS));
+        }
+
+        if (!$current->id) {
+            // The same as for a note from the site.
+            $visible = $moderator || !$board->approval;
+            $data   += ['state' => $visible ? 1 : 0, 'publish_down' => $visible ? $board->getExpiry() : null];
+        } elseif (!$moderator && $to !== $from && $board->approval) {
+            $data['state'] = min(0, (int) $current->state);
+        }
+
+        return $data;
+    }
+
+    private function allowed(string $action, int $boardId): bool
+    {
+        return (bool) $this->getCurrentUser()->authorise($action, $boardId ? 'com_corkwall.board.' . $boardId : 'com_corkwall');
+    }
+
+    /** The boards that the current user can choose in the form. */
+    private function getBoardQuery(int $current): string
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_boards'));
+        $ids   = array_map('intval', $db->setQuery($query)->loadColumn());
+        $ids   = array_filter($ids, fn (int $id) => $id === $current || $this->allowed('core.create', $id));
+
+        return (string) $db->getQuery(true)
+            ->select([$db->quoteName('id', 'value'), $db->quoteName('title', 'text')])
+            ->from($db->quoteName('#__corkwall_boards'))
+            ->where($db->quoteName('id') . ' IN (' . implode(',', $ids ?: [0]) . ')')
+            ->where('(' . $db->quoteName('state') . ' <> -2 OR ' . $db->quoteName('id') . ' = ' . $current . ')')
+            ->order($db->quoteName('title'));
     }
 
     public function publish(&$pks, $value = 1)

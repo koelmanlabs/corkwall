@@ -16,6 +16,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
 
 \defined('_JEXEC') or die;
@@ -61,15 +62,16 @@ class HtmlView extends BaseHtmlView
         $model = $this->getModel();
         $user  = $this->getCurrentUser();
 
-        $this->board       = $model->getBoard($app->getInput()->getInt('id'));
+        $this->board       = $model->getBoard(Request::int($app->getInput(), 'id'));
         $input        = $app->getInput();
-        $this->search = mb_substr(trim($input->get->getString('search', '')), 0, 100);
-        $this->topic  = trim($input->get->getString('topic', ''));
+        $this->search = mb_substr(Request::string($input->get, 'search'), 0, 100);
+        $this->topic  = Request::string($input->get, 'topic');
 
         $total = $model->countNotes($this->board, $this->search, $this->topic);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
-        $start = min($input->get->getUint('start', $this->findTarget($model, $input->get->getUint('noteid', 0))), max(0, $total - 1));
+        $start = max(0, Request::int($input->get, 'start', $this->findTarget($model, Request::int($input->get, 'noteid'))));
+        $start = min($start, max(0, $total - 1));
         $start -= $start % $limit;
 
         $this->pagination = new Pagination($total, $start, $limit);

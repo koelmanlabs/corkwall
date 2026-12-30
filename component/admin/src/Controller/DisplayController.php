@@ -8,6 +8,7 @@
 
 namespace KoelmanLabs\Component\Corkwall\Administrator\Controller;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 
 \defined('_JEXEC') or die;
@@ -15,4 +16,17 @@ use Joomla\CMS\MVC\Controller\BaseController;
 class DisplayController extends BaseController
 {
     protected $default_view = 'boards';
+
+    /** The task "edit" checks the permission. Without it, a form does not open. */
+    public function display($cachable = false, $urlparams = [])
+    {
+        $view = $this->input->getCmd('view');
+        $id   = (int) $this->input->getInt('id');
+
+        if ($id && \in_array($view, ['board', 'note'], true) && !$this->checkEditId('com_corkwall.edit.' . $view, $id)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        return parent::display($cachable, $urlparams);
+    }
 }

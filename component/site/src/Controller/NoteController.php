@@ -17,6 +17,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
 
 \defined('_JEXEC') or die;
@@ -28,13 +29,14 @@ class NoteController extends BaseController
         $this->checkToken();
 
         $model = $this->board();
-        $board = $model->getBoard($this->input->post->getInt('board_id'));
+        $board = $model->getBoard(Request::int($this->input->post, 'board_id'));
 
         if (!Permissions::create($this->app->getIdentity(), $board)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $data = $this->input->post->get('jform', [], 'array');
+        // Each field has one value. A changed form can send lists.
+        $data = array_filter($this->input->post->get('jform', [], 'array'), 'is_scalar');
 
         if ($model->isFull($board)) {
             $this->back($board, 'COM_CORKWALL_ERROR_BOARD_FULL', 'warning', $data);
@@ -128,8 +130,8 @@ class NoteController extends BaseController
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
-            $note->pos_x = $this->input->post->getInt('x');
-            $note->pos_y = $this->input->post->getInt('y');
+            $note->pos_x = Request::int($this->input->post, 'x');
+            $note->pos_y = Request::int($this->input->post, 'y');
             $note->check();
             $note->store();
 
@@ -161,7 +163,7 @@ class NoteController extends BaseController
     private function boardAndNote(): array
     {
         $model = $this->board();
-        $note  = $model->getNote($this->input->post->getInt('id'));
+        $note  = $model->getNote(Request::int($this->input->post, 'id'));
 
         return [$model->getBoard((int) $note->board_id), $note];
     }
@@ -172,10 +174,10 @@ class NoteController extends BaseController
         $this->app->setUserState('com_corkwall.note.data', $data);
 
         $query = array_filter([
-            'Itemid' => $this->input->getInt('Itemid'),
-            'start'  => $this->input->post->getUint('start'),
-            'search' => $this->input->post->getString('search'),
-            'topic'  => $this->input->post->getString('topic'),
+            'Itemid' => Request::int($this->input, 'Itemid'),
+            'start'  => max(0, Request::int($this->input->post, 'start')),
+            'search' => Request::string($this->input->post, 'search'),
+            'topic'  => Request::string($this->input->post, 'topic'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);

@@ -64,6 +64,11 @@ class NoteTable extends Table
 
     public function check()
     {
+        // A changed form can send lists.
+        foreach (['text', 'topic', 'author_name'] as $field) {
+            $this->$field = \is_array($this->$field) ? '' : $this->$field;
+        }
+
         // The text is stored as the author typed it, also with < and >. So every page has to escape it.
         // A browser counts a new line as one character.
         $text       = str_replace("\r\n", "\n", mb_scrub((string) $this->text, 'UTF-8'));
