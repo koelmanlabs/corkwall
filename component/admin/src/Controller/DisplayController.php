@@ -15,7 +15,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 
 class DisplayController extends BaseController
 {
-    protected $default_view = 'boards';
+    protected $default_view = 'dashboard';
 
     /** The task "edit" checks the permission. Without it, a form does not open. */
     public function display($cachable = false, $urlparams = [])
