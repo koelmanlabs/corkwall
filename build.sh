@@ -6,15 +6,26 @@ version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' component/corkwall.xml)
 mkdir -p build
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp -R component system task cb package "$work"
-for part in component system task cb package; do cp LICENSE.txt "$work/$part/"; done
-sed -i "s/@VERSION@/$version/" "$work/system/corkwall.xml" "$work/task/corkwall.xml" "$work/cb/cbcorkwall.xml" "$work/package/pkg_corkwall.xml"
+cp -R component system task privacy cb package "$work"
+for part in component system task privacy cb package; do cp LICENSE.txt "$work/$part/"; done
+sed -i "s/@VERSION@/$version/" "$work/system/corkwall.xml" "$work/task/corkwall.xml" "$work/privacy/corkwall.xml" "$work/cb/cbcorkwall.xml" "$work/package/pkg_corkwall.xml"
 (cd "$work/component" && zip -qr ../package/com_corkwall.zip .)
-for group in system task; do (cd "$work/$group" && zip -qr "../package/plg_${group}_corkwall.zip" .); done
+for group in system task privacy; do (cd "$work/$group" && zip -qr "../package/plg_${group}_corkwall.zip" .); done
 rm -f "build/pkg_corkwall-$version.zip"
 out="$PWD/build/pkg_corkwall-$version.zip"
 (cd "$work/package" && zip -qr "$out" .)
 echo "build/pkg_corkwall-$version.zip"
+# The file that tells Joomla about this version. Add it to the release on GitHub.
+sha=$(sha512sum "$out" | cut -d' ' -f1)
+# Joomla offers a version that is not stable only to sites that ask for it.
+case "$version" in
+	*-alpha*) stability=alpha ;;
+	*-beta*) stability=beta ;;
+	*-rc*) stability=rc ;;
+	*) stability=stable ;;
+esac
+sed "s/@VERSION@/$version/g; s/@SHA512@/$sha/; s/@STABILITY@/$stability/" update.xml > build/pkg_corkwall-update.xml
+echo "build/pkg_corkwall-update.xml"
 # Community Builder installs its own plugins, so this one is separate.
 rm -f "build/plug_cbcorkwall-$version.zip"
 out="$PWD/build/plug_cbcorkwall-$version.zip"

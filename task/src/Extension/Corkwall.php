@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -19,18 +19,22 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 
 \defined('_JEXEC') or die;
 
-/** Scheduled task: tells authors with uddeIM that their note disappears soon. */
+/** Scheduled task: deletes notes that expired long ago, and tells authors with uddeIM that their note disappears soon. */
 final class Corkwall extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
     use TaskPluginTrait;
 
+    /** The rest goes the next day, so one run does not take too long. */
+    private const MAX_DELETE = 1000;
+
     private const TASKS_MAP = [
-        'corkwall.expiring' => ['langConstPrefix' => 'PLG_TASK_CORKWALL_EXPIRING', 'method' => 'tellAuthors'],
+        'corkwall.expiring' => ['langConstPrefix' => 'PLG_TASK_CORKWALL_EXPIRING', 'method' => 'run'],
     ];
 
     protected $autoloadLanguage = true;
@@ -40,7 +44,45 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         return ['onTaskOptionsList' => 'advertiseRoutines', 'onExecuteTask' => 'standardRoutineHandler'];
     }
 
-    private function tellAuthors(ExecuteTaskEvent $event): int
+    private function run(ExecuteTaskEvent $event): int
+    {
+        if (!ComponentHelper::isEnabled('com_corkwall')) {
+            $this->logTask('CorkWall is disabled.');
+
+            return Status::OK;
+        }
+
+        $this->deleteExpired();
+
+        return $this->tellAuthors();
+    }
+
+    private function deleteExpired(): void
+    {
+        $days = (int) ComponentHelper::getParams('com_corkwall')->get('delete_expired_days', 0);
+
+        if ($days < 1) {
+            return;
+        }
+
+        $db     = $this->getDatabase();
+        $before = Factory::getDate('-' . $days . ' days')->toSql();
+        $query  = $db->getQuery(true)
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('publish_down') . ' < :before')
+            ->order($db->quoteName('publish_down'))
+            ->bind(':before', $before);
+        $deleted = 0;
+
+        foreach ($db->setQuery($query, 0, self::MAX_DELETE)->loadColumn() as $id) {
+            $deleted += (int) (new NoteTable($db))->delete((int) $id);
+        }
+
+        $this->logTask('CorkWall: ' . $deleted . ' notes deleted that expired more than ' . $days . ' days ago.');
+    }
+
+    private function tellAuthors(): int
     {
         // On the command line Joomla only knows the address of the site from its configuration.
         try {
@@ -56,7 +98,7 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         }
 
         $notices = new Notices($this->getDatabase());
-        $api     = ComponentHelper::isEnabled('com_corkwall') && $notices->isOn('notice_expires') ? Uddeim::getApi() : null;
+        $api     = $notices->isOn('notice_expires') ? Uddeim::getApi() : null;
 
         if (!$api) {
             $this->logTask('CorkWall: uddeIM 6 is not available, or the notice is off.');

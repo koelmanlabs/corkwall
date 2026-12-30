@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 

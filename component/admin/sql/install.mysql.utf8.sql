@@ -5,13 +5,16 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
   `description` text,
   `background` varchar(20) NOT NULL DEFAULT 'cork',
   `layout` varchar(20) NOT NULL DEFAULT 'messages',
+  `params` text,
   `topics` text,
   `per_page` int unsigned NOT NULL DEFAULT 24,
   `approval` tinyint NOT NULL DEFAULT 0,
   `show_author` tinyint NOT NULL DEFAULT 1,
   `photos` tinyint NOT NULL DEFAULT 0,
+  `reports` tinyint NOT NULL DEFAULT 1,
   `lifetime` int unsigned NOT NULL DEFAULT 0,
   `max_notes` int unsigned NOT NULL DEFAULT 1000,
+  `max_per_user` int unsigned NOT NULL DEFAULT 0,
   `access` int unsigned NOT NULL DEFAULT 1,
   `state` tinyint NOT NULL DEFAULT 1,
   `created` datetime NOT NULL,
@@ -25,6 +28,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `text` text NOT NULL,
   `topic` varchar(100) NOT NULL DEFAULT '',
   `color` varchar(20) NOT NULL DEFAULT 'yellow',
+  `shape` varchar(20) NOT NULL DEFAULT '',
   `pos_x` smallint unsigned NOT NULL DEFAULT 0,
   `pos_y` smallint unsigned NOT NULL DEFAULT 0,
   `author_name` varchar(100) NOT NULL DEFAULT '',
@@ -36,4 +40,14 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   PRIMARY KEY (`id`),
   KEY `idx_board_state` (`board_id`, `state`),
   KEY `idx_created_by` (`created_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__corkwall_reports` (
+  `note_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `reason` varchar(200) NOT NULL DEFAULT '',
+  `created` datetime NOT NULL,
+  `handled` tinyint NOT NULL DEFAULT 0,
+  PRIMARY KEY (`note_id`, `user_id`),
+  KEY `idx_user_created` (`user_id`, `created`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

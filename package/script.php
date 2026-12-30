@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -27,7 +27,7 @@ class pkg_corkwallInstallerScript extends InstallerScript
 
     public function preflight($type, $parent)
     {
-        $this->new = array_diff(['system', 'task'], $type === 'install' ? [] : $this->getPlugins());
+        $this->new = array_diff(['system', 'task', 'privacy'], $type === 'install' ? [] : $this->getPlugins());
 
         return parent::preflight($type, $parent);
     }

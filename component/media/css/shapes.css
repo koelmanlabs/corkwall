@@ -1,0 +1,78 @@
+/* Shapes of notes, and the board with its own style. The classes come from Helper/Style.php. */
+/* The paper of a shape is ::before, so a cut or torn edge does not cut the pin, the menu or the focus ring. */
+[class*="corkwall-shape-"] { isolation: isolate; background: none; box-shadow: none; filter: drop-shadow(.12rem .22rem .22rem rgb(0 0 0 / .42)); }
+[class*="corkwall-shape-"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(160deg, var(--shine, rgb(255 255 255 / .35)), transparent 45%, var(--shade, rgb(0 0 0 / .05))) var(--paper); }
+
+/* Torn: white fibres under the coloured side of the paper. Every note shows another part of the tear. */
+.corkwall-shape-torn { --tear: 0; padding-bottom: 1.35rem; }
+.corkwall-shape-torn:nth-child(3n) { --tear: 37%; }
+.corkwall-shape-torn:nth-child(3n + 1) { --tear: 71%; }
+.corkwall-shape-torn::before, .corkwall-shape-torn::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 1rem) no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 20%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 0H400L400 11.7L394 13.1L388 14.0L384 11.7L376 9.9L372 11.3L369 14.0L366 15.0L360 15.0L355 15.0L348 13.0L345 9.9L338 10.7L331 12.9L328 13.5L320 14.9L317 15.0L310 14.6L305 14.7L300 15.0L295 12.4L288 10.1L283 6.9L278 7.2L272 8.6L269 6.3L263 8.6L258 9.0L255 11.5L251 9.7L248 8.9L243 6.0L238 4.5L231 6.9L223 4.7L216 4.7L209 7.7L205 5.1L198 7.9L193 8.4L185 8.7L180 6.6L173 6.0L165 7.7L161 8.3L157 8.1L150 5.0L147 7.8L143 10.0L137 6.8L133 5.6L126 7.9L122 10.6L116 12.6L108 13.8L104 15.0L100 15.0L96 13.6L91 14.6L85 12.0L81 11.3L75 12.3L72 14.9L64 12.0L58 15.0L50 15.0L45 13.7L42 12.1L34 14.6L28 12.8L20 12.7L13 13.6L6 14.6L0 11.7Z%22/%3E%3C/svg%3E") var(--tear) 100% / 21rem 1.05rem repeat-x;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 1rem) no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 20%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 0H400L400 11.7L394 13.1L388 14.0L384 11.7L376 9.9L372 11.3L369 14.0L366 15.0L360 15.0L355 15.0L348 13.0L345 9.9L338 10.7L331 12.9L328 13.5L320 14.9L317 15.0L310 14.6L305 14.7L300 15.0L295 12.4L288 10.1L283 6.9L278 7.2L272 8.6L269 6.3L263 8.6L258 9.0L255 11.5L251 9.7L248 8.9L243 6.0L238 4.5L231 6.9L223 4.7L216 4.7L209 7.7L205 5.1L198 7.9L193 8.4L185 8.7L180 6.6L173 6.0L165 7.7L161 8.3L157 8.1L150 5.0L147 7.8L143 10.0L137 6.8L133 5.6L126 7.9L122 10.6L116 12.6L108 13.8L104 15.0L100 15.0L96 13.6L91 14.6L85 12.0L81 11.3L75 12.3L72 14.9L64 12.0L58 15.0L50 15.0L45 13.7L42 12.1L34 14.6L28 12.8L20 12.7L13 13.6L6 14.6L0 11.7Z%22/%3E%3C/svg%3E") var(--tear) 100% / 21rem 1.05rem repeat-x;
+}
+.corkwall-shape-torn::before { background: #fffdf8; }
+.corkwall-shape-torn::after { inset: 0 0 .2rem; background: linear-gradient(160deg, var(--shine, rgb(255 255 255 / .35)), transparent 45%) var(--paper); }
+
+/* Tape instead of a pin; it stays the handle to move the note. */
+.corkwall-shape-tape .corkwall-pin, .corkwall-shape-polaroid .corkwall-pin {
+  top: -.6rem; width: 5rem; height: 1.5rem; margin-left: -2.5rem; border-radius: 0; rotate: -3deg; filter: none;
+  background: linear-gradient(rgb(255 255 255 / .35), transparent 30% 75%, rgb(255 255 255 / .25)), rgb(240 226 180 / .82);
+  clip-path: polygon(0 0, 100% 0, 97% 17%, 100% 33%, 97% 50%, 100% 67%, 97% 83%, 100% 100%, 0 100%, 3% 83%, 0 67%, 3% 50%, 0 33%, 3% 17%);
+}
+.corkwall-shape-tape { padding-top: 1.35rem; }
+.is-columns .corkwall-shape-tape span.corkwall-pin, .is-columns .corkwall-shape-polaroid span.corkwall-pin { display: block; }
+
+.corkwall-shape-fold { --fold: 1.7rem; padding-bottom: 1.9rem; }
+.corkwall-shape-fold::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%); }
+.corkwall-shape-fold::after {
+  content: ""; position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold); border-top-left-radius: .5rem;
+  background: linear-gradient(135deg, rgb(255 255 255 / .75), rgb(255 255 255 / .2) 35%, rgb(0 0 0 / .22) 50%, transparent 50.5%), linear-gradient(135deg, var(--paper) 50%, transparent 50.5%);
+  filter: drop-shadow(-.08rem -.08rem .1rem rgb(0 0 0 / .3));
+}
+
+/* The lines belong to the text, so they always fit it, and they scroll along with a long text. */
+.corkwall-shape-lined::before { background-color: color-mix(in srgb, var(--paper) 45%, #fff); -webkit-mask: radial-gradient(circle at 50% .55rem, transparent .22rem, #000 .25rem) 0 0 / 1.1rem 100%; mask: radial-gradient(circle at 50% .55rem, transparent .22rem, #000 .25rem) 0 0 / 1.1rem 100%; }
+.corkwall-shape-lined .corkwall-text { margin-inline: -.85rem; padding-inline: 1.5rem .85rem; background: linear-gradient(90deg, transparent 1.05rem, rgb(200 60 60 / .45) 1.05rem 1.12rem, transparent 1.12rem), repeating-linear-gradient(transparent 0 calc(1.5em - 1px), var(--rule, rgb(60 110 170 / .38)) calc(1.5em - 1px) 1.5em) local; }
+
+/* Only for a note with a photo. The tape has the colour of the note. */
+.corkwall-shape-polaroid { padding: .6rem .6rem .6rem; }
+.corkwall-shape-polaroid::before { background: linear-gradient(160deg, #fff, #f6f3ec); }
+.corkwall-shape-polaroid .corkwall-pin { background-color: color-mix(in srgb, var(--paper) 88%, transparent); }
+.corkwall-shape-polaroid .corkwall-picture img { height: 6.5rem; border-radius: 0; box-shadow: inset 0 0 .2rem #000; }
+
+.corkwall-shape-strips { padding-bottom: 2.6rem; }
+:not(.is-columns) > .corkwall-wall > .corkwall-shape-strips .corkwall-text { max-height: 6rem; }
+.corkwall-shape-strips::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 84% 100%, 84% calc(100% - 1.9rem), 82% calc(100% - 2rem), 77% calc(100% - 1.75rem), 72% calc(100% - 2rem), 67% calc(100% - 1.8rem), 67% 100%, 0 100%); }
+.corkwall-shape-strips::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2rem; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(16.75% - 1px), rgb(0 0 0 / .5) calc(16.75% - 1px) 16.75%), linear-gradient(rgb(0 0 0 / .14), transparent .25rem);
+  clip-path: polygon(0 0, 67% 0, 67% 100%, 0 100%);
+}
+
+.corkwall-shape-sticky { padding-top: 1.1rem; filter: none; }
+/* The author needs something to hold with a finger, so a grip takes the place of the pin. */
+.corkwall-shape-sticky span.corkwall-pin { display: none; }
+.corkwall-shape-sticky button.corkwall-pin { top: 0; height: 1.25rem; border-radius: .25rem; filter: none; background: radial-gradient(circle, currentColor .1rem, transparent .13rem) center / .5rem .4rem; }
+.corkwall-shape-sticky::before { background: linear-gradient(var(--shade, rgb(0 0 0 / .09)), transparent 1.6rem 70%, var(--shine, rgb(255 255 255 / .4))) var(--paper); border-bottom-right-radius: 3rem .5rem; box-shadow: .1rem .1rem .15rem rgb(0 0 0 / .25); }
+.corkwall-shape-sticky::after { content: ""; position: absolute; z-index: -2; right: .35rem; bottom: .3rem; width: 60%; height: 1rem; background: rgb(0 0 0 / .5); filter: blur(.3rem); transform: rotate(3deg); transform-origin: 0 100%; }
+
+/* A board with its own style. */
+.corkwall-custom { background-color: var(--corkwall-board); border-color: var(--corkwall-frame); box-shadow: none; --dot: rgb(0 0 0 / .14); }
+.corkwall-custom.corkwall-dark { --dot: rgb(255 255 255 / .18); }
+.corkwall-custom.corkwall-frameless { border: 0; }
+.corkwall-pattern-dots { background-image: radial-gradient(var(--dot) .1rem, transparent .13rem); background-size: 1.25rem 1.25rem; }
+.corkwall-pattern-grid { background-image: linear-gradient(var(--dot) 1px, transparent 1px), linear-gradient(90deg, var(--dot) 1px, transparent 1px); background-size: 1.5rem 1.5rem; }
+.corkwall-pattern-lines { background-image: repeating-linear-gradient(45deg, var(--dot) 0 1px, transparent 1px .9rem); }
+/* Black or white text on one flat color keeps a contrast of 4.5 on any color. */
+.corkwall-fixed .corkwall-note { --paper: var(--corkwall-paper); --ink: #000; --shine: transparent; --shade: transparent; }
+.corkwall-dark-paper .corkwall-note { --ink: #fff; --rule: rgb(255 255 255 / .35); }
+.corkwall-fixed .corkwall-shape-polaroid { --ink: #000; }
+.corkwall-fixed .corkwall-note,
+.corkwall-fixed .corkwall-note :is(.corkwall-meta, .corkwall-meta a, .corkwall-write a) { color: var(--ink); }
+.corkwall-fixed .corkwall-topic { border-color: currentColor; }
+.corkwall-dark-paper .corkwall-shape-lined::before { background-color: var(--paper); }
+.corkwall-font-hand .corkwall-note .corkwall-text { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; }
+.corkwall-font-serif .corkwall-note .corkwall-text { font-family: Georgia, "Times New Roman", serif; }
+.corkwall-font-mono .corkwall-note .corkwall-text { font-family: "Courier New", Courier, monospace; }

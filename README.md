@@ -2,20 +2,19 @@
 
 **Noticeboard for Joomla**
 
-A free message board for Joomla, for short notes. Each board uses one of two templates:
+A free message board for Joomla, for short notes. Each board uses one of three templates:
 
 - **Message board** (default): calm cards in columns, newest first.
 - **Cork board**: colored notes on pins that people can move around.
+- **Own style**: like the cork board, but you choose the colors, pattern, frame and font.
 
-Both have pages, search and topics, so a busy board stays readable.
-
-Early test version. Do not use it on a live site yet.
+All have pages, search and topics, so a busy board stays readable.
 
 ## Requirements
 
 Joomla 5.4 or 6, PHP 8.1 or later, MySQL/MariaDB or PostgreSQL.
 
-Tested on Joomla 6.2.2 with PHP 8.3, MariaDB 10.11 and PostgreSQL 16. Not tested yet: Joomla 5.4, MySQL itself, and dragging with a finger on a real phone.
+Tested on Joomla 5.4.12 and 6.2.2, with MySQL 8.0, MariaDB 10.11 and PostgreSQL 16. Not tested yet: dragging with a finger on a real phone.
 
 ## Start
 
@@ -27,7 +26,40 @@ After a new installation, registered users may post notes and delete their own. 
 
 On a board with approval, the lifetime of a note starts when it is approved. Users who may edit the state of notes can approve a waiting note or refuse it, which deletes it.
 
+Somebody who sends the same note twice within a minute, for example with a double click, still has one note.
+
+When a user account is deleted, its notes and their photos go too.
+
+Notes that expire are no longer on the board, but stay in the database. With **Delete expired notes after (days)** in the options, the scheduled task **CorkWall** deletes them and their photos.
+
+A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in.
+
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
+
+A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
+
+## Moving notes
+
+Drag a note with the mouse, or move it with a finger on its pin or tape. With the keyboard, select the pin and use the arrow keys. On a narrow screen a board starts in columns, where notes stay in place. Tap **Show in columns** to turn that off first.
+
+## Dashboard and statistics
+
+**Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
+
+Users only see figures of boards where they may approve notes. Days and hours are in the time zone of the user. Notes that are deleted do not count.
+
+## Shapes of notes
+
+On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Authors can choose the shape of their note. Turn that off with **Authors may choose the shape**: then the board decides for all notes, also those with a chosen shape. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
+
+## Reports
+
+Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. With uddeIM 6 they get a notice with a link to the note.
+
+- A report never hides a note by itself, so members cannot use it to silence somebody.
+- A member can report a note once, and 10 notes in 24 hours. Moderators see who reported.
+- The author does not hear about a report.
+- Turn it off for each board with **Report button**.
 
 ## Photos
 
@@ -36,6 +68,10 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 - CorkWall makes a new JPEG file of each photo, 1600 pixels at most. Data in the photo, such as the place where it was taken, is not kept.
 - Photos are in `images/corkwall`. Their names cannot be guessed, but anyone who has the address of a photo can open it, also if the board is not public.
 - A photo is deleted with its note or its board, and all photos when you uninstall CorkWall.
+
+## Privacy requests
+
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 
@@ -48,7 +84,7 @@ With uddeIM 6, a note of another user has the link **Send a message**. The messa
 
 CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the options:
 
-- Authors hear that their note is approved.
+- Authors hear that their note is approved, or that somebody else removed it.
 - Moderators hear that a note waits. There is at most one unread notice for each board.
 - Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 
@@ -60,11 +96,17 @@ For a tab with the notes of a user in the profile, install `plug_cbcorkwall` in 
 
 ## Update from an earlier version
 
-Install the new package over the old one. Boards from 0.1.0 stay cork boards.
+Joomla shows new versions in **System > Update > Extensions**. You can also install the new package over the old one. The plugin for Community Builder has no automatic update: install it again in Community Builder. Boards from 0.1.0 stay cork boards.
 
 ## Build
 
-`./build.sh` makes the package in `build/`.
+`./build.sh` makes the packages and `pkg_corkwall-update.xml` in `build/`.
+
+For a new version, change `<version>` in `component/corkwall.xml`, build, and make a release on GitHub with the tag `v<version>`. Add all three files. Joomla sites read `pkg_corkwall-update.xml` from the latest release.
+
+## Support
+
+Questions and bugs: [issues on GitHub](https://github.com/koelmanlabs/corkwall/issues).
 
 ## License
 

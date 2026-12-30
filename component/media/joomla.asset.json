@@ -4,8 +4,10 @@
   "version": "0.6.0",
   "license": "GPL-2.0-or-later",
   "assets": [
+    { "name": "com_corkwall.admin", "type": "style", "uri": "com_corkwall/admin.css" },
     { "name": "com_corkwall.board", "type": "style", "uri": "com_corkwall/board.css" },
     { "name": "com_corkwall.cork", "type": "style", "uri": "com_corkwall/cork.css", "dependencies": ["com_corkwall.board"] },
+    { "name": "com_corkwall.shapes", "type": "style", "uri": "com_corkwall/shapes.css", "dependencies": ["com_corkwall.cork"] },
     { "name": "com_corkwall.messages", "type": "style", "uri": "com_corkwall/messages.css", "dependencies": ["com_corkwall.board"] },
     { "name": "com_corkwall.board", "type": "script", "uri": "com_corkwall/board.js", "dependencies": ["core"], "attributes": { "type": "module" } }
   ]

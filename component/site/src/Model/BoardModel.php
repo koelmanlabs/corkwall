@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -16,15 +16,19 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Profiles;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 
 \defined('_JEXEC') or die;
 
 class BoardModel extends FormModel
 {
+    private const REPEAT_SECONDS = 60;
+
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
     {
@@ -69,7 +73,15 @@ class BoardModel extends FormModel
 
         $profiles = new Profiles($board->show_author ? array_column($notes, 'created_by') : []);
 
+        $ids         = array_column($notes, 'id');
+        $reports     = new Reports($this->getDatabase());
+        $open        = Permissions::moderate($user, $board) ? $reports->getOpen($ids) : [];
+        $reported    = (int) $board->reports === 1 ? $reports->getReported($ids, (int) $user->id) : [];
+
         foreach ($notes as $note) {
+            $note->reports    = $open[(int) $note->id] ?? [];
+            $note->isReported = \in_array((int) $note->id, $reported, true);
+            $note->canReport  = !$note->isReported && Permissions::report($user, $board, $note);
             $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
             $note->avatar    = '';
             $note->profile   = '';
@@ -114,11 +126,27 @@ class BoardModel extends FormModel
         return $newer - $newer % (int) $board->per_page;
     }
 
-    public function isFull(object $board): bool
+    /** Why the current user cannot add another note now, as a language key, or nothing. */
+    public function getFullMessage(object $board): string
     {
+        $db    = $this->getDatabase();
         $query = $this->currentNotes((int) $board->id)->select('COUNT(*)');
 
-        return (int) $this->getDatabase()->setQuery($query)->loadResult() >= (int) $board->max_notes;
+        if ((int) $db->setQuery($query)->loadResult() >= (int) $board->max_notes) {
+            return 'COM_CORKWALL_ERROR_BOARD_FULL';
+        }
+
+        $user   = $this->getCurrentUser();
+        $userId = (int) $user->id;
+
+        // Guests share one user ID, so they cannot be told apart.
+        if (!(int) $board->max_per_user || !$userId || Permissions::moderate($user, $board)) {
+            return '';
+        }
+
+        $query->where($db->quoteName('a.created_by') . ' = :user')->bind(':user', $userId, ParameterType::INTEGER);
+
+        return (int) $db->setQuery($query)->loadResult() >= (int) $board->max_per_user ? 'COM_CORKWALL_ERROR_MEMBER_FULL' : '';
     }
 
     /** Stores a note with checked form data. Returns true if it is visible at once. */
@@ -127,18 +155,16 @@ class BoardModel extends FormModel
         $user    = $this->getCurrentUser();
         $visible = !$board->approval || Permissions::moderate($user, $board);
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
-        [$x, $y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
-
+        $db      = $this->getDatabase();
         $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
         $values  = [
             'topic'        => $data['topic'] ?? '',
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
             'color'        => $data['color'] ?? 'yellow',
+            'shape'        => $data['shape'] ?? '',
             'author_name'  => $user->id ? '' : $data['author_name'],
             'created_by'   => (int) $user->id,
-            'pos_x'        => $x,
-            'pos_y'        => $y,
             // The lifetime of a note that waits starts with the approval.
             'publish_down' => $visible ? $board->getExpiry() : null,
             'state'        => $visible ? 1 : 0,
@@ -146,7 +172,36 @@ class BoardModel extends FormModel
         ];
 
         try {
-            $table->save($values);
+            $db->transactionStart();
+
+            try {
+                $this->lockBoard((int) $board->id);
+                $table->bind($values);
+                $table->check();
+
+                // Somebody who clicks twice, or sends the page again, wants one note.
+                if ($this->isRepeated($table)) {
+                    $db->transactionRollback();
+                    Photos::delete($photo);
+
+                    return $visible;
+                }
+
+                // Other requests can have filled the board since the first check.
+                $full = $this->getFullMessage($board);
+
+                if ($full) {
+                    throw new \UnexpectedValueException(Text::_($full));
+                }
+
+                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
+                $table->store();
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+
+                throw $e;
+            }
         } catch (\Throwable $e) {
             Photos::delete($photo);
 
@@ -160,18 +215,55 @@ class BoardModel extends FormModel
         return $visible;
     }
 
+    /** Notes for one board are added one by one, until the end of the transaction. */
+    private function lockBoard(int $id): void
+    {
+        $db = $this->getDatabase();
+        $db->setQuery('SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__corkwall_boards') . ' WHERE ' . $db->quoteName('id') . ' = ' . $id . ' FOR UPDATE')->execute();
+    }
+
+    /** If the same author put the same note on the board a moment ago. */
+    private function isRepeated(NoteTable $new): bool
+    {
+        $db    = $this->getDatabase();
+        $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
+        $query = $this->currentNotes((int) $new->board_id)
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.color', 'a.shape', 'a.author_name', 'a.photo']))
+            ->where($db->quoteName('a.created_by') . ' = :author')
+            ->where($db->quoteName('a.created') . ' >= :since')
+            ->bind(':author', $new->created_by, ParameterType::INTEGER)
+            ->bind(':since', $since);
+
+        foreach ($db->setQuery($query)->loadObjectList() as $note) {
+            if (
+                [$note->text, $note->topic, $note->color, $note->shape, $note->author_name] === [$new->text, $new->topic, $new->color, $new->shape, $new->author_name]
+                && Photos::isSame($note->photo, (string) $new->photo)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** The form for a new note on a board. */
     public function getNoteForm(object $board, bool $loadData = true)
     {
         $form   = $this->getForm([], $loadData);
         $topics = $board->getTopics();
 
-        if ($board->layout !== 'cork') {
+        if (!$board->isWall() || Style::hasFixedPaper($board)) {
             $form->removeField('color');
+        }
+
+        if (!$board->isWall() || !Style::authorChooses($board)) {
+            $form->removeField('shape');
         }
 
         if (!Permissions::addPhoto($this->getCurrentUser(), $board)) {
             $form->removeField('photo');
+        } elseif ($form->getField('shape')) {
+            $form->getField('shape')->addOption('COM_CORKWALL_SHAPE_POLAROID', ['value' => 'polaroid']);
         }
 
         if (!$topics) {

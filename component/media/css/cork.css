@@ -6,7 +6,10 @@
   height: var(--corkwall-height, 36rem);
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  /* A low note may stick out below the wall, or its last button would be out of reach. */
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   list-style: none;
   border: .75rem solid #7a4a24;
   border-radius: .5rem;
@@ -37,6 +40,8 @@
 .corkwall-orange { --paper: #ffd9ad; }
 .corkwall-note.is-pending { outline: 2px dashed #555; }
 .corkwall-note:hover, .corkwall-note:focus-within, .corkwall-note.is-moving { z-index: 2; }
+/* An open report field stays on top of the notes around it. */
+.corkwall-note:has(details[open]) { z-index: 3; }
 .corkwall-note[data-movable] { cursor: grab; }
 .corkwall-note.is-moving { cursor: grabbing; user-select: none; }
 
@@ -59,11 +64,13 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .corkwall-text { margin: 0 0 .5rem; max-height: 7.5rem; line-height: 1.5; overflow: auto; overflow-wrap: anywhere; }
 .corkwall-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin: 0; font-size: .75rem; color: #444; overflow-wrap: anywhere; }
 
+.corkwall-note .corkwall-reports ul { max-height: 6rem; overflow: auto; }
+
 .is-columns .corkwall-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; align-items: start; height: auto; padding: 1rem; }
 .is-columns .corkwall-empty { height: 14rem; }
 .is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }
 .is-columns .corkwall-pin { display: none; }
-.is-columns .corkwall-text { max-height: none; }
+.is-columns .corkwall-text, .is-columns .corkwall-reports ul { max-height: none; }
 .corkwall-note .corkwall-write a { color: #12406f; }
 .corkwall-note.is-target { z-index: 1; }
 .corkwall-note .corkwall-meta a { color: #12406f; }

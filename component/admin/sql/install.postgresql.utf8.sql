@@ -5,13 +5,16 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_boards" (
   "description" text,
   "background" varchar(20) DEFAULT 'cork' NOT NULL,
   "layout" varchar(20) DEFAULT 'messages' NOT NULL,
+  "params" text,
   "topics" text,
   "per_page" integer DEFAULT 24 NOT NULL,
   "approval" smallint DEFAULT 0 NOT NULL,
   "show_author" smallint DEFAULT 1 NOT NULL,
   "photos" smallint DEFAULT 0 NOT NULL,
+  "reports" smallint DEFAULT 1 NOT NULL,
   "lifetime" integer DEFAULT 0 NOT NULL,
   "max_notes" integer DEFAULT 1000 NOT NULL,
+  "max_per_user" integer DEFAULT 0 NOT NULL,
   "access" bigint DEFAULT 1 NOT NULL,
   "state" smallint DEFAULT 1 NOT NULL,
   "created" timestamp without time zone NOT NULL,
@@ -25,6 +28,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "text" text NOT NULL,
   "topic" varchar(100) DEFAULT '' NOT NULL,
   "color" varchar(20) DEFAULT 'yellow' NOT NULL,
+  "shape" varchar(20) DEFAULT '' NOT NULL,
   "pos_x" smallint DEFAULT 0 NOT NULL,
   "pos_y" smallint DEFAULT 0 NOT NULL,
   "author_name" varchar(100) DEFAULT '' NOT NULL,
@@ -37,3 +41,13 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
 );
 CREATE INDEX "#__corkwall_notes_idx_board_state" ON "#__corkwall_notes" ("board_id", "state");
 CREATE INDEX "#__corkwall_notes_idx_created_by" ON "#__corkwall_notes" ("created_by");
+
+CREATE TABLE IF NOT EXISTS "#__corkwall_reports" (
+  "note_id" bigint NOT NULL,
+  "user_id" bigint NOT NULL,
+  "reason" varchar(200) DEFAULT '' NOT NULL,
+  "created" timestamp without time zone NOT NULL,
+  "handled" smallint DEFAULT 0 NOT NULL,
+  PRIMARY KEY ("note_id", "user_id")
+);
+CREATE INDEX "#__corkwall_reports_idx_user_created" ON "#__corkwall_reports" ("user_id", "created");

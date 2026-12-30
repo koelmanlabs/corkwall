@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -16,7 +16,9 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
 
 \defined('_JEXEC') or die;
@@ -28,16 +30,19 @@ class NoteController extends BaseController
         $this->checkToken();
 
         $model = $this->board();
-        $board = $model->getBoard($this->input->post->getInt('board_id'));
+        $board = $model->getBoard(Request::int($this->input->post, 'board_id'));
 
         if (!Permissions::create($this->app->getIdentity(), $board)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $data = $this->input->post->get('jform', [], 'array');
+        // Each field has one value. A changed form can send lists.
+        $data = array_filter($this->input->post->get('jform', [], 'array'), 'is_scalar');
 
-        if ($model->isFull($board)) {
-            $this->back($board, 'COM_CORKWALL_ERROR_BOARD_FULL', 'warning', $data);
+        $full = $model->getFullMessage($board);
+
+        if ($full) {
+            $this->back($board, $full, 'warning', $data);
 
             return;
         }
@@ -71,21 +76,39 @@ class NoteController extends BaseController
     public function delete(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::delete($this->app->getIdentity(), $board, $note)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $isCurrent = !$note->publish_down || $note->publish_down > Factory::getDate()->toSql();
         $note->delete();
         $this->notices()->deleted($note);
+
+        if ($isCurrent) {
+            $this->notices()->removed([[$board, $note]]);
+        }
+
         $this->back($board, 'COM_CORKWALL_NOTE_DELETED');
     }
 
     public function approve(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::moderate($this->app->getIdentity(), $board)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -103,7 +126,13 @@ class NoteController extends BaseController
     public function renew(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::renew($this->app->getIdentity(), $board, $note)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -112,6 +141,67 @@ class NoteController extends BaseController
         $note->publish_down = $board->getExpiry();
         $note->store();
         $this->back($board, 'COM_CORKWALL_NOTE_RENEWED');
+    }
+
+    /** A member tells the moderators about a note. */
+    public function report(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+
+        if (!Permissions::report($user, $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        // The note can have expired while the page was open.
+        if (!$this->board()->isVisible($board, $note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        $added = $this->reports()->add((int) $note->id, (int) $user->id, Request::string($this->input->post, 'reason'));
+
+        if ($added === null) {
+            $this->back($board, 'COM_CORKWALL_ERROR_REPORT_LIMIT', 'warning');
+
+            return;
+        }
+
+        if ($added) {
+            $name = Reports::nameField() === 'u.username' ? $user->username : $user->name;
+            $this->notices()->reported($board, $note, $name);
+        }
+
+        $this->back($board, 'COM_CORKWALL_NOTE_REPORTED');
+    }
+
+    /** A moderator decides that a reported note stays. */
+    public function handle(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::moderate($this->app->getIdentity(), $board)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->reports()->handle((int) $note->id);
+        $this->notices()->handled($note);
+        $this->back($board, 'COM_CORKWALL_REPORT_HANDLED');
     }
 
     /** Called by the script of the board after a note was moved. */
@@ -128,8 +218,8 @@ class NoteController extends BaseController
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
-            $note->pos_x = $this->input->post->getInt('x');
-            $note->pos_y = $this->input->post->getInt('y');
+            $note->pos_x = Request::int($this->input->post, 'x');
+            $note->pos_y = Request::int($this->input->post, 'y');
             $note->check();
             $note->store();
 
@@ -147,6 +237,11 @@ class NoteController extends BaseController
         $this->app->close();
     }
 
+    private function reports(): Reports
+    {
+        return new Reports(Factory::getContainer()->get(DatabaseInterface::class));
+    }
+
     private function notices(): Notices
     {
         return new Notices(Factory::getContainer()->get(DatabaseInterface::class));
@@ -161,9 +256,27 @@ class NoteController extends BaseController
     private function boardAndNote(): array
     {
         $model = $this->board();
-        $note  = $model->getNote($this->input->post->getInt('id'));
+        $note  = $model->getNote(Request::int($this->input->post, 'id'));
 
         return [$model->getBoard((int) $note->board_id), $note];
+    }
+
+    /** On a busy board, somebody else can be first. Then the user stays on the board, with a message, and the result is null. */
+    private function boardAndNoteOrBack(): ?array
+    {
+        try {
+            return $this->boardAndNote();
+        } catch (\RuntimeException $e) {
+            $boardId = Request::int($this->input->post, 'board_id');
+
+            if ($e->getCode() !== 404 || $boardId < 1) {
+                throw $e;
+            }
+
+            $this->back($this->board()->getBoard($boardId), 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return null;
+        }
     }
 
     private function back(object $board, string $message = '', string $type = 'message', array $data = []): void
@@ -172,10 +285,10 @@ class NoteController extends BaseController
         $this->app->setUserState('com_corkwall.note.data', $data);
 
         $query = array_filter([
-            'Itemid' => $this->input->getInt('Itemid'),
-            'start'  => $this->input->post->getUint('start'),
-            'search' => $this->input->post->getString('search'),
-            'topic'  => $this->input->post->getString('topic'),
+            'Itemid' => Request::int($this->input, 'Itemid'),
+            'start'  => max(0, Request::int($this->input->post, 'start')),
+            'search' => Request::string($this->input->post, 'search'),
+            'topic'  => Request::string($this->input->post, 'topic'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);

@@ -2,17 +2,64 @@
 <form>
 	<fieldset name="details">
 		<field name="id" type="hidden" filter="integer" />
+		<!-- The permissions field finds the saved rules with this. -->
+		<field name="asset_id" type="hidden" filter="unset" />
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
 		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>
+			<option value="custom">COM_CORKWALL_LAYOUT_CUSTOM</option>
 		</field>
 		<field name="background" type="list" label="COM_CORKWALL_FIELD_BACKGROUND" default="cork" showon="layout:cork" validate="options">
 			<option value="cork">COM_CORKWALL_BACKGROUND_CORK</option>
 			<option value="darkcork">COM_CORKWALL_BACKGROUND_DARKCORK</option>
 		</field>
+		<fields name="params">
+			<field name="shape" type="list" label="COM_CORKWALL_FIELD_SHAPE" description="COM_CORKWALL_FIELD_SHAPE_DESC" default="mix" showon=".layout:cork,custom" validate="options">
+				<option value="mix">COM_CORKWALL_SHAPE_MIX</option>
+				<option value="plain">COM_CORKWALL_SHAPE_PLAIN</option>
+				<option value="torn">COM_CORKWALL_SHAPE_TORN</option>
+				<option value="tape">COM_CORKWALL_SHAPE_TAPE</option>
+				<option value="fold">COM_CORKWALL_SHAPE_FOLD</option>
+				<option value="lined">COM_CORKWALL_SHAPE_LINED</option>
+				<option value="polaroid">COM_CORKWALL_SHAPE_POLAROID_BOARD</option>
+				<option value="strips">COM_CORKWALL_SHAPE_STRIPS</option>
+				<option value="sticky">COM_CORKWALL_SHAPE_STICKY</option>
+			</field>
+			<field name="author_shape" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_AUTHOR_SHAPE" description="COM_CORKWALL_FIELD_AUTHOR_SHAPE_DESC" default="1" showon=".layout:cork,custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom" validate="color" />
+			<field name="pattern" type="list" label="COM_CORKWALL_FIELD_PATTERN" default="plain" showon=".layout:custom" validate="options">
+				<option value="plain">COM_CORKWALL_PATTERN_PLAIN</option>
+				<option value="dots">COM_CORKWALL_PATTERN_DOTS</option>
+				<option value="grid">COM_CORKWALL_PATTERN_GRID</option>
+				<option value="lines">COM_CORKWALL_PATTERN_LINES</option>
+			</field>
+			<field name="frame" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FRAME" default="1" showon=".layout:custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="frame_color" type="color" label="COM_CORKWALL_FIELD_FRAME_COLOR" default="#4a6072" showon=".layout:custom[AND]frame:1" validate="color" />
+			<field name="paper" type="list" label="COM_CORKWALL_FIELD_PAPER" description="COM_CORKWALL_FIELD_PAPER_DESC" default="author" showon=".layout:custom" validate="options">
+				<option value="author">COM_CORKWALL_PAPER_AUTHOR</option>
+				<option value="fixed">COM_CORKWALL_PAPER_FIXED</option>
+			</field>
+			<field name="paper_color" type="color" label="COM_CORKWALL_FIELD_PAPER_COLOR" default="#ffffff" showon=".layout:custom[AND]paper:fixed" validate="color" />
+			<field name="font" type="list" label="COM_CORKWALL_FIELD_FONT" description="COM_CORKWALL_FIELD_FONT_DESC" default="site" showon=".layout:custom" validate="options">
+				<option value="site">COM_CORKWALL_FONT_SITE</option>
+				<option value="hand">COM_CORKWALL_FONT_HAND</option>
+				<option value="serif">COM_CORKWALL_FONT_SERIF</option>
+				<option value="mono">COM_CORKWALL_FONT_MONO</option>
+			</field>
+			<field name="tilt" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TILT" default="1" showon=".layout:custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+		</fields>
 	</fieldset>
 	<fieldset name="settings">
 		<field name="state" type="list" label="JSTATUS" default="1" class="form-select-color-state" validate="options">
@@ -33,9 +80,14 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="reports" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_REPORTS" description="COM_CORKWALL_FIELD_REPORTS_DESC" default="1" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
 		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
 		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="1000" min="1" max="10000" filter="uint" validate="number" />
+		<field name="max_per_user" type="number" label="COM_CORKWALL_FIELD_MAX_PER_USER" description="COM_CORKWALL_FIELD_MAX_PER_USER_DESC" default="25" min="0" max="10000" filter="uint" validate="number" />
 	</fieldset>
 	<fieldset name="permissions">
 		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_corkwall" section="board" />

@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -22,6 +22,11 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 class BoardTable extends Table
 {
+    /** Layouts on which notes have a color and a place, see default_cork.php. */
+    private const WALLS = ['cork', 'custom'];
+
+    protected $_jsonEncode = ['params'];
+
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__corkwall_boards', 'id', $db, $dispatcher);
@@ -36,6 +41,11 @@ class BoardTable extends Table
         }
 
         return parent::bind($src, $ignore);
+    }
+
+    public function isWall(): bool
+    {
+        return \in_array($this->layout, self::WALLS, true);
     }
 
     /** The topics that an author can choose: one per line in the settings of the board. */
@@ -85,6 +95,9 @@ class BoardTable extends Table
             ->where($db->quoteName('board_id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
         $photos = $db->setQuery($query)->loadColumn();
+
+        $notes = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_notes'))->where($db->quoteName('board_id') . ' = ' . $id);
+        $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_reports'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
 
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__corkwall_notes'))

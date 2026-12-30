@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -56,6 +56,9 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<a href="<?php echo Route::_('index.php?option=com_corkwall&view=notes&filter[board_id]=' . (int) $item->id . '&filter[state]='); ?>"><?php echo (int) $item->notes; ?></a>
 							<?php if ($item->pending) : ?>
 								<span class="badge bg-warning text-dark"><?php echo Text::plural('COM_CORKWALL_N_PENDING', (int) $item->pending); ?></span>
+							<?php endif; ?>
+							<?php if ($item->reported && $user->authorise('core.edit.state', $asset)) : ?>
+								<a class="badge bg-danger" href="<?php echo Route::_('index.php?option=com_corkwall&view=reports&filter[board_id]=' . (int) $item->id); ?>"><?php echo Text::plural('COM_CORKWALL_N_REPORTED', (int) $item->reported); ?></a>
 							<?php endif; ?>
 						</td>
 						<td class="d-none d-md-table-cell"><?php echo $this->escape($item->access_title); ?></td>

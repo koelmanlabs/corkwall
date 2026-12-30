@@ -1,5 +1,5 @@
 /**
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 const MAX = 1000;
@@ -51,7 +51,7 @@ const makeMovable = (root, wall, note) => {
     const onPin = event.target.closest('[data-corkwall-move]');
 
     // With a finger only the pin moves the note, so the page can still scroll.
-    if (event.button || root.classList.contains('is-columns') || event.target.closest('form, a') || (event.pointerType !== 'mouse' && !onPin)) return;
+    if (event.button || root.classList.contains('is-columns') || event.target.closest('form, a, details') || (event.pointerType !== 'mouse' && !onPin)) return;
 
     const [x, y] = position(note);
     drag = { x, y, left: event.clientX, top: event.clientY };
@@ -78,6 +78,8 @@ const makeMovable = (root, wall, note) => {
   };
   note.addEventListener('pointerup', stop);
   note.addEventListener('pointercancel', stop);
+  // Or the browser drags the photo under the mouse instead, and the note jumps back.
+  note.addEventListener('dragstart', (event) => event.preventDefault());
 
   note.querySelector('[data-corkwall-move]').addEventListener('keydown', (event) => {
     const move = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[event.key];
@@ -134,6 +136,15 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
 
     if (button && !window.confirm(button.dataset.corkwallConfirm)) event.preventDefault();
   });
+
+  // A second click must not send the form again. After the back button of the browser, the form works again.
+  const sent = new Set();
+  root.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || event.target.method !== 'post') return;
+    if (sent.has(event.target)) event.preventDefault();
+    sent.add(event.target);
+  });
+  window.addEventListener('pageshow', () => sent.clear());
 
   root.querySelector('.corkwall-new input[type=file]')?.addEventListener('change', (event) => shrink(event.target));
 

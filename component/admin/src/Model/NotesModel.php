@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -59,7 +59,9 @@ class NotesModel extends ListModel
 
         if ($search = trim((string) $this->getState('filter.search'))) {
             $search = '%' . str_replace(' ', '%', mb_strtolower($search)) . '%';
-            $query->where('LOWER(' . $db->quoteName('a.text') . ') LIKE :search')->bind(':search', $search);
+            $names  = array_map(static fn (string $field): string => 'LOWER(' . $db->quoteName($field) . ') LIKE ', ['a.text', 'u.name', 'u.username', 'a.author_name']);
+            $query->where('(' . $names[0] . ':text OR ' . $names[1] . ':name OR ' . $names[2] . ':username OR ' . $names[3] . ':guest)')
+                ->bind([':text', ':name', ':username', ':guest'], $search);
         }
 
         return $query->order(

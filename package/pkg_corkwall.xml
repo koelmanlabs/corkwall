@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="package" method="upgrade">
-	<name>PKG_CORKWALL</name>
+	<name>CorkWall</name>
 	<packagename>corkwall</packagename>
 	<creationDate>2026-12</creationDate>
-	<author>Koelman Labs</author>
-	<copyright>(C) 2026 Koelman Labs</copyright>
+	<author>Koelmanlabs</author>
+	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
+	<copyright>(C) 2026 Koelmanlabs</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<version>@VERSION@</version>
 	<description>PKG_CORKWALL_XML_DESCRIPTION</description>
@@ -14,9 +15,13 @@
 		<file type="component" id="com_corkwall">com_corkwall.zip</file>
 		<file type="plugin" id="corkwall" group="system">plg_system_corkwall.zip</file>
 		<file type="plugin" id="corkwall" group="task">plg_task_corkwall.zip</file>
+		<file type="plugin" id="corkwall" group="privacy">plg_privacy_corkwall.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_corkwall.sys.ini</language>
 		<language tag="nl-NL">nl-NL/pkg_corkwall.sys.ini</language>
 	</languages>
+	<updateservers>
+		<server type="extension" name="CorkWall">https://github.com/koelmanlabs/corkwall/releases/latest/download/pkg_corkwall-update.xml</server>
+	</updateservers>
 </extension>

@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -39,8 +39,8 @@ $filter = $this->search !== '' || $this->topic !== '';
 				<?php echo $token; ?>
 			</form>
 		</details>
-	<?php elseif ($this->isFull) : ?>
-		<p class="alert alert-info"><?php echo Text::_('COM_CORKWALL_ERROR_BOARD_FULL'); ?></p>
+	<?php elseif ($this->fullMessage) : ?>
+		<p class="alert alert-info"><?php echo Text::_($this->fullMessage); ?></p>
 	<?php elseif ($this->getCurrentUser()->guest) : ?>
 		<p><?php echo Text::_('COM_CORKWALL_LOGIN_HINT'); ?></p>
 	<?php endif; ?>
@@ -75,7 +75,7 @@ $filter = $this->search !== '' || $this->topic !== '';
 		</form>
 	<?php endif; ?>
 
-	<?php echo $this->loadTemplate($this->board->layout === 'cork' ? 'cork' : 'messages'); ?>
+	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>
 	<?php endif; ?>

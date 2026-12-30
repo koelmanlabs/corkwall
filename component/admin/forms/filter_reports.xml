@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="filter">
+		<field name="search" type="text" inputmode="search" label="JSEARCH_FILTER" hint="JSEARCH_FILTER" />
+		<field name="board_id" type="sql" value_field="text" label="COM_CORKWALL_FIELD_BOARD" query="SELECT id AS value, title AS text FROM #__corkwall_boards ORDER BY title" class="js-select-submit-on-change">
+			<option value="">COM_CORKWALL_SELECT_BOARD</option>
+		</field>
+	</fields>
+	<fields name="list">
+		<field name="fullordering" type="list" label="JGLOBAL_SORT_BY" class="js-select-submit-on-change" default="a.created DESC" validate="options">
+			<option value="">JGLOBAL_SORT_BY</option>
+			<option value="a.created DESC">JDATE_DESC</option>
+			<option value="a.created ASC">JDATE_ASC</option>
+			<option value="b.title ASC">COM_CORKWALL_SORT_BOARD_ASC</option>
+			<option value="b.title DESC">COM_CORKWALL_SORT_BOARD_DESC</option>
+		</field>
+		<field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" class="js-select-submit-on-change" default="25" />
+	</fields>
+</form>

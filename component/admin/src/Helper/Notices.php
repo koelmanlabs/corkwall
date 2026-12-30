@@ -2,7 +2,7 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -62,32 +62,101 @@ final class Notices
     /** A moderator deleted a note, so the notice about it needs no attention any more. */
     public function deleted(object $note): void
     {
-        if (!$note->state && ($api = Uddeim::getApi())) {
+        if ($api = Uddeim::getApi()) {
             $this->seen($api, (int) Factory::getApplication()->getIdentity()?->id, $note);
+        }
+    }
+
+    /**
+     * Tells authors that somebody else took their notes off the board. There is no link, because the notes are gone.
+     * An author with more notes, such as a spammer, gets one notice for all of them.
+     *
+     * @param array<array{object, object}> $removed Boards with a note.
+     */
+    public function removed(array $removed): void
+    {
+        $api     = $this->isOn('notice_removed') ? Uddeim::getApi() : null;
+        $userId  = (int) Factory::getApplication()->getIdentity()?->id;
+        $authors = [];
+
+        foreach ($removed as [$board, $note]) {
+            $authors[(int) $note->created_by][] = [$board, $note];
+        }
+
+        unset($authors[0], $authors[$userId]);
+
+        foreach ($api ? $authors : [] as $authorId => $items) {
+            Uddeim::guard(function () use ($api, $authorId, $items): void {
+                $user = $this->getUser($authorId);
+
+                if (!$user || $user->block) {
+                    return;
+                }
+
+                $language       = $this->getLanguage($user);
+                [$board, $note] = $items[0];
+                $text           = \count($items) > 1
+                    ? \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED_MORE'), \count($items))
+                    : \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED'), Uddeim::plain(Uddeim::title($note->text)), Uddeim::plain($board->title));
+                $api->sendNotice($authorId, self::SENDER, $text);
+            });
         }
     }
 
     /** Tells the moderators that a note waits. One unread notice for each board is enough. */
     public function waiting(object $board, object $note): void
     {
-        $api = $this->isOn('notice_waiting') ? Uddeim::getApi() : null;
+        if ($this->isOn('notice_waiting')) {
+            $this->tellModerators($board, fn (Language $language): string => \sprintf(
+                $language->_('COM_CORKWALL_NOTICE_WAITING'),
+                Uddeim::plain($board->title),
+                $this->link($note)
+            ), $this->stillWaits(...));
+        }
+    }
+
+    /** Tells the moderators that a member reported a note. One unread notice for each board is enough: the board lists all of them. */
+    public function reported(object $board, object $note, string $name): void
+    {
+        if ($this->isOn('notice_reported')) {
+            $this->tellModerators($board, fn (Language $language): string => \sprintf(
+                $language->_('COM_CORKWALL_NOTICE_REPORTED'),
+                Uddeim::plain($name),
+                Uddeim::plain($board->title),
+                $this->link($note)
+            ), $this->stillReported(...));
+        }
+    }
+
+    /** The moderator dealt with the reports of a note. */
+    public function handled(object $note): void
+    {
+        $api = Uddeim::getApi();
+
+        if ($api) {
+            $this->seen($api, (int) Factory::getApplication()->getIdentity()?->id, $note);
+        }
+    }
+
+    private function tellModerators(object $board, callable $write, \Closure $isUseful): void
+    {
+        $api = Uddeim::getApi();
 
         if (!$api) {
             return;
         }
 
-        Uddeim::guard(function () use ($api, $board, $note): void {
+        Uddeim::guard(function () use ($api, $board, $write, $isUseful): void {
             $texts = [];
 
             foreach ($this->getModerators($board) as $user) {
-                $text = \sprintf($this->getLanguage($user)->_('COM_CORKWALL_NOTICE_WAITING'), Uddeim::plain($board->title), $this->link($note));
-                $texts[$text][] = (int) $user->id;
+                $texts[$write($this->getLanguage($user))][] = (int) $user->id;
             }
 
             $once = 'com_corkwall&view=board&id=' . (int) $board->id . '&noteid=';
 
             foreach ($texts as $text => $userIds) {
-                $api->sendNotices($userIds, self::SENDER, (string) $text, 0, 0, $once, $this->stillWaits(...));
+                $api->sendNotices($userIds, self::SENDER, (string) $text, 0, 0, $once, $isUseful);
             }
         });
     }
@@ -142,6 +211,11 @@ final class Notices
             ->where($this->db->quoteName('state') . ' = 0');
 
         return (bool) $this->db->setQuery($query)->loadResult();
+    }
+
+    private function stillReported(string $text): bool
+    {
+        return preg_match('/&noteid=(\d+)#/', $text, $match) && (new Reports($this->db))->isOpen((int) $match[1]);
     }
 
     /** @return User[] */

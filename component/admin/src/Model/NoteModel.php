@@ -2,16 +2,18 @@
 
 /**
  * @package    CorkWall
- * @copyright  (C) 2026 Koelman Labs
+ * @copyright  (C) 2026 Koelmanlabs
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
 namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
 \defined('_JEXEC') or die;
 
@@ -21,15 +23,49 @@ class NoteModel extends AdminModel
 
     protected $text_prefix = 'COM_CORKWALL';
 
+    /** Only a user who may approve notes on the board decides about these. */
+    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name'];
+
     public function getForm($data = [], $loadData = true)
     {
         $form = $this->loadForm('com_corkwall.note', 'note', ['control' => 'jform', 'load_data' => $loadData]);
 
-        if ($form && $loadData && !$this->getItem()->photo) {
+        if (!$form) {
+            return false;
+        }
+
+        if ($loadData && !$this->getItem()->photo) {
             $form->removeField('remove_photo');
         }
 
+        $current = $this->getTable();
+        $current->load((int) ($data['id'] ?? $form->getValue('id')));
+        $boardId = (int) $current->board_id;
+        $form->setFieldAttribute('board_id', 'query', $this->getBoardQuery($boardId));
+
+        $target  = (int) ($data['board_id'] ?? $boardId);
+
+        // The same rule as in save(), which has the last word.
+        if (($boardId && !$this->allowed('core.edit.state', $boardId)) || !$this->allowed('core.edit.state', $target)) {
+            foreach (self::MODERATOR_FIELDS as $field) {
+                $form->setFieldAttribute($field, 'disabled', 'true');
+                $form->setFieldAttribute($field, 'filter', 'unset');
+            }
+        }
+
         return $form;
+    }
+
+    /** A date that is left out by the form still has to be valid, so fields of moderators go before the check. */
+    public function validate($form, $data, $group = null)
+    {
+        foreach (self::MODERATOR_FIELDS as $field) {
+            if ($form->getFieldAttribute($field, 'filter') === 'unset') {
+                unset($data[$field]);
+            }
+        }
+
+        return parent::validate($form, $data, $group);
     }
 
     protected function loadFormData()
@@ -43,8 +79,20 @@ class NoteModel extends AdminModel
     {
         $id      = (int) ($data['id'] ?? 0);
         $waited  = $this->getWaiting([$id]);
+        $shown   = $this->getCurrent([$id]);
         $current = $this->getTable();
-        $current->load($id);
+
+        if ($id && !$current->load($id)) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_RECORD'));
+
+            return false;
+        }
+
+        $data = $this->checkPermissions($data, $current);
+
+        if ($data === null) {
+            return false;
+        }
 
         if (!empty($data['remove_photo'])) {
             $data['photo'] = '';
@@ -59,22 +107,139 @@ class NoteModel extends AdminModel
         }
 
         // A date that the administrator chose in the form stays.
-        $this->approve($waited, (string) $current->publish_down !== (string) ($data['publish_down'] ?? ''));
+        $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
+        $this->tellRemoved($shown);
 
         return true;
+    }
+
+    /** The data that the current user may store, or null. The form can be changed in the browser. */
+    private function checkPermissions(array $data, NoteTable $current): ?array
+    {
+        $from  = (int) $current->board_id;
+        $to    = (int) ($data['board_id'] ?? $from);
+        $board = $this->getTable('Board');
+
+        if (!$board->load($to)) {
+            $this->setError(Text::_('COM_CORKWALL_ERROR_BOARD_NOT_FOUND'));
+
+            return null;
+        }
+
+        if (($current->id && !$this->allowed('core.edit', $from)) || ($to !== $from && !$this->allowed('core.create', $to))) {
+            $this->setError(Text::_('COM_CORKWALL_ERROR_BOARD_PERMISSION'));
+
+            return null;
+        }
+
+        $data['board_id'] = $to;
+
+        $moderator = $this->allowed('core.edit.state', $to) && (!$current->id || $this->allowed('core.edit.state', $from));
+
+        if (!$moderator) {
+            $data = array_diff_key($data, array_flip(self::MODERATOR_FIELDS));
+        }
+
+        if (!$current->id) {
+            // The same as for a note from the site.
+            $visible = $moderator || !$board->approval;
+            $data   += ['state' => $visible ? 1 : 0, 'publish_down' => $visible ? $board->getExpiry() : null];
+        } elseif (!$moderator && $to !== $from && $board->approval) {
+            $data['state'] = min(0, (int) $current->state);
+        }
+
+        return $data;
+    }
+
+    private function allowed(string $action, int $boardId): bool
+    {
+        return (bool) $this->getCurrentUser()->authorise($action, $boardId ? 'com_corkwall.board.' . $boardId : 'com_corkwall');
+    }
+
+    /** The boards that the current user can choose in the form. */
+    private function getBoardQuery(int $current): string
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_boards'));
+        $ids   = array_map('intval', $db->setQuery($query)->loadColumn());
+        $ids   = array_filter($ids, fn (int $id) => $id === $current || $this->allowed('core.create', $id));
+
+        return (string) $db->getQuery(true)
+            ->select([$db->quoteName('id', 'value'), $db->quoteName('title', 'text')])
+            ->from($db->quoteName('#__corkwall_boards'))
+            ->where($db->quoteName('id') . ' IN (' . implode(',', $ids ?: [0]) . ')')
+            ->where('(' . $db->quoteName('state') . ' <> -2 OR ' . $db->quoteName('id') . ' = ' . $current . ')')
+            ->order($db->quoteName('title'));
     }
 
     public function publish(&$pks, $value = 1)
     {
         $waited = $value === 1 ? $this->getWaiting((array) $pks) : [];
+        $shown  = $value === -2 ? $this->getCurrent((array) $pks) : [];
 
         if (!parent::publish($pks, $value)) {
             return false;
         }
 
         $this->approve($waited);
+        $this->tellRemoved($shown);
 
         return true;
+    }
+
+    /** The authors of the deleted notes hear about it. */
+    public function delete(&$pks)
+    {
+        $removed = [];
+
+        foreach ($this->getCurrent((array) $pks) as $id) {
+            $note  = $this->getTable();
+            $board = $this->getTable('Board');
+
+            if ($note->load($id) && $board->load($note->board_id)) {
+                $removed[] = [$board, $note];
+            }
+        }
+
+        $result = parent::delete($pks);
+
+        // Some of them can be still there, for example without the permission.
+        (new Notices($this->getDatabase()))->removed(array_values(array_filter($removed, fn (array $item): bool => !$this->getTable()->load($item[1]->id))));
+
+        return $result;
+    }
+
+    /** The IDs of the notes that are on a board, or wait for it. */
+    private function getCurrent(array $ids): array
+    {
+        $db    = $this->getDatabase();
+        $now   = Factory::getDate()->toSql();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('state') . ' >= 0')
+            ->where('(' . $db->quoteName('publish_down') . ' IS NULL OR ' . $db->quoteName('publish_down') . ' > :now)')
+            ->whereIn($db->quoteName('id'), array_map('intval', $ids) ?: [0])
+            ->bind(':now', $now);
+
+        return $db->setQuery($query)->loadColumn();
+    }
+
+    /** The authors of notes that are in the trash now hear about it. */
+    private function tellRemoved(array $ids): void
+    {
+        $removed = [];
+
+        foreach ($ids as $id) {
+            $note  = $this->getTable();
+            $board = $this->getTable('Board');
+
+            if ($note->load($id) && (int) $note->state === -2 && $board->load($note->board_id)) {
+                $removed[] = [$board, $note];
+            }
+        }
+
+        (new Notices($this->getDatabase()))->removed($removed);
     }
 
     /** The IDs of the notes that wait for approval. */
