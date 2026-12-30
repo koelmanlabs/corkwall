@@ -10,7 +10,6 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Helper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\ParameterType;
 
 \defined('_JEXEC') or die;
@@ -30,13 +29,9 @@ final class Reports
     {
     }
 
-    /** Stores a report. Returns false if this user reported the note before. */
-    public function add(int $noteId, int $userId, string $reason): bool
+    /** Stores a report. Returns false if this user reported the note before, and null if the user reported too many notes today. */
+    public function add(int $noteId, int $userId, string $reason): ?bool
     {
-        if ($this->getReported([$noteId], $userId)) {
-            return false;
-        }
-
         $reason = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', mb_scrub($reason, 'UTF-8')));
         $row    = (object) [
             'note_id' => $noteId,
@@ -46,19 +41,32 @@ final class Reports
             'handled' => 0,
         ];
 
+        $this->db->transactionStart();
+
         try {
-            return $this->db->insertObject('#__corkwall_reports', $row);
-        } catch (ExecutionFailureException $e) {
-            // The same report at the same moment, for example after a double click.
-            if ($this->getReported([$noteId], $userId)) {
-                return false;
-            }
+            // Reports of one user at the same moment wait for each other, so all of them count.
+            $user = $this->db->getQuery(true)
+                ->select($this->db->quoteName('id'))
+                ->from($this->db->quoteName('#__users'))
+                ->where($this->db->quoteName('id') . ' = ' . $userId);
+            $this->db->setQuery($user . ' FOR UPDATE')->loadResult();
+
+            $added = match (true) {
+                (bool) $this->getReported([$noteId], $userId) => false,
+                $this->isLimitReached($userId)                => null,
+                default                                       => $this->db->insertObject('#__corkwall_reports', $row),
+            };
+            $this->db->transactionCommit();
+        } catch (\Throwable $e) {
+            $this->db->transactionRollback();
 
             throw $e;
         }
+
+        return $added;
     }
 
-    public function isLimitReached(int $userId): bool
+    private function isLimitReached(int $userId): bool
     {
         $since = Factory::getDate('-1 day')->toSql();
         $query = $this->db->getQuery(true)
@@ -111,6 +119,15 @@ final class Reports
         }
 
         return $reports;
+    }
+
+    /** Selects the IDs of the notes with reports that wait. */
+    public static function openNotes(DatabaseInterface $db): string
+    {
+        return (string) $db->getQuery(true)
+            ->select($db->quoteName('note_id'))
+            ->from($db->quoteName('#__corkwall_reports'))
+            ->where($db->quoteName('handled') . ' = 0');
     }
 
     public function isOpen(int $noteId): bool

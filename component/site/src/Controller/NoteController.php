@@ -167,15 +167,15 @@ class NoteController extends BaseController
             return;
         }
 
-        $reports = $this->reports();
+        $added = $this->reports()->add((int) $note->id, (int) $user->id, Request::string($this->input->post, 'reason'));
 
-        if ($reports->isLimitReached((int) $user->id)) {
+        if ($added === null) {
             $this->back($board, 'COM_CORKWALL_ERROR_REPORT_LIMIT', 'warning');
 
             return;
         }
 
-        if ($reports->add((int) $note->id, (int) $user->id, Request::string($this->input->post, 'reason'))) {
+        if ($added) {
             $name = Reports::nameField() === 'u.username' ? $user->username : $user->name;
             $this->notices()->reported($board, $note, $name);
         }

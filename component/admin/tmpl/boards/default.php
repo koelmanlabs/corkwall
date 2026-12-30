@@ -57,6 +57,9 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<?php if ($item->pending) : ?>
 								<span class="badge bg-warning text-dark"><?php echo Text::plural('COM_CORKWALL_N_PENDING', (int) $item->pending); ?></span>
 							<?php endif; ?>
+							<?php if ($item->reported && $user->authorise('core.edit.state', $asset)) : ?>
+								<a class="badge bg-danger" href="<?php echo Route::_('index.php?option=com_corkwall&view=reports&filter[board_id]=' . (int) $item->id); ?>"><?php echo Text::plural('COM_CORKWALL_N_REPORTED', (int) $item->reported); ?></a>
+							<?php endif; ?>
 						</td>
 						<td class="d-none d-md-table-cell"><?php echo $this->escape($item->access_title); ?></td>
 						<td class="d-none d-md-table-cell"><?php echo (int) $item->id; ?></td>

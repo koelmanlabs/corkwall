@@ -10,8 +10,6 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
@@ -45,17 +43,6 @@ $filter = $this->search !== '' || $this->topic !== '';
 		<p class="alert alert-info"><?php echo Text::_($this->fullMessage); ?></p>
 	<?php elseif ($this->getCurrentUser()->guest) : ?>
 		<p><?php echo Text::_('COM_CORKWALL_LOGIN_HINT'); ?></p>
-	<?php endif; ?>
-
-	<?php if ($this->reportedNotes) : ?>
-		<div class="alert alert-warning corkwall-reported">
-			<p><?php echo Text::_('COM_CORKWALL_REPORTED_NOTES'); ?></p>
-			<ul>
-				<?php foreach ($this->reportedNotes as $note) : ?>
-					<li><a href="<?php echo Route::_(Uddeim::getNoteLink($note)); ?>"><?php echo $this->escape(Uddeim::title($note->text)); ?></a></li>
-				<?php endforeach; ?>
-			</ul>
-		</div>
 	<?php endif; ?>
 
 	<?php if ($filter || $topics || $this->pagination->pagesTotal > 1) : ?>

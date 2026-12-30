@@ -93,26 +93,6 @@ class BoardModel extends FormModel
         return $notes;
     }
 
-    /** Notes on this board with reports that wait for a moderator, the oldest first. */
-    public function getReportedNotes(object $board): array
-    {
-        if (!Permissions::moderate($this->getCurrentUser(), $board)) {
-            return [];
-        }
-
-        $db   = $this->getDatabase();
-        $open = $db->getQuery(true)
-            ->select($db->quoteName('note_id'))
-            ->from($db->quoteName('#__corkwall_reports'))
-            ->where($db->quoteName('handled') . ' = 0');
-        $query = $this->currentNotes((int) $board->id)
-            ->select($db->quoteName(['a.id', 'a.board_id', 'a.text']))
-            ->where($db->quoteName('a.id') . ' IN (' . $open . ')')
-            ->order($db->quoteName('a.id'));
-
-        return $db->setQuery($query, 0, 20)->loadObjectList();
-    }
-
     public function countNotes(object $board, string $search = '', string $topic = ''): int
     {
         return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $search, $topic)->select('COUNT(*)'))->loadResult();

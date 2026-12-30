@@ -39,7 +39,7 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 ## Reports
 
-Members can report a note of somebody else, with a reason if they want. Moderators of the board see the reported notes above the board, and with uddeIM 6 they get a notice. They remove the note or keep it.
+Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. With uddeIM 6 they get a notice with a link to the note.
 
 - A report never hides a note by itself, so members cannot use it to silence somebody.
 - A member can report a note once, and 10 notes in 24 hours. Moderators see who reported.

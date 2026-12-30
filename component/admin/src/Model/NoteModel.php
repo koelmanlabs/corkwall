@@ -187,6 +187,28 @@ class NoteModel extends AdminModel
         return true;
     }
 
+    /** The authors of the deleted notes hear about it. */
+    public function delete(&$pks)
+    {
+        $removed = [];
+
+        foreach ($this->getCurrent((array) $pks) as $id) {
+            $note  = $this->getTable();
+            $board = $this->getTable('Board');
+
+            if ($note->load($id) && $board->load($note->board_id)) {
+                $removed[] = [$board, $note];
+            }
+        }
+
+        $result = parent::delete($pks);
+
+        // Some of them can be still there, for example without the permission.
+        (new Notices($this->getDatabase()))->removed(array_values(array_filter($removed, fn (array $item): bool => !$this->getTable()->load($item[1]->id))));
+
+        return $result;
+    }
+
     /** The IDs of the notes that are on a board, or wait for it. */
     private function getCurrent(array $ids): array
     {
