@@ -17,7 +17,14 @@ out="$PWD/build/pkg_corkwall-$version.zip"
 echo "build/pkg_corkwall-$version.zip"
 # The file that tells Joomla about this version. Add it to the release on GitHub.
 sha=$(sha512sum "$out" | cut -d' ' -f1)
-sed "s/@VERSION@/$version/g; s/@SHA512@/$sha/" update.xml > build/pkg_corkwall-update.xml
+# Joomla offers a version that is not stable only to sites that ask for it.
+case "$version" in
+	*-alpha*) stability=alpha ;;
+	*-beta*) stability=beta ;;
+	*-rc*) stability=rc ;;
+	*) stability=stable ;;
+esac
+sed "s/@VERSION@/$version/g; s/@SHA512@/$sha/; s/@STABILITY@/$stability/" update.xml > build/pkg_corkwall-update.xml
 echo "build/pkg_corkwall-update.xml"
 # Community Builder installs its own plugins, so this one is separate.
 rm -f "build/plug_cbcorkwall-$version.zip"

@@ -13,7 +13,7 @@
 		</downloads>
 		<sha512>@SHA512@</sha512>
 		<tags>
-			<tag>stable</tag>
+			<tag>@STABILITY@</tag>
 		</tags>
 		<maintainer>Koelmanlabs</maintainer>
 		<maintainerurl>https://github.com/koelmanlabs</maintainerurl>
