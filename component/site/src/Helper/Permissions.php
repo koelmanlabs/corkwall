@@ -8,6 +8,7 @@
 
 namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
 
 \defined('_JEXEC') or die;
@@ -15,6 +16,9 @@ use Joomla\CMS\User\User;
 /** Who may do what on a board. Every request is checked here, also when the page showed no button. */
 final class Permissions
 {
+    /** A note can be renewed in its last days. */
+    public const RENEW_DAYS = 2;
+
     public static function view(User $user, object $board): bool
     {
         return (int) $board->state === 1 && \in_array((int) $board->access, $user->getAuthorisedViewLevels(), true);
@@ -34,6 +38,17 @@ final class Permissions
     {
         return self::moderate($user, $board)
             || (self::view($user, $board) && self::owns($user, $note) && self::allowed($user, 'core.create', $board));
+    }
+
+    /** Only on a board where notes expire, and only for a note that is still there. */
+    public static function renew(User $user, object $board, object $note): bool
+    {
+        return (int) $board->lifetime > 0
+            && (int) $note->state === 1
+            && $note->publish_down
+            && $note->publish_down > Factory::getDate()->toSql()
+            && $note->publish_down <= Factory::getDate('+' . self::RENEW_DAYS . ' days')->toSql()
+            && self::move($user, $board, $note);
     }
 
     public static function delete(User $user, object $board, object $note): bool

@@ -32,7 +32,13 @@ With uddeIM 6, a note of another user has the link **Send a message**. The messa
 - The plugin **System - CorkWall** makes the link to the note. The package turns it on.
 - The chat window only appears if uddeIM allows it: **Integration > Other extensions may read messages**.
 
-## Update from 0.1.0 or 0.2.0
+CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the options:
+
+- Authors hear that their note is approved.
+- Moderators hear that a note waits. There is at most one unread notice for each board.
+- Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
+
+## Update from an earlier version
 
 Install the new package over the old one. Boards from 0.1.0 stay cork boards.
 

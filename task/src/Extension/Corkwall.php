@@ -1,0 +1,103 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace KoelmanLabs\Plugin\Task\Corkwall\Extension;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Uri\Uri;
+use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
+use Joomla\Component\Scheduler\Administrator\Task\Status;
+use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
+use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\SubscriberInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+
+\defined('_JEXEC') or die;
+
+/** Scheduled task: tells authors with uddeIM that their note disappears soon. */
+final class Corkwall extends CMSPlugin implements SubscriberInterface
+{
+    use DatabaseAwareTrait;
+    use TaskPluginTrait;
+
+    private const TASKS_MAP = [
+        'corkwall.expiring' => ['langConstPrefix' => 'PLG_TASK_CORKWALL_EXPIRING', 'method' => 'tellAuthors'],
+    ];
+
+    protected $autoloadLanguage = true;
+
+    public static function getSubscribedEvents(): array
+    {
+        return ['onTaskOptionsList' => 'advertiseRoutines', 'onExecuteTask' => 'standardRoutineHandler'];
+    }
+
+    private function tellAuthors(ExecuteTaskEvent $event): int
+    {
+        // On the command line Joomla only knows the address of the site from its configuration.
+        try {
+            $hasAddress = !str_contains(Uri::root(), 'joomla.invalid');
+        } catch (\RuntimeException) {
+            $hasAddress = false;
+        }
+
+        if (!$hasAddress) {
+            $this->logTask('CorkWall: set $live_site in configuration.php, with a slash at the end, or use --live-site.', 'error');
+
+            return Status::KNOCKOUT;
+        }
+
+        $notices = new Notices($this->getDatabase());
+        $api     = ComponentHelper::isEnabled('com_corkwall') && $notices->isOn('notice_expires') ? Uddeim::getApi() : null;
+
+        if (!$api) {
+            $this->logTask('CorkWall: uddeIM 6 is not available, or the notice is off.');
+
+            return Status::OK;
+        }
+
+        $db    = $this->getDatabase();
+        $now   = Factory::getDate()->toSql();
+        $soon  = Factory::getDate('+' . Permissions::RENEW_DAYS . ' days')->toSql();
+        $days  = Permissions::RENEW_DAYS;
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('a') . '.*')
+            ->from($db->quoteName('#__corkwall_notes', 'a'))
+            ->join('INNER', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
+            ->where($db->quoteName('b.state') . ' = 1')
+            // On a board with a very short lifetime, the notice would come right after the note.
+            ->where($db->quoteName('b.lifetime') . ' > ' . $days)
+            ->where($db->quoteName('a.state') . ' = 1')
+            ->where($db->quoteName('a.created_by') . ' > 0')
+            ->where($db->quoteName('a.publish_down') . ' > :now')
+            ->where($db->quoteName('a.publish_down') . ' <= :soon')
+            ->bind(':now', $now)
+            ->bind(':soon', $soon);
+        $factory = $this->getApplication()->bootComponent('com_corkwall')->getMVCFactory();
+        $boards  = [];
+        $told    = 0;
+
+        foreach ($db->setQuery($query)->loadObjectList() as $note) {
+            $id = (int) $note->board_id;
+
+            if (!isset($boards[$id])) {
+                $boards[$id] = $factory->createTable('Board', 'Administrator');
+                $boards[$id]->load($id);
+            }
+
+            $told += (int) $notices->expires($api, $boards[$id], $note);
+        }
+
+        $this->logTask('CorkWall: ' . $told . ' authors have a notice about a note that expires.');
+
+        return Status::OK;
+    }
+}

@@ -1,0 +1,207 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace KoelmanLabs\Component\Corkwall\Administrator\Helper;
+
+use Joomla\CMS\Access\Access;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+
+\defined('_JEXEC') or die;
+
+/** Notices in the inbox of uddeIM. Without uddeIM, or with the option off, nothing happens. */
+final class Notices
+{
+    private const SENDER = 'CorkWall';
+
+    /** A board where so many users may approve notes does not need to tell all of them. */
+    private const MAX_MODERATORS = 100;
+
+    /** @var array<string, Language> */
+    private static array $languages = [];
+
+    public function __construct(private readonly DatabaseInterface $db)
+    {
+    }
+
+    /** Tells the author that a note is on the board now. */
+    public function approved(object $board, object $note): void
+    {
+        $api      = Uddeim::getApi();
+        $authorId = (int) $note->created_by;
+        $userId   = (int) Factory::getApplication()->getIdentity()?->id;
+
+        if (!$api) {
+            return;
+        }
+
+        $this->seen($api, $userId, $note);
+
+        if (!$authorId || $authorId === $userId || !$this->isOn('notice_approved')) {
+            return;
+        }
+
+        Uddeim::guard(function () use ($api, $board, $note, $authorId): void {
+            $language = $this->getLanguage($this->getUser($authorId));
+            $api->sendNotice($authorId, self::SENDER, \sprintf($language->_('COM_CORKWALL_NOTICE_APPROVED'), $this->link($note), $this->plain($board->title)));
+        });
+    }
+
+    /** A moderator deleted a note, so the notice about it needs no attention any more. */
+    public function deleted(object $note): void
+    {
+        if (!$note->state && ($api = Uddeim::getApi())) {
+            $this->seen($api, (int) Factory::getApplication()->getIdentity()?->id, $note);
+        }
+    }
+
+    /** Tells the moderators that a note waits. One unread notice for each board is enough. */
+    public function waiting(object $board, object $note): void
+    {
+        $api = $this->isOn('notice_waiting') ? Uddeim::getApi() : null;
+
+        if (!$api) {
+            return;
+        }
+
+        Uddeim::guard(function () use ($api, $board, $note): void {
+            $texts = [];
+
+            foreach ($this->getModerators($board) as $user) {
+                $text = \sprintf($this->getLanguage($user)->_('COM_CORKWALL_NOTICE_WAITING'), $this->plain($board->title), $this->link($note));
+                $texts[$text][] = (int) $user->id;
+            }
+
+            $once = 'com_corkwall&view=board&id=' . (int) $board->id . '&noteid=';
+
+            foreach ($texts as $text => $userIds) {
+                $api->sendNotices($userIds, self::SENDER, (string) $text, 0, 0, $once, $this->stillWaits(...));
+            }
+        });
+    }
+
+    /** Tells an author that a note disappears soon. The same notice is never sent twice, because uddeIM compares the text. */
+    public function expires(object $api, object $board, object $note): bool
+    {
+        $user = $this->getUser((int) $note->created_by);
+
+        // The author needs to be able to do something about it.
+        if (!$user || $user->block || !Permissions::renew($user, $board, $note)) {
+            return false;
+        }
+
+        $language = $this->getLanguage($user);
+        $date     = Factory::getDate($note->publish_down);
+        $date->setTimezone($user->getTimezone());
+        $text = \sprintf(
+            $language->_('COM_CORKWALL_NOTICE_EXPIRES'),
+            $this->link($note),
+            $this->plain($board->title),
+            $date->format($language->_('DATE_FORMAT_LC4'), true)
+        );
+
+        // An unread notice disappears together with the note.
+        return $api->sendNotice((int) $user->id, self::SENDER, $text, 0, 24 * Permissions::RENEW_DAYS);
+    }
+
+    public function isOn(string $option): bool
+    {
+        return (bool) ComponentHelper::getParams('com_corkwall')->get($option, 1);
+    }
+
+    private function seen(object $api, int $userId, object $note): void
+    {
+        if ($userId) {
+            Uddeim::guard(static fn () => $api->markNoticesAsRead($userId, self::SENDER, ['&noteid=' . (int) $note->id . '#']));
+        }
+    }
+
+    /** An unread notice about a note that was approved or deleted must not hold back a new one. */
+    private function stillWaits(string $text): bool
+    {
+        if (!preg_match('/&noteid=(\d+)#/', $text, $match)) {
+            return false;
+        }
+
+        $query = $this->db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__corkwall_notes'))
+            ->where($this->db->quoteName('id') . ' = ' . (int) $match[1])
+            ->where($this->db->quoteName('state') . ' = 0');
+
+        return (bool) $this->db->setQuery($query)->loadResult();
+    }
+
+    /** @return User[] */
+    private function getModerators(object $board): array
+    {
+        $db     = $this->db;
+        $asset  = 'com_corkwall.board.' . (int) $board->id;
+        $groups = array_filter(
+            $db->setQuery($db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__usergroups')))->loadColumn(),
+            static fn ($id): bool => Access::checkGroup((int) $id, 'core.edit.state', $asset) || Access::checkGroup((int) $id, 'core.admin')
+        );
+
+        if (!$groups) {
+            return [];
+        }
+
+        $query = $db->getQuery(true)
+            ->select('DISTINCT ' . $db->quoteName('u.id'))
+            ->from($db->quoteName('#__users', 'u'))
+            ->join('INNER', $db->quoteName('#__user_usergroup_map', 'm'), $db->quoteName('m.user_id') . ' = ' . $db->quoteName('u.id'))
+            ->where($db->quoteName('u.block') . ' = 0')
+            ->whereIn($db->quoteName('m.group_id'), array_map('intval', $groups))
+            ->order($db->quoteName('u.id'));
+        $users = array_filter(array_map(
+            fn ($id): ?User => $this->getUser((int) $id),
+            $db->setQuery($query, 0, self::MAX_MODERATORS)->loadColumn()
+        ));
+
+        // A user can be in another group that is not allowed to do this.
+        return array_filter($users, static fn (User $user): bool => Permissions::moderate($user, $board));
+    }
+
+    private function getUser(int $id): ?User
+    {
+        $user = $id ? Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id) : null;
+
+        return $user?->id ? $user : null;
+    }
+
+    /** The language of the receiver, not of the user who does something. */
+    private function getLanguage(?User $user): Language
+    {
+        $tag = ($user?->getParam('language') ?: '') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+
+        if (!isset(self::$languages[$tag])) {
+            self::$languages[$tag] = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
+            self::$languages[$tag]->load('com_corkwall', JPATH_SITE . '/components/com_corkwall');
+        }
+
+        return self::$languages[$tag];
+    }
+
+    private function link(object $note): string
+    {
+        return '[url=' . Uri::root() . Uddeim::getNoteLink($note) . ']' . $this->plain(Uddeim::title($note->text)) . '[/url]';
+    }
+
+    /** Without brackets, so that a text of a user cannot contain BB code. */
+    private function plain(string $text): string
+    {
+        return strtr(strip_tags($text), '[]', '()');
+    }
+}

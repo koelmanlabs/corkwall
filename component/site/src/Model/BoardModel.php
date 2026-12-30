@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
@@ -66,6 +67,7 @@ class BoardModel extends FormModel
         foreach ($notes as $note) {
             $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
             $note->canMove   = Permissions::move($user, $board, $note);
+            $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);
         }
 
@@ -128,11 +130,21 @@ class BoardModel extends FormModel
             'created_by'   => (int) $user->id,
             'pos_x'        => $x,
             'pos_y'        => $y,
-            'publish_down' => $board->lifetime ? Factory::getDate('+' . (int) $board->lifetime . ' days')->toSql() : null,
+            'publish_down' => $this->getExpiry($board),
             'state'        => $visible ? 1 : 0,
         ]);
 
+        if (!$visible) {
+            (new Notices($this->getDatabase()))->waiting($board, $table);
+        }
+
         return $visible;
+    }
+
+    /** Notes on this board disappear after its lifetime, counted from now. */
+    public function getExpiry(object $board): ?string
+    {
+        return $board->lifetime ? Factory::getDate('+' . (int) $board->lifetime . ' days')->toSql() : null;
     }
 
     /** The form for a new note on a board. */

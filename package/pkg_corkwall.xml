@@ -13,6 +13,7 @@
 	<files>
 		<file type="component" id="com_corkwall">com_corkwall.zip</file>
 		<file type="plugin" id="corkwall" group="system">plg_system_corkwall.zip</file>
+		<file type="plugin" id="corkwall" group="task">plg_task_corkwall.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_corkwall.sys.ini</language>

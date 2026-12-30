@@ -8,11 +8,14 @@
 
 namespace KoelmanLabs\Component\Corkwall\Site\Controller;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
 
@@ -73,6 +76,7 @@ class NoteController extends BaseController
         }
 
         $note->delete();
+        $this->notices()->deleted($note);
         $this->back($board, 'COM_CORKWALL_NOTE_DELETED');
     }
 
@@ -85,9 +89,30 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $waited      = !$note->state;
         $note->state = 1;
         $note->store();
+
+        if ($waited) {
+            $this->notices()->approved($board, $note);
+        }
+
         $this->back($board, 'COM_CORKWALL_NOTE_APPROVED');
+    }
+
+    /** Gives a note that is about to disappear the full lifetime again. */
+    public function renew(): void
+    {
+        $this->checkToken();
+        [$board, $note] = $this->boardAndNote();
+
+        if (!Permissions::renew($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $note->publish_down = $this->board()->getExpiry($board);
+        $note->store();
+        $this->back($board, 'COM_CORKWALL_NOTE_RENEWED');
     }
 
     /** Called by the script of the board after a note was moved. */
@@ -121,6 +146,11 @@ class NoteController extends BaseController
         $this->app->sendHeaders();
         echo $response;
         $this->app->close();
+    }
+
+    private function notices(): Notices
+    {
+        return new Notices(Factory::getContainer()->get(DatabaseInterface::class));
     }
 
     private function board(): BoardModel

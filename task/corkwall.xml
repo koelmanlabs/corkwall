@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="task" method="upgrade">
+	<name>plg_task_corkwall</name>
+	<creationDate>2026-12</creationDate>
+	<author>Koelman Labs</author>
+	<copyright>(C) 2026 Koelman Labs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>@VERSION@</version>
+	<description>PLG_TASK_CORKWALL_XML_DESCRIPTION</description>
+	<namespace path="src">KoelmanLabs\Plugin\Task\Corkwall</namespace>
+	<files>
+		<folder>language</folder>
+		<folder plugin="corkwall">services</folder>
+		<folder>src</folder>
+	</files>
+</extension>

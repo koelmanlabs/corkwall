@@ -12,7 +12,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
-use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 \defined('_JEXEC') or die;
 
@@ -43,8 +43,8 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         }
 
         if ($model->isVisible($board, $note)) {
-            $event->setArgument('title', MessageButton::title($note->text));
-            $event->setArgument('link', 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . '&noteid=' . (int) $note->id . '#note-' . (int) $note->id);
+            $event->setArgument('title', Uddeim::title($note->text));
+            $event->setArgument('link', Uddeim::getNoteLink($note));
         }
     }
 }
