@@ -24,9 +24,13 @@
 				<option value="tape">COM_CORKWALL_SHAPE_TAPE</option>
 				<option value="fold">COM_CORKWALL_SHAPE_FOLD</option>
 				<option value="lined">COM_CORKWALL_SHAPE_LINED</option>
-				<option value="polaroid">COM_CORKWALL_SHAPE_POLAROID</option>
+				<option value="polaroid">COM_CORKWALL_SHAPE_POLAROID_BOARD</option>
 				<option value="strips">COM_CORKWALL_SHAPE_STRIPS</option>
 				<option value="sticky">COM_CORKWALL_SHAPE_STICKY</option>
+			</field>
+			<field name="author_shape" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_AUTHOR_SHAPE" description="COM_CORKWALL_FIELD_AUTHOR_SHAPE_DESC" default="1" showon=".layout:cork,custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
 			</field>
 			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom" validate="color" />
 			<field name="pattern" type="list" label="COM_CORKWALL_FIELD_PATTERN" default="plain" showon=".layout:custom" validate="options">
