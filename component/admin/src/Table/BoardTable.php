@@ -37,6 +37,14 @@ class BoardTable extends Table
         return parent::bind($src, $ignore);
     }
 
+    /** The topics that an author can choose: one per line in the settings of the board. */
+    public function getTopics(): array
+    {
+        $topics = array_map(static fn ($topic) => mb_substr(trim($topic), 0, 100), explode("\n", (string) $this->topics));
+
+        return array_values(array_unique(array_filter($topics, 'strlen')));
+    }
+
     public function check()
     {
         $this->title = trim((string) $this->title);
@@ -48,6 +56,8 @@ class BoardTable extends Table
         if (!$this->created) {
             $this->created = Factory::getDate()->toSql();
         }
+
+        $this->per_page = max(4, min(60, (int) $this->per_page ?: 24));
 
         return parent::check();
     }

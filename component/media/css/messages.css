@@ -1,0 +1,23 @@
+.corkwall-messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.corkwall-message {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 1rem;
+  color: var(--body-color, #22262a);
+  background: var(--body-bg, #fff);
+  border: 1px solid var(--border-color, #d5d9dd);
+  border-radius: .5rem;
+}
+.corkwall-message.is-pending { border-style: dashed; border-color: currentColor; }
+.corkwall-message-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; width: 100%; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.corkwall-message-head time { margin-inline-start: auto; font-size: .8rem; }
+.corkwall-initial { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #dbe4f0; color: #1c3557; font-weight: 700; }
+.corkwall-message .corkwall-text { flex: 1; margin: 0; overflow-wrap: anywhere; }

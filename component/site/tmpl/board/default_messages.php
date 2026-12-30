@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
+/** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
+?>
+<?php if (!$this->notes) : ?>
+	<p class="alert alert-info"><?php echo Text::_($this->search . $this->topic === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></p>
+<?php else : ?>
+	<ul class="corkwall-messages">
+		<?php foreach ($this->notes as $note) : ?>
+			<li class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?>">
+				<div class="corkwall-message-head">
+					<?php if ($note->author) : ?>
+						<span class="corkwall-initial" aria-hidden="true"><?php echo $this->escape(mb_strtoupper(mb_substr($note->author, 0, 1))); ?></span>
+						<strong><?php echo $this->escape($note->author); ?></strong>
+					<?php endif; ?>
+					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
+				</div>
+				<?php if (!$note->state) : ?>
+					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
+				<?php endif; ?>
+				<?php if ($note->topic !== '') : ?>
+					<span class="corkwall-topic"><?php echo $this->escape($note->topic); ?></span>
+				<?php endif; ?>
+				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
+				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('actions'); ?>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+<?php endif; ?>

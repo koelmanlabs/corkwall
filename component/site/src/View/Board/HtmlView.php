@@ -10,6 +10,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\View\Board;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
@@ -33,6 +34,18 @@ class HtmlView extends BaseHtmlView
 
     protected string $action = '';
 
+    protected Pagination $pagination;
+
+    /** The note that the actions are for, see default_actions.php. */
+    protected ?object $note = null;
+
+    protected string $search = '';
+
+    protected string $topic = '';
+
+    /** A cork board shows search results in columns, because their places do not fit together. */
+    protected bool $inColumns = false;
+
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
@@ -42,11 +55,28 @@ class HtmlView extends BaseHtmlView
         $user  = $this->getCurrentUser();
 
         $this->board       = $model->getBoard($app->getInput()->getInt('id'));
-        $this->notes       = $model->getNotes($this->board);
+        $input        = $app->getInput();
+        $this->search = mb_substr(trim($input->get->getString('search', '')), 0, 100);
+        $this->topic  = trim($input->get->getString('topic', ''));
+
+        $total = $model->countNotes($this->board, $this->search, $this->topic);
+        $limit = (int) $this->board->per_page;
+        // Deleted notes can make the last page disappear.
+        $start = min($input->get->getUint('start', 0), max(0, $total - 1));
+        $start -= $start % $limit;
+
+        $this->pagination = new Pagination($total, $start, $limit);
+
+        foreach (array_filter(['search' => $this->search, 'topic' => $this->topic], 'strlen') as $name => $value) {
+            $this->pagination->setAdditionalUrlParam($name, $value);
+        }
+
+        $this->notes       = $model->getNotes($this->board, $start, $this->search, $this->topic);
+        $this->inColumns   = $this->search !== '' || $this->topic !== '';
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->isFull      = $this->canCreate && $model->isFull($this->board);
-        $this->form        = $this->canCreate && !$this->isFull ? $model->getForm() : null;
+        $this->form        = $this->canCreate && !$this->isFull ? $model->getNoteForm($this->board) : null;
         $this->action      = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id);
 
         $app->setUserState('com_corkwall.note.data', null);
@@ -56,9 +86,10 @@ class HtmlView extends BaseHtmlView
         $isMenu   = $menu && $menu->component === 'com_corkwall' && (int) ($menu->query['id'] ?? 0) === (int) $this->board->id;
         $this->setDocumentTitle($isMenu ? $menu->getParams()->get('page_title', $menu->title) : $this->board->title);
 
+        $isCork = $this->board->layout === 'cork';
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
-        $assets->useStyle('com_corkwall.board')->useScript('com_corkwall.board');
+        $assets->useStyle($isCork ? 'com_corkwall.cork' : 'com_corkwall.messages')->useScript('com_corkwall.board');
         $document->addScriptOptions('com_corkwall', ['move' => Uri::base(true) . '/index.php?option=com_corkwall&task=note.move&format=json']);
 
         parent::display($tpl);

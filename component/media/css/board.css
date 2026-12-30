@@ -2,73 +2,11 @@
 .corkwall-new summary { display: inline-block; }
 .corkwall-new form { max-width: 32rem; margin-block: 1rem; }
 
-.corkwall-wall {
-  --note: 11rem;
-  position: relative;
-  height: var(--corkwall-height, 36rem);
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  border: .75rem solid #7a4a24;
-  border-radius: .5rem;
-  box-shadow: inset 0 0 1rem rgb(0 0 0 / .45);
-}
-.corkwall-bg-cork { background: #c8955c url("../images/cork.svg"); }
-.corkwall-bg-darkcork { background: #8d5f38 url("../images/cork.svg"); }
-.corkwall-bg-felt { background: #2f6b4f; }
-.corkwall-bg-plain { background: #f1f1ee; border-color: #9a9a95; }
-
-.corkwall-empty { display: grid; place-items: center; height: 14rem; }
-.corkwall-empty span { padding: .75rem 1.25rem; background: #fff; color: #222; border-radius: .25rem; }
-
-.corkwall-note {
-  position: absolute;
-  left: calc(var(--x) * .1%);
-  top: calc(var(--y) * .1%);
-  box-sizing: border-box;
-  width: var(--note);
-  padding: 2rem .85rem .75rem;
-  color: #222;
-  background: var(--paper);
-  box-shadow: .15rem .3rem .6rem rgb(0 0 0 / .4);
-  transform: translate(calc(var(--x) * -.1%), calc(var(--y) * -.1%)) rotate(var(--tilt));
-}
-.corkwall-yellow { --paper: #fff1a1; }
-.corkwall-pink { --paper: #ffd0dc; }
-.corkwall-blue { --paper: #c9e6ff; }
-.corkwall-green { --paper: #d3f2c4; }
-.corkwall-orange { --paper: #ffd9ad; }
-.corkwall-note.is-pending { outline: 2px dashed #555; }
-.corkwall-note:hover, .corkwall-note:focus-within, .corkwall-note.is-moving { z-index: 2; }
-.corkwall-note[data-movable] { cursor: grab; }
-.corkwall-note.is-moving { cursor: grabbing; user-select: none; }
-
-.corkwall-pin {
-  position: absolute;
-  top: -.35rem;
-  left: 50%;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-left: -1.125rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%, #ff9d90 0 6%, #d92f1f 22% 34%, transparent 37%);
-  filter: drop-shadow(.1rem .2rem .1rem rgb(0 0 0 / .45));
-}
-button.corkwall-pin { cursor: grab; touch-action: none; }
-button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
+.corkwall-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-block: 1rem; }
+.corkwall-search p { flex-basis: 100%; margin: 0; }
+.corkwall-pages { margin-top: 1rem; }
+.corkwall-topic { display: inline-block; margin-bottom: .25rem; padding: 0 .4rem; border: 1px solid #555; border-radius: 1rem; font-size: .75rem; overflow-wrap: anywhere; }
 
 .corkwall-status { display: block; font-size: .8rem; }
-.corkwall-text { margin: 0 0 .5rem; max-height: 14rem; overflow: auto; overflow-wrap: anywhere; }
-.corkwall-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin: 0; font-size: .75rem; color: #444; overflow-wrap: anywhere; }
 .corkwall-actions { display: flex; gap: .75rem; margin-top: .35rem; }
-.corkwall-actions button { padding: .25rem 0; border: 0; background: none; color: #222; font-size: .8rem; text-decoration: underline; }
-
-.is-list .corkwall-wall { display: grid; gap: 1rem; height: auto; padding: 1rem; }
-.is-list .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }
-.is-list .corkwall-pin { display: none; }
-.is-list .corkwall-text { max-height: none; }
-
-@media (max-width: 36rem) { .corkwall-wall { --note: 9rem; } }
+.corkwall-actions button { padding: .25rem 0; border: 0; background: none; color: inherit; font-size: .8rem; text-decoration: underline; }

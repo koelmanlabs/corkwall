@@ -4,12 +4,18 @@
  */
 const MAX = 1000;
 const STEP = 20;
+const NARROW = 720;
 const clamp = (value) => Math.round(Math.min(MAX, Math.max(0, value)));
 
 const place = (note, x, y) => {
   note.style.setProperty('--x', clamp(x));
   note.style.setProperty('--y', clamp(y));
 };
+// The wall is cut off below the last note; positions are for its full height.
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+// Notes keep 1rem away from the frame on every side, see --edge in cork.css.
+const fullHeight = (wall) => (parseFloat(getComputedStyle(wall).getPropertyValue('--corkwall-full')) - 2) * rem();
+const lowest = (wall, note) => Math.min(MAX, ((wall.clientHeight - 2 * rem() - note.offsetHeight) / (fullHeight(wall) - note.offsetHeight)) * MAX);
 const position = (note) => ['--x', '--y'].map((name) => Number(note.style.getPropertyValue(name)));
 
 const save = async (root, note) => {
@@ -45,7 +51,7 @@ const makeMovable = (root, wall, note) => {
     const onPin = event.target.closest('[data-corkwall-move]');
 
     // With a finger only the pin moves the note, so the page can still scroll.
-    if (event.button || root.classList.contains('is-list') || event.target.closest('form') || (event.pointerType !== 'mouse' && !onPin)) return;
+    if (event.button || root.classList.contains('is-columns') || event.target.closest('form') || (event.pointerType !== 'mouse' && !onPin)) return;
 
     const [x, y] = position(note);
     drag = { x, y, left: event.clientX, top: event.clientY };
@@ -58,8 +64,8 @@ const makeMovable = (root, wall, note) => {
     note.classList.add('is-moving');
     place(
       note,
-      drag.x + ((event.clientX - drag.left) / (wall.clientWidth - note.offsetWidth)) * MAX,
-      drag.y + ((event.clientY - drag.top) / (wall.clientHeight - note.offsetHeight)) * MAX,
+      drag.x + ((event.clientX - drag.left) / (wall.clientWidth - 2 * rem() - note.offsetWidth)) * MAX,
+      Math.min(lowest(wall, note), drag.y + ((event.clientY - drag.top) / (fullHeight(wall) - note.offsetHeight)) * MAX),
     );
   });
 
@@ -80,7 +86,7 @@ const makeMovable = (root, wall, note) => {
 
     event.preventDefault();
     const [x, y] = position(note);
-    place(note, x + move[0], y + move[1]);
+    place(note, x + move[0], Math.min(lowest(wall, note), y + move[1]));
     clearTimeout(timer);
     timer = setTimeout(() => save(root, note), 600);
   });
@@ -88,7 +94,7 @@ const makeMovable = (root, wall, note) => {
 
 document.querySelectorAll('[data-corkwall]').forEach((root) => {
   const wall = root.querySelector('.corkwall-wall');
-  const toggle = root.querySelector('[data-corkwall-list]');
+  const toggle = root.querySelector('[data-corkwall-columns]');
 
   root.querySelectorAll('[data-movable]').forEach((note) => makeMovable(root, wall, note));
 
@@ -99,16 +105,18 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
   });
 
   if (toggle) {
-    const show = (list) => {
-      root.classList.toggle('is-list', list);
-      toggle.setAttribute('aria-pressed', String(list));
+    const show = (columns) => {
+      root.classList.toggle('is-columns', columns);
+      toggle.setAttribute('aria-pressed', String(columns));
     };
+    const saved = localStorage.getItem('corkwall.columns');
     toggle.hidden = false;
-    show(localStorage.getItem('corkwall.list') === '1');
+    // On a small screen notes would overlap, so start with columns there.
+    show(saved ? saved === '1' : root.clientWidth < NARROW);
     toggle.addEventListener('click', () => {
-      const list = !root.classList.contains('is-list');
-      show(list);
-      localStorage.setItem('corkwall.list', list ? '1' : '0');
+      const columns = !root.classList.contains('is-columns');
+      show(columns);
+      localStorage.setItem('corkwall.columns', columns ? '1' : '0');
     });
   }
 });

@@ -4,11 +4,14 @@
 		<field name="id" type="hidden" filter="integer" />
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
-		<field name="background" type="list" label="COM_CORKWALL_FIELD_BACKGROUND" default="cork" validate="options">
+		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
+		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
+			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
+			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>
+		</field>
+		<field name="background" type="list" label="COM_CORKWALL_FIELD_BACKGROUND" default="cork" showon="layout:cork" validate="options">
 			<option value="cork">COM_CORKWALL_BACKGROUND_CORK</option>
 			<option value="darkcork">COM_CORKWALL_BACKGROUND_DARKCORK</option>
-			<option value="felt">COM_CORKWALL_BACKGROUND_FELT</option>
-			<option value="plain">COM_CORKWALL_BACKGROUND_PLAIN</option>
 		</field>
 	</fieldset>
 	<fieldset name="settings">
@@ -27,7 +30,8 @@
 			<option value="1">JYES</option>
 		</field>
 		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
-		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="100" min="1" max="500" filter="uint" validate="number" />
+		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
+		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="1000" min="1" max="10000" filter="uint" validate="number" />
 	</fieldset>
 	<fieldset name="permissions">
 		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_corkwall" section="board" />

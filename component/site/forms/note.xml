@@ -2,6 +2,9 @@
 <form>
 	<fieldset name="note">
 		<field name="text" type="textarea" label="COM_CORKWALL_FIELD_TEXT" rows="4" maxlength="500" required="true" filter="string" />
+		<field name="topic" type="list" label="COM_CORKWALL_FIELD_TOPIC" validate="options">
+			<option value="">COM_CORKWALL_NO_TOPIC</option>
+		</field>
 		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
 			<option value="yellow">COM_CORKWALL_COLOR_YELLOW</option>
 			<option value="pink">COM_CORKWALL_COLOR_PINK</option>

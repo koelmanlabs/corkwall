@@ -39,7 +39,7 @@ class NoteController extends BaseController
             return;
         }
 
-        $valid = $model->validate($model->getForm($data, false), $data);
+        $valid = $model->validate($model->getNoteForm($board, false), $data);
 
         if ($valid === false) {
             foreach ($model->getErrors() as $error) {
@@ -142,8 +142,13 @@ class NoteController extends BaseController
         unset($data['captcha']);
         $this->app->setUserState('com_corkwall.note.data', $data);
 
-        $itemId = $this->input->getInt('Itemid');
-        $url    = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($itemId ? '&Itemid=' . $itemId : '');
+        $query = array_filter([
+            'Itemid' => $this->input->getInt('Itemid'),
+            'start'  => $this->input->post->getUint('start'),
+            'search' => $this->input->post->getString('search'),
+            'topic'  => $this->input->post->getString('topic'),
+        ]);
+        $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);
     }
 }

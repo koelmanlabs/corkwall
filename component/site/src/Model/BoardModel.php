@@ -16,6 +16,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
 
 \defined('_JEXEC') or die;
 
@@ -48,29 +49,18 @@ class BoardModel extends FormModel
         return $table;
     }
 
-    /** Notes that are not expired. Moderators also see the ones that wait for approval, and authors their own. */
-    public function getNotes(object $board): array
+    /** One page of notes, the newest first. */
+    public function getNotes(object $board, int $start = 0, string $search = '', string $topic = ''): array
     {
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
-        $query = $this->currentNotes((int) $board->id)
+        $query = $this->visibleNotes($board, $search, $topic)
             ->select('a.*')
             ->select($db->quoteName('u.name', 'user_name'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
-            ->order($db->quoteName('a.created') . ' ASC, ' . $db->quoteName('a.id') . ' ASC');
+            ->order($db->quoteName('a.created') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
 
-        if (!Permissions::moderate($user, $board)) {
-            $userId = (int) $user->id;
-
-            if ($userId) {
-                $query->where('(' . $db->quoteName('a.state') . ' = 1 OR ' . $db->quoteName('a.created_by') . ' = :user)')
-                    ->bind(':user', $userId, ParameterType::INTEGER);
-            } else {
-                $query->where($db->quoteName('a.state') . ' = 1');
-            }
-        }
-
-        $notes = $db->setQuery($query)->loadObjectList();
+        $notes = $db->setQuery($query, $start, (int) $board->per_page)->loadObjectList();
 
         foreach ($notes as $note) {
             $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
@@ -79,6 +69,11 @@ class BoardModel extends FormModel
         }
 
         return $notes;
+    }
+
+    public function countNotes(object $board, string $search = '', string $topic = ''): int
+    {
+        return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $search, $topic)->select('COUNT(*)'))->loadResult();
     }
 
     public function isFull(object $board): bool
@@ -94,20 +89,43 @@ class BoardModel extends FormModel
         $user    = $this->getCurrentUser();
         $visible = !$board->approval || Permissions::moderate($user, $board);
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
+        [$x, $y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
 
         $table->save([
+            'topic'        => $data['topic'] ?? '',
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
-            'color'        => $data['color'],
+            'color'        => $data['color'] ?? 'yellow',
             'author_name'  => $user->id ? '' : $data['author_name'],
             'created_by'   => (int) $user->id,
-            'pos_x'        => random_int(20, NoteTable::MAX_POSITION - 20),
-            'pos_y'        => random_int(20, NoteTable::MAX_POSITION - 20),
+            'pos_x'        => $x,
+            'pos_y'        => $y,
             'publish_down' => $board->lifetime ? Factory::getDate('+' . (int) $board->lifetime . ' days')->toSql() : null,
             'state'        => $visible ? 1 : 0,
         ]);
 
         return $visible;
+    }
+
+    /** The form for a new note on a board. */
+    public function getNoteForm(object $board, bool $loadData = true)
+    {
+        $form   = $this->getForm([], $loadData);
+        $topics = $board->getTopics();
+
+        if ($board->layout !== 'cork') {
+            $form->removeField('color');
+        }
+
+        if (!$topics) {
+            $form->removeField('topic');
+        }
+
+        foreach ($topics as $topic) {
+            $form->getField('topic')->addOption($topic, ['value' => $topic]);
+        }
+
+        return $form;
     }
 
     public function getForm($data = [], $loadData = true)
@@ -139,6 +157,47 @@ class BoardModel extends FormModel
     protected function loadFormData()
     {
         return Factory::getApplication()->getUserState('com_corkwall.note.data', []);
+    }
+
+    /** The notes that share a page with the next note. */
+    private function newestPlaces(object $board): array
+    {
+        $db    = $this->getDatabase();
+        $query = $this->currentNotes((int) $board->id)
+            ->select($db->quoteName(['a.pos_x', 'a.pos_y']))
+            ->order($db->quoteName('a.created') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
+
+        return $db->setQuery($query, 0, (int) $board->per_page - 1)->loadObjectList();
+    }
+
+    /** Moderators also see the notes that wait for approval, and authors their own. */
+    private function visibleNotes(object $board, string $search, string $topic): DatabaseQuery
+    {
+        $db    = $this->getDatabase();
+        $user  = $this->getCurrentUser();
+        $query = $this->currentNotes((int) $board->id);
+
+        if (!Permissions::moderate($user, $board)) {
+            $userId = (int) $user->id;
+
+            if ($userId) {
+                $query->where('(' . $db->quoteName('a.state') . ' = 1 OR ' . $db->quoteName('a.created_by') . ' = :user)')
+                    ->bind(':user', $userId, ParameterType::INTEGER);
+            } else {
+                $query->where($db->quoteName('a.state') . ' = 1');
+            }
+        }
+
+        if ($search !== '') {
+            $like = '%' . addcslashes(mb_strtolower($search), '\\%_') . '%';
+            $query->where('LOWER(' . $db->quoteName('a.text') . ') LIKE :search')->bind(':search', $like);
+        }
+
+        if ($topic !== '') {
+            $query->where($db->quoteName('a.topic') . ' = :topic')->bind(':topic', $topic);
+        }
+
+        return $query;
     }
 
     private function currentNotes(int $boardId): DatabaseQuery

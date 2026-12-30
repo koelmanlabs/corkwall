@@ -45,6 +45,7 @@ class NoteTable extends Table
             throw new \UnexpectedValueException(Text::sprintf('COM_CORKWALL_ERROR_TEXT_LENGTH', self::MAX_LENGTH));
         }
 
+        $this->topic        = trim((string) $this->topic);
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));
         $this->created_by   = (int) $this->created_by;
