@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_boards" (
   "regions" text,
   "region_label" varchar(50) DEFAULT '' NOT NULL,
   "events" smallint DEFAULT 0 NOT NULL,
+  "map" varchar(500) DEFAULT '' NOT NULL,
+  "places" text,
   "per_page" integer DEFAULT 24 NOT NULL,
   "approval" smallint DEFAULT 0 NOT NULL,
   "show_author" smallint DEFAULT 1 NOT NULL,

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form>
-	<fieldset name="details">
+	<fieldset name="details" addfieldprefix="KoelmanLabs\Component\Corkwall\Administrator\Field">
 		<field name="id" type="hidden" filter="integer" />
 		<!-- The permissions field finds the saved rules with this. -->
 		<field name="asset_id" type="hidden" filter="unset" />
@@ -13,6 +13,8 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="events:1" />
+		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="events:1" />
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>

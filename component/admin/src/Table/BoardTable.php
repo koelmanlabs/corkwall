@@ -10,9 +10,12 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Table;
 
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Table;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
@@ -24,6 +27,8 @@ class BoardTable extends Table
 {
     /** Layouts on which notes have a color and a place, see default_cork.php. */
     private const WALLS = ['cork', 'custom'];
+
+    private const MAX_PLACES = 100;
 
     protected $_jsonEncode = ['params'];
 
@@ -61,6 +66,38 @@ class BoardTable extends Table
         return array_values(array_diff(self::lines($this->regions), ['*']));
     }
 
+    /** The address of the map, or nothing. Only a file of this site: a map from elsewhere would tell that site who visits. */
+    public function getMap(): string
+    {
+        $file = (int) $this->events === 1 ? HTMLHelper::_('cleanImageURL', (string) $this->map)->url : '';
+
+        return $file === '' || preg_match('#\A([a-z][a-z0-9+.-]*:|/|\\\\)#i', $file) ? '' : Uri::root(true) . '/' . $file;
+    }
+
+    /** The places that the administrator pinned on the map. The keys are names, the values [x, y] from 0 to 1000. */
+    public function getPlaces(): array
+    {
+        return $this->getMap() === '' ? [] : self::readPlaces($this->places);
+    }
+
+    private static function readPlaces(mixed $json): array
+    {
+        $rows   = \is_string($json) ? json_decode($json, true) : null;
+        $places = [];
+        $filter = InputFilter::getInstance();
+
+        // The note form cleans the names that it receives in the same way.
+        foreach (\is_array($rows) ? $rows : [] as $row) {
+            $name = \is_array($row) && \is_string($row['name'] ?? null) ? mb_substr(trim($filter->clean($row['name'], 'string')), 0, NoteTable::MAX_PLACE) : '';
+
+            if ($name !== '' && \count($places) < self::MAX_PLACES) {
+                $places[$name] ??= array_map(static fn ($value) => max(0, min(1000, is_numeric($value) ? (int) $value : 0)), [$row['x'] ?? 0, $row['y'] ?? 0]);
+            }
+        }
+
+        return $places;
+    }
+
     private static function lines(?string $text): array
     {
         $lines = array_map(static fn ($line) => mb_substr(trim($line), 0, 100), explode("\n", (string) $text));
@@ -86,6 +123,13 @@ class BoardTable extends Table
             $this->created = Factory::getDate()->toSql();
         }
 
+        $places = [];
+
+        foreach (self::readPlaces($this->places) as $name => [$x, $y]) {
+            $places[] = ['name' => (string) $name, 'x' => $x, 'y' => $y];
+        }
+
+        $this->places       = json_encode($places, JSON_UNESCAPED_UNICODE);
         $this->region_label = mb_substr(trim((string) $this->region_label), 0, 50);
 
         $this->per_page = max(4, min(60, (int) $this->per_page ?: 24));

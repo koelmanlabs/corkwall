@@ -36,6 +36,11 @@ if ($this->board->events) {
 		$select['when'][1][$days] = Text::sprintf('COM_CORKWALL_WHEN_DAYS', $days);
 	}
 }
+
+if ($this->places) {
+	$names = array_map('strval', array_keys($this->places));
+	$select['place'] = [Text::_('COM_CORKWALL_PLACE'), ['' => Text::_('COM_CORKWALL_ALL_PLACES')] + array_combine($names, $names)];
+}
 ?>
 <div class="com-corkwall<?php echo $this->inColumns ? ' is-columns' : ''; ?>" data-corkwall>
 	<h1><?php echo $this->escape($this->board->title); ?></h1>
@@ -92,6 +97,7 @@ if ($this->board->events) {
 		</form>
 	<?php endif; ?>
 
+	<?php echo $this->places ? $this->loadTemplate('map') : ''; ?>
 	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>

@@ -17,6 +17,30 @@
 .corkwall-day span { display: block; background: #a32a1d; color: #fff; font-size: .65rem; }
 .corkwall-day b { font-size: 1.1rem; }
 
+/* Pins have their point on the place. In the settings of a board they are buttons, see places.js. */
+.corkwall-map { position: relative; width: fit-content; max-width: 100%; margin-block: 1rem 2.25rem; scroll-margin-top: 5rem; }
+.corkwall-map img { display: block; width: auto; max-width: 100%; height: auto; max-height: 34rem; border-radius: .5rem; }
+.corkwall-map ul { margin: 0; padding: 0; list-style: none; }
+.corkwall-map li { position: absolute; width: 0; height: 0; }
+.corkwall-map li:hover, .corkwall-map li:focus-within { z-index: 1; }
+.corkwall-spot { display: block; padding: 0; border: 0; color: #222; text-decoration: none; }
+button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
+.corkwall-spot b { position: absolute; bottom: .4rem; left: -1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #a32a1d; color: #fff; font-size: .9rem; box-shadow: 0 .1rem .25rem rgb(0 0 0 / .5); }
+.corkwall-spot b::after { content: ""; position: absolute; top: 1.75rem; border: .45rem solid transparent; border-top-color: #a32a1d; border-bottom: 0; }
+.corkwall-spot span { position: absolute; top: .2rem; left: 0; max-width: 9rem; padding: 0 .35rem; overflow: hidden; border-radius: .25rem; background: #fff; font-size: .75rem; font-weight: 600; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 0 .2rem rgb(0 0 0 / .5); transform: translateX(-50%); }
+.is-left > .corkwall-spot span { transform: translateX(-1rem); }
+.is-right > .corkwall-spot span { transform: translateX(calc(1rem - 100%)); }
+.corkwall-spot.is-empty { opacity: .85; }
+.corkwall-spot.is-empty::before { content: ""; position: absolute; top: -.6rem; left: -.3rem; width: .6rem; height: .6rem; border-radius: 50%; background: #a32a1d; outline: 2px solid #fff; }
+.corkwall-spot.is-empty span { font-weight: 400; }
+.corkwall-spot[aria-current] b { background: #0b57d0; outline: 3px solid #fff; }
+.corkwall-spot[aria-current] b::after { border-top-color: #0b57d0; }
+.corkwall-spot:focus-visible { outline: 0; }
+.corkwall-spot:focus-visible b { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.corkwall-places li { margin-bottom: .5rem; }
+.corkwall-places input { display: inline-block; width: calc(100% - 4rem); margin-inline-end: .5rem; }
+@media (max-width: 40rem) { .corkwall-spot span { max-width: 5.5rem; font-size: .7rem; } }
+
 .corkwall-status { display: block; font-size: .8rem; }
 .corkwall-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; margin-top: .35rem; }
 .corkwall-actions span { flex-basis: 100%; font-size: .8rem; }

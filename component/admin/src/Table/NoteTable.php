@@ -25,6 +25,9 @@ class NoteTable extends Table
 
     public const MAX_LENGTH = 500;
 
+    /** Characters in the name of a place. */
+    public const MAX_PLACE = 60;
+
     protected $_supportNullValue = true;
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
@@ -103,7 +106,7 @@ class NoteTable extends Table
 
         $this->topic        = trim((string) $this->topic);
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
-        $this->place        = mb_substr(trim((string) $this->place), 0, 60);
+        $this->place        = mb_substr(trim((string) $this->place), 0, self::MAX_PLACE);
         $this->checkEvent();
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));

@@ -44,10 +44,11 @@ Drag a note with the mouse, or move it with a finger on its pin or tape. With th
 
 ## Neighbourhoods and activities
 
-For a neighbourhood association, a club with departments or a group that organises things. Both are off until you use them, for each board.
+For a neighbourhood association, a club with departments or a group that organises things. All are off until you use them, for each board.
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
 - **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
+- **Map**: on a board with activities, choose your own picture of the neighbourhood and click on it to pin places, such as the community centre. Authors then choose one of these places. The map shows how many activities each place has, and a click on a pin shows them. CorkWall uses no map service, and only accepts a picture on your own site. Make sure that you may use the picture.
 
 A name and a neighbourhood together tell roughly where somebody lives. Preferably show such a board to members only. CorkWall does not ask for an address.
 

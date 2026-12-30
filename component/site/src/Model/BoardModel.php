@@ -60,7 +60,7 @@ class BoardModel extends FormModel
     /**
      * One page of notes, the newest first. Activities are in the order in which they take place.
      *
-     * @param array $filters Any of search, topic, region and when, see HtmlView.
+     * @param array $filters Any of search, topic, region, when and place, see HtmlView.
      */
     public function getNotes(object $board, int $start = 0, array $filters = []): array
     {
@@ -102,6 +102,19 @@ class BoardModel extends FormModel
     public function countNotes(object $board, array $filters = []): int
     {
         return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $filters)->select('COUNT(*)'))->loadResult();
+    }
+
+    /** How many of these activities are at each place, as name => number. */
+    public function countPlaces(object $board, array $filters = []): array
+    {
+        $db    = $this->getDatabase();
+        $place = $db->quoteName('a.place');
+        $query = $this->visibleNotes($board, ['place' => ''] + $filters)
+            ->select([$place, 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->where($place . " <> ''")
+            ->group($place);
+
+        return array_map('intval', $db->setQuery($query)->loadAssocList('place', 'number'));
     }
 
     /** If the current user can see this note on the board. */
@@ -323,6 +336,18 @@ class BoardModel extends FormModel
             [$first, $last] = self::getDays();
             $form->setFieldAttribute('event_date', 'min', $first);
             $form->setFieldAttribute('event_date', 'max', $last);
+
+            // On a map, authors choose one of its places, so nobody pins a home.
+            if ($places = $board->getPlaces()) {
+                $form->setFieldAttribute('place', 'type', 'list');
+                $form->setFieldAttribute('place', 'validate', 'options');
+                $form->setFieldAttribute('place', 'description', '');
+                $form->getField('place')->addOption('COM_CORKWALL_OTHER_PLACE', ['value' => '']);
+
+                foreach (array_keys($places) as $place) {
+                    $form->getField('place')->addOption((string) $place, ['value' => (string) $place]);
+                }
+            }
         } else {
             array_map([$form, 'removeField'], ['event_date', 'event_time', 'place']);
         }
@@ -379,7 +404,8 @@ class BoardModel extends FormModel
     /** Moderators also see the notes that wait for approval, and authors their own. */
     private function visibleNotes(object $board, array $filters = []): DatabaseQuery
     {
-        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when] = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => ''];
+        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place]
+            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => ''];
 
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
@@ -409,6 +435,10 @@ class BoardModel extends FormModel
         // A note for all regions is also for this one.
         if ($region !== '') {
             $query->where($db->quoteName('a.region') . " IN (:region, '')")->bind(':region', $region);
+        }
+
+        if ($place !== '') {
+            $query->where($db->quoteName('a.place') . ' = :spot')->bind(':spot', $place);
         }
 
         if ($when !== '') {

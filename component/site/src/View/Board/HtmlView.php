@@ -48,8 +48,14 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
-    /** What the visitor filters by: search, topic, region and when. An empty string is no filter. */
+    /** What the visitor filters by: search, topic, region, when and place. An empty string is no filter. */
     protected array $filters = [];
+
+    /** The places on the map, see BoardTable::getPlaces(). */
+    protected array $places = [];
+
+    /** How many activities are at each place. */
+    protected array $numbers = [];
 
     /** Periods to filter activities by, in days. */
     protected const PERIODS = ['7', '30'];
@@ -71,10 +77,12 @@ class HtmlView extends BaseHtmlView
         $this->board       = $model->getBoard(Request::int($app->getInput(), 'id'));
         $input        = $app->getInput();
         $when         = Request::string($input->get, 'when');
+        $this->places = $this->board->getPlaces();
         $this->filters = [
             'search' => mb_substr(Request::string($input->get, 'search'), 0, 100),
             'topic'  => Request::string($input->get, 'topic'),
             'region' => $this->board->getRegions() ? Request::string($input->get, 'region') : '',
+            'place'  => isset($this->places[Request::string($input->get, 'place')]) ? Request::string($input->get, 'place') : '',
             'when'   => $this->board->events && \in_array($when, self::PERIODS, true) ? $when : '',
         ];
         $active = array_filter($this->filters, 'strlen');
@@ -92,6 +100,7 @@ class HtmlView extends BaseHtmlView
             $this->pagination->setAdditionalUrlParam($name, $value);
         }
 
+        $this->numbers     = $this->places ? $model->countPlaces($this->board, $this->filters) : [];
         $this->notes       = $model->getNotes($this->board, $start, $this->filters);
         $this->messageButton = new MessageButton($user, $this->board);
         $this->inColumns   = (bool) $active || ($this->board->events && $total > $limit);
@@ -115,6 +124,20 @@ class HtmlView extends BaseHtmlView
         $document->addScriptOptions('com_corkwall', ['move' => Uri::base(true) . '/index.php?option=com_corkwall&task=note.move&format=json']);
 
         parent::display($tpl);
+    }
+
+    /** The board with only the activities at one place, and the other filters as they are. Nothing if the place is not on the map. */
+    protected function getPlaceUrl(string $place): string
+    {
+        if (!isset($this->places[$place])) {
+            return '';
+        }
+
+        // Choosing the same place again shows all places.
+        $filters = array_filter(['place' => $place === $this->filters['place'] ? '' : $place] + $this->filters, 'strlen');
+        $url     = 'index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . ($filters ? '&' . http_build_query($filters) : '');
+
+        return Route::_($url, false) . '#corkwall-map';
     }
 
     /** A link in a message can point to one note. Returns where its page starts. */
