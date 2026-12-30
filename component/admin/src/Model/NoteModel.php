@@ -56,6 +56,18 @@ class NoteModel extends AdminModel
         return $form;
     }
 
+    /** A date that is left out by the form still has to be valid, so fields of moderators go before the check. */
+    public function validate($form, $data, $group = null)
+    {
+        foreach (self::MODERATOR_FIELDS as $field) {
+            if ($form->getFieldAttribute($field, 'filter') === 'unset') {
+                unset($data[$field]);
+            }
+        }
+
+        return parent::validate($form, $data, $group);
+    }
+
     protected function loadFormData()
     {
         $data = Factory::getApplication()->getUserState('com_corkwall.edit.note.data', []);

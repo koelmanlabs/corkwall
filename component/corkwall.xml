@@ -6,7 +6,7 @@
 	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
 	<copyright>(C) 2026 Koelmanlabs</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>1.1.0</version>
+	<version>1.1.1</version>
 	<description>COM_CORKWALL_XML_DESCRIPTION</description>
 	<namespace path="src">KoelmanLabs\Component\Corkwall</namespace>
 	<scriptfile>script.php</scriptfile>
