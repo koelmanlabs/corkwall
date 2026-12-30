@@ -97,7 +97,7 @@ if ($this->places) {
 		</form>
 	<?php endif; ?>
 
-	<?php echo $this->places ? $this->loadTemplate('map') : ''; ?>
+	<?php echo $this->mapType ? $this->loadTemplate('map' . $this->mapType) : ''; ?>
 	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>

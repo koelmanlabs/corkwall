@@ -14,6 +14,8 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
@@ -54,8 +56,14 @@ class HtmlView extends BaseHtmlView
     /** The places on the map, see BoardTable::getPlaces(). */
     protected array $places = [];
 
-    /** How many activities are at each place. */
+    /** Which map to show, see BoardTable::getMapType(). */
+    protected string $mapType = '';
+
+    /** How many notes are at each place. */
     protected array $numbers = [];
+
+    /** What map.js puts on OpenStreetMap. */
+    protected array $pins = [];
 
     /** Periods to filter activities by, in days. */
     protected const PERIODS = ['7', '30'];
@@ -77,7 +85,8 @@ class HtmlView extends BaseHtmlView
         $this->board       = $model->getBoard(Request::int($app->getInput(), 'id'));
         $input        = $app->getInput();
         $when         = Request::string($input->get, 'when');
-        $this->places = $this->board->getPlaces();
+        $this->places  = $this->board->getPlaces();
+        $this->mapType = $this->board->getMapType();
         $this->filters = [
             'search' => mb_substr(Request::string($input->get, 'search'), 0, 100),
             'topic'  => Request::string($input->get, 'topic'),
@@ -117,6 +126,11 @@ class HtmlView extends BaseHtmlView
         $isMenu   = $menu && $menu->component === 'com_corkwall' && (int) ($menu->query['id'] ?? 0) === (int) $this->board->id;
         $this->setDocumentTitle($isMenu ? $menu->getParams()->get('page_title', $menu->title) : $this->board->title);
 
+        if ($this->mapType === 'osm') {
+            Tiles::useAssets();
+            $this->pins = $this->getPins($model);
+        }
+
         $isWall = $this->board->isWall();
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
@@ -126,7 +140,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    /** The board with only the activities at one place, and the other filters as they are. Nothing if the place is not on the map. */
+    /** The board with only the notes at one place, and the other filters as they are. Nothing if the place is not on the map. */
     protected function getPlaceUrl(string $place): string
     {
         if (!isset($this->places[$place])) {
@@ -138,6 +152,65 @@ class HtmlView extends BaseHtmlView
         $url     = 'index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . ($filters ? '&' . http_build_query($filters) : '');
 
         return Route::_($url, false) . '#corkwall-map';
+    }
+
+    /** Where the place of a note is on the map, or nothing. */
+    protected function getMapUrl(object $note): string
+    {
+        $url = $this->getPlaceUrl($note->place);
+
+        return $url === '' && $this->board->cleanMarker($note->marker) !== '' ? $this->getNoteUrl((int) $note->id) . '#corkwall-map' : $url;
+    }
+
+    private function getNoteUrl(int $id): string
+    {
+        return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
+    }
+
+    /** The places of the administrator, and the markers of authors. Markers at the same spot are one pin. */
+    private function getPins(BoardModel $model): array
+    {
+        $pins = [];
+
+        foreach ($this->places as $name => $spot) {
+            $name   = (string) $name;
+            $number = $this->numbers[$name] ?? 0;
+            $pins[] = [
+                'spot'      => $spot,
+                'name'      => $name,
+                'number'    => $number,
+                'text'      => $this->countText($number),
+                'url'       => $number || $name === $this->filters['place'] ? $this->getPlaceUrl($name) : '',
+                'isCurrent' => $name === $this->filters['place'],
+            ];
+        }
+
+        $groups = [];
+
+        foreach ($model->getMarkers($this->board, $this->filters) as $note) {
+            $marker = $this->board->cleanMarker($note->marker);
+
+            if ($marker !== '') {
+                $groups[$marker][] = ['id' => (int) $note->id, 'text' => mb_strimwidth($note->text, 0, 80, '…'), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
+            }
+        }
+
+        foreach ($groups as $marker => $notes) {
+            $pins[] = [
+                'spot'      => array_map('floatval', explode(',', $marker)),
+                'number'    => \count($notes),
+                'text'      => $this->countText(\count($notes)),
+                'isRounded' => BoardTable::isRounded($marker),
+                'notes'     => $notes,
+            ];
+        }
+
+        return $pins;
+    }
+
+    protected function countText(int $number): string
+    {
+        return Text::plural($this->board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
     }
 
     /** A link in a message can point to one note. Returns where its page starts. */

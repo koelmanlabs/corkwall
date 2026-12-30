@@ -13,8 +13,19 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
-		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="events:1" />
-		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="events:1" />
+		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" validate="options">
+			<option value="">COM_CORKWALL_MAP_TYPE_NONE</option>
+			<option value="image">COM_CORKWALL_MAP_TYPE_IMAGE</option>
+			<option value="osm">COM_CORKWALL_MAP_TYPE_OSM</option>
+		</field>
+		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image" />
+		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image" />
+		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm" />
+		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm" validate="options">
+			<option value="0">COM_CORKWALL_OWN_MARKER_NO</option>
+			<option value="1">COM_CORKWALL_OWN_MARKER_ROUNDED</option>
+			<option value="2">COM_CORKWALL_OWN_MARKER_EXACT</option>
+		</field>
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>

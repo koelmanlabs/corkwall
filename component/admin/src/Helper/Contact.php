@@ -28,6 +28,9 @@ final class Contact
 
     public const ALL = [self::NAME, self::ANONYMOUS, self::RELAY, self::PHONE];
 
+    /** For the form: an anonymous note has no marker, see NoteTable. */
+    public const SHOW_MARKER = 'contact!:' . self::ANONYMOUS . '[AND]contact!:' . self::RELAY;
+
     /** The ways that this board offers. Never empty. */
     public static function offered(object $board): array
     {

@@ -13,7 +13,7 @@ use Joomla\CMS\Language\Text;
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
 <div class="corkwall-map" id="corkwall-map">
-	<img src="<?php echo $this->escape($this->board->getMap()); ?>" alt="<?php echo $this->escape(Text::_('COM_CORKWALL_MAP')); ?>">
+	<img src="<?php echo $this->escape($this->board->getMapImage()); ?>" alt="<?php echo $this->escape(Text::_('COM_CORKWALL_MAP')); ?>">
 	<ul>
 		<?php foreach ($this->places as $name => [$x, $y]) : ?>
 			<?php $name = (string) $name; ?>
@@ -23,7 +23,7 @@ use Joomla\CMS\Language\Text;
 				<?php if ($number || $isCurrent) : ?>
 					<a class="corkwall-spot" href="<?php echo $this->escape($this->getPlaceUrl($name)); ?>"<?php echo $isCurrent ? ' aria-current="true"' : ''; ?>>
 						<b aria-hidden="true"><?php echo $number; ?></b><span><?php echo $this->escape($name); ?></span>
-						<span class="visually-hidden"><?php echo Text::plural('COM_CORKWALL_N_ACTIVITIES', $number); ?></span>
+						<span class="visually-hidden"><?php echo $this->countText($number); ?></span>
 					</a>
 				<?php else : ?>
 					<div class="corkwall-spot is-empty"><span><?php echo $this->escape($name); ?></span></div>

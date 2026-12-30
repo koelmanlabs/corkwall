@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
@@ -48,17 +49,26 @@ class NoteModel extends AdminModel
         $target  = (int) ($data['board_id'] ?? $boardId);
 
         $board   = $this->getTable('Board');
+        $hasPin  = false;
 
         // For a new note the board is not known yet.
         if ($target && $board->load($target)) {
-            foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time', 'place']) as $field) {
+            foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time'], $board->usesPlace() ? [] : ['place']) as $field) {
                 $form->removeField($field);
             }
 
             // A note with another choice keeps the fields, also if the board no longer offers it.
             if (Contact::offered($board) === [Contact::NAME] && \in_array((string) $current->contact, ['', Contact::NAME], true)) {
                 array_map([$form, 'removeField'], ['contact', 'phone']);
+            } else {
+                $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
             }
+
+            $hasPin = MarkerField::prepare($form, $board);
+        }
+
+        if (!$hasPin) {
+            $form->removeField('marker');
         }
 
         // The same rule as in save(), which has the last word.
@@ -163,6 +173,10 @@ class NoteModel extends AdminModel
         } elseif (!$moderator && $to !== $from && $board->approval) {
             $data['state'] = min(0, (int) $current->state);
         }
+
+        $place          = $data['place'] ?? $current->place;
+        $marker         = $data['marker'] ?? $current->marker;
+        $data['marker'] = \is_string($place) && \is_string($marker) && !isset($board->getPlaces()[$place]) ? $board->cleanMarker($marker) : '';
 
         return $this->followEvent($data, $current, $board);
     }

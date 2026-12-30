@@ -36,7 +36,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
-				<?php echo Labels::render($note, $this->board, $this->getPlaceUrl($note->place)); ?>
+				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<?php $this->note = $note; ?>

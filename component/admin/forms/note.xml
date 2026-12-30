@@ -10,6 +10,7 @@
 		<field name="event_date" type="day" label="COM_CORKWALL_FIELD_EVENT_DATE" description="COM_CORKWALL_FIELD_EVENT_DATE_DESC" filter="string" />
 		<field name="event_time" type="day" input="time" label="COM_CORKWALL_FIELD_EVENT_TIME" filter="string" />
 		<field name="place" type="text" label="COM_CORKWALL_FIELD_PLACE" maxlength="60" filter="string" />
+		<field name="marker" type="marker" label="COM_CORKWALL_FIELD_MARKER" filter="string" />
 		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
 			<option value="yellow">COM_CORKWALL_COLOR_YELLOW</option>
 			<option value="pink">COM_CORKWALL_COLOR_PINK</option>

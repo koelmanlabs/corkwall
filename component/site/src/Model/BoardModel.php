@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
@@ -31,6 +32,8 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 class BoardModel extends FormModel
 {
     private const REPEAT_SECONDS = 60;
+
+    private const MAX_MARKERS = 500;
 
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
@@ -124,7 +127,7 @@ class BoardModel extends FormModel
         return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $filters)->select('COUNT(*)'))->loadResult();
     }
 
-    /** How many of these activities are at each place, as name => number. */
+    /** How many of these notes are at each place, as name => number. */
     public function countPlaces(object $board, array $filters = []): array
     {
         $db    = $this->getDatabase();
@@ -135,6 +138,18 @@ class BoardModel extends FormModel
             ->group($place);
 
         return array_map('intval', $db->setQuery($query)->loadAssocList('place', 'number'));
+    }
+
+    /** The notes with a marker of their own, the ones on other pages too. */
+    public function getMarkers(object $board, array $filters = []): array
+    {
+        $db    = $this->getDatabase();
+        $query = $this->visibleNotes($board, $filters)
+            ->select($db->quoteName(['a.id', 'a.text', 'a.marker']))
+            ->where($db->quoteName('a.marker') . " <> ''")
+            ->order($this->getOrder($board));
+
+        return $db->setQuery($query, 0, self::MAX_MARKERS)->loadObjectList();
     }
 
     /** If the current user can see this note on the board. */
@@ -209,6 +224,8 @@ class BoardModel extends FormModel
             'event_date'   => $data['event_date'] ?? null,
             'event_time'   => $data['event_time'] ?? '',
             'place'        => $data['place'] ?? '',
+            // A place that the administrator pinned has its own marker.
+            'marker'       => isset($board->getPlaces()[$data['place'] ?? '']) ? '' : $board->cleanMarker($data['marker'] ?? ''),
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
             'color'        => $data['color'] ?? 'yellow',
@@ -247,7 +264,7 @@ class BoardModel extends FormModel
                     throw new \UnexpectedValueException(Text::_($full));
                 }
 
-                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, (bool) $board->events);
+                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
                 $table->store();
                 $db->transactionCommit();
             } catch (\Throwable $e) {
@@ -299,7 +316,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.phone', 'a.photo']))
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.phone', 'a.photo']))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -307,7 +324,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->color, $note->shape, $note->author_name, $note->contact, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->color, $new->shape, $new->author_name, $new->contact, $new->phone]
+                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->marker, $note->color, $note->shape, $note->author_name, $note->contact, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->marker, $new->color, $new->shape, $new->author_name, $new->contact, $new->phone]
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -341,8 +358,6 @@ class BoardModel extends FormModel
             $form->removeField('topic');
         }
 
-        $this->prepareContact($form, $board);
-
         $regions = $board->getRegions();
 
         if ($regions) {
@@ -360,21 +375,34 @@ class BoardModel extends FormModel
             [$first, $last] = self::getDays();
             $form->setFieldAttribute('event_date', 'min', $first);
             $form->setFieldAttribute('event_date', 'max', $last);
-
-            // On a map, authors choose one of its places, so nobody pins a home.
-            if ($places = $board->getPlaces()) {
-                $form->setFieldAttribute('place', 'type', 'list');
-                $form->setFieldAttribute('place', 'validate', 'options');
-                $form->setFieldAttribute('place', 'description', '');
-                $form->getField('place')->addOption('COM_CORKWALL_OTHER_PLACE', ['value' => '']);
-
-                foreach (array_keys($places) as $place) {
-                    $form->getField('place')->addOption((string) $place, ['value' => (string) $place]);
-                }
-            }
         } else {
-            array_map([$form, 'removeField'], ['event_date', 'event_time', 'place']);
+            array_map([$form, 'removeField'], ['event_date', 'event_time']);
         }
+
+        $places    = $board->getPlaces();
+        $ownMarker = MarkerField::prepare($form, $board);
+
+        if (!$ownMarker) {
+            $form->removeField('marker');
+        }
+
+        if (!$board->usesPlace()) {
+            $form->removeField('place');
+        } elseif ($places) {
+            // On a map, authors choose one of its places, so nobody types the address of a home.
+            $form->setFieldAttribute('place', 'type', 'list');
+            $form->setFieldAttribute('place', 'validate', 'options');
+            $form->setFieldAttribute('place', 'description', '');
+            // An anonymous author cannot place a marker, so the form does not ask for one.
+            $canMark = $ownMarker && !array_intersect(Contact::choices($board, $this->getCurrentUser()), [Contact::ANONYMOUS, Contact::RELAY]);
+            $form->getField('place')->addOption($canMark ? 'COM_CORKWALL_OWN_PLACE' : 'COM_CORKWALL_OTHER_PLACE', ['value' => '']);
+
+            foreach (array_keys($places) as $place) {
+                $form->getField('place')->addOption((string) $place, ['value' => (string) $place]);
+            }
+        }
+
+        $this->prepareContact($form, $board);
 
         foreach ($topics as $topic) {
             $form->getField('topic')->addOption($topic, ['value' => $topic]);
@@ -393,7 +421,14 @@ class BoardModel extends FormModel
         }
 
         if (array_intersect($choices, [Contact::ANONYMOUS, Contact::RELAY])) {
-            $form->setFieldAttribute('contact', 'description', \in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC');
+            $help = Text::_(\in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC');
+
+            if ($form->getField('marker')) {
+                $help .= ' ' . Text::_('COM_CORKWALL_FIELD_CONTACT_MARKER_DESC');
+                $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
+            }
+
+            $form->setFieldAttribute('contact', 'description', $help);
         }
 
         if ($choices === [Contact::NAME]) {
