@@ -39,8 +39,8 @@ $filter = $this->search !== '' || $this->topic !== '';
 				<?php echo $token; ?>
 			</form>
 		</details>
-	<?php elseif ($this->isFull) : ?>
-		<p class="alert alert-info"><?php echo Text::_('COM_CORKWALL_ERROR_BOARD_FULL'); ?></p>
+	<?php elseif ($this->fullMessage) : ?>
+		<p class="alert alert-info"><?php echo Text::_($this->fullMessage); ?></p>
 	<?php elseif ($this->getCurrentUser()->guest) : ?>
 		<p><?php echo Text::_('COM_CORKWALL_LOGIN_HINT'); ?></p>
 	<?php endif; ?>

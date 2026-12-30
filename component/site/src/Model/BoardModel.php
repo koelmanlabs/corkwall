@@ -114,11 +114,27 @@ class BoardModel extends FormModel
         return $newer - $newer % (int) $board->per_page;
     }
 
-    public function isFull(object $board): bool
+    /** Why the current user cannot add another note now, as a language key, or nothing. */
+    public function getFullMessage(object $board): string
     {
+        $db    = $this->getDatabase();
         $query = $this->currentNotes((int) $board->id)->select('COUNT(*)');
 
-        return (int) $this->getDatabase()->setQuery($query)->loadResult() >= (int) $board->max_notes;
+        if ((int) $db->setQuery($query)->loadResult() >= (int) $board->max_notes) {
+            return 'COM_CORKWALL_ERROR_BOARD_FULL';
+        }
+
+        $user   = $this->getCurrentUser();
+        $userId = (int) $user->id;
+
+        // Guests share one user ID, so they cannot be told apart.
+        if (!(int) $board->max_per_user || !$userId || Permissions::moderate($user, $board)) {
+            return '';
+        }
+
+        $query->where($db->quoteName('a.created_by') . ' = :user')->bind(':user', $userId, ParameterType::INTEGER);
+
+        return (int) $db->setQuery($query)->loadResult() >= (int) $board->max_per_user ? 'COM_CORKWALL_ERROR_MEMBER_FULL' : '';
     }
 
     /** Stores a note with checked form data. Returns true if it is visible at once. */

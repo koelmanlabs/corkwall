@@ -27,6 +27,8 @@ On a board with approval, the lifetime of a note starts when it is approved. Use
 
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
 
+A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
+
 ## Photos
 
 Turn on **Allow photos** in the settings of a board. Users who are logged in can then add one photo to a note. This needs the GD extension of PHP.
@@ -34,6 +36,10 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 - CorkWall makes a new JPEG file of each photo, 1600 pixels at most. Data in the photo, such as the place where it was taken, is not kept.
 - Photos are in `images/corkwall`. Their names cannot be guessed, but anyone who has the address of a photo can open it, also if the board is not public.
 - A photo is deleted with its note or its board, and all photos when you uninstall CorkWall.
+
+## Privacy requests
+
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. The package turns the plugin on.
 
 ## Private messages with uddeIM
 

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
   `photos` tinyint NOT NULL DEFAULT 0,
   `lifetime` int unsigned NOT NULL DEFAULT 0,
   `max_notes` int unsigned NOT NULL DEFAULT 1000,
+  `max_per_user` int unsigned NOT NULL DEFAULT 0,
   `access` int unsigned NOT NULL DEFAULT 1,
   `state` tinyint NOT NULL DEFAULT 1,
   `created` datetime NOT NULL,

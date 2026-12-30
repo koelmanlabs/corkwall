@@ -33,7 +33,8 @@ class HtmlView extends BaseHtmlView
 
     protected bool $canModerate = false;
 
-    protected bool $isFull = false;
+    /** Why the user cannot add another note now, or nothing. */
+    protected string $fullMessage = '';
 
     protected string $action = '';
 
@@ -85,8 +86,8 @@ class HtmlView extends BaseHtmlView
         $this->inColumns   = $this->search !== '' || $this->topic !== '';
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
-        $this->isFull      = $this->canCreate && $model->isFull($this->board);
-        $this->form        = $this->canCreate && !$this->isFull ? $model->getNoteForm($this->board) : null;
+        $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
+        $this->form        = $this->canCreate && !$this->fullMessage ? $model->getNoteForm($this->board) : null;
         $this->action      = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id);
 
         $app->setUserState('com_corkwall.note.data', null);

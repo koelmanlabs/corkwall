@@ -36,6 +36,7 @@
 		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
 		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
 		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="1000" min="1" max="10000" filter="uint" validate="number" />
+		<field name="max_per_user" type="number" label="COM_CORKWALL_FIELD_MAX_PER_USER" description="COM_CORKWALL_FIELD_MAX_PER_USER_DESC" default="25" min="0" max="10000" filter="uint" validate="number" />
 	</fieldset>
 	<fieldset name="permissions">
 		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_corkwall" section="board" />

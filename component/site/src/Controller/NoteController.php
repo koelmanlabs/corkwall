@@ -38,8 +38,10 @@ class NoteController extends BaseController
         // Each field has one value. A changed form can send lists.
         $data = array_filter($this->input->post->get('jform', [], 'array'), 'is_scalar');
 
-        if ($model->isFull($board)) {
-            $this->back($board, 'COM_CORKWALL_ERROR_BOARD_FULL', 'warning', $data);
+        $full = $model->getFullMessage($board);
+
+        if ($full) {
+            $this->back($board, $full, 'warning', $data);
 
             return;
         }
