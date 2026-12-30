@@ -2,6 +2,8 @@
 <form>
 	<fieldset name="details">
 		<field name="id" type="hidden" filter="integer" />
+		<!-- The permissions field finds the saved rules with this. -->
+		<field name="asset_id" type="hidden" filter="unset" />
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
 		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
