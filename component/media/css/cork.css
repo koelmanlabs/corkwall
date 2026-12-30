@@ -70,6 +70,12 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 
 .corkwall-note .corkwall-reports ul { max-height: 6rem; overflow: auto; }
 
+/* The way to reach the author needs up to three lines, so there is less room for the text. The rest of the text scrolls. */
+:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-text { max-height: 4.5rem; }
+:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-picture img { height: 3rem; }
+:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-picture + .corkwall-text { max-height: 3rem; }
+.corkwall-note .corkwall-contact { margin-top: .35rem; font-size: .8rem; }
+
 .is-columns .corkwall-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; align-items: start; height: auto; padding: 1rem; }
 .is-columns .corkwall-empty { height: 14rem; }
 .is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }

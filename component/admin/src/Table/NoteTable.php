@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 
@@ -87,7 +88,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'author_name'] as $field) {
+        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'author_name', 'contact', 'phone'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -108,6 +109,7 @@ class NoteTable extends Table
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
         $this->place        = mb_substr(trim((string) $this->place), 0, self::MAX_PLACE);
         $this->checkEvent();
+        $this->checkContact();
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));
         $this->created_by   = (int) $this->created_by;
@@ -116,6 +118,23 @@ class NoteTable extends Table
         $this->created      = $this->created ?: Factory::getDate()->toSql();
 
         return parent::check();
+    }
+
+    /** A phone number is only stored for a note that shows it. */
+    private function checkContact(): void
+    {
+        $this->contact = (string) $this->contact ?: Contact::NAME;
+
+        // The name of an author never appears by mistake.
+        if (!\in_array($this->contact, Contact::ALL, true)) {
+            $this->contact = Contact::ANONYMOUS;
+        }
+
+        $this->phone = $this->contact === Contact::PHONE ? trim(preg_replace('/\s+/u', ' ', (string) $this->phone)) : '';
+
+        if ($this->contact === Contact::PHONE && (!preg_match('#\A\+?[0-9 ()/.-]{6,29}\z#', $this->phone) || preg_match_all('/\d/', $this->phone) < 6)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_PHONE'));
+        }
     }
 
     /** The day and time are those on the clock at the place itself, so they have no time zone. */

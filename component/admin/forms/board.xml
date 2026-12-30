@@ -84,6 +84,16 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<fields name="params">
+			<field name="contacts" type="checkboxes" label="COM_CORKWALL_FIELD_CONTACTS" description="COM_CORKWALL_FIELD_CONTACTS_DESC" checked="name" validate="options">
+				<option value="name">COM_CORKWALL_CONTACT_NAME</option>
+				<option value="anonymous">COM_CORKWALL_CONTACT_ANONYMOUS</option>
+				<option value="relay">COM_CORKWALL_CONTACT_RELAY</option>
+				<option value="phone">COM_CORKWALL_CONTACT_PHONE</option>
+			</field>
+			<field name="contact_name" type="text" label="COM_CORKWALL_FIELD_CONTACT_NAME" description="COM_CORKWALL_FIELD_CONTACT_NAME_DESC" maxlength="60" filter="string" showon="contacts:relay" />
+			<field name="contact_user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" showon="contacts:relay" />
+		</fields>
 		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>

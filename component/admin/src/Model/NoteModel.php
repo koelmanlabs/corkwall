@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
@@ -25,7 +26,7 @@ class NoteModel extends AdminModel
     protected $text_prefix = 'COM_CORKWALL';
 
     /** Only a user who may approve notes on the board decides about these. */
-    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name'];
+    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name', 'contact', 'phone'];
 
     public function getForm($data = [], $loadData = true)
     {
@@ -52,6 +53,11 @@ class NoteModel extends AdminModel
         if ($target && $board->load($target)) {
             foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time', 'place']) as $field) {
                 $form->removeField($field);
+            }
+
+            // A note with another choice keeps the fields, also if the board no longer offers it.
+            if (Contact::offered($board) === [Contact::NAME] && \in_array((string) $current->contact, ['', Contact::NAME], true)) {
+                array_map([$form, 'removeField'], ['contact', 'phone']);
             }
         }
 

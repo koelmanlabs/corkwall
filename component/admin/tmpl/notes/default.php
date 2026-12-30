@@ -12,6 +12,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
@@ -59,7 +60,12 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<?php echo $item->board_title === null ? '' : Labels::render($item, $item); ?>
 						</th>
 						<td><?php echo $this->escape($item->board_title); ?></td>
-						<td class="d-none d-md-table-cell"><?php echo $this->escape($item->author); ?></td>
+						<td class="d-none d-md-table-cell">
+							<?php echo $this->escape($item->author); ?>
+							<?php if ($item->contact !== Contact::NAME) : ?>
+								<div class="small"><?php echo Text::_('COM_CORKWALL_CONTACT_' . strtoupper($item->contact)); ?></div>
+							<?php endif; ?>
+						</td>
 						<td class="d-none d-md-table-cell"><?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?></td>
 						<td class="d-none d-md-table-cell"><?php echo (int) $item->id; ?></td>
 					</tr>

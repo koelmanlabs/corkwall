@@ -54,6 +54,25 @@ A name and a neighbourhood together tell roughly where somebody lives. Preferabl
 
 For a board for one group, make a user group and an access level in Joomla, and choose that level in the settings of the board.
 
+## How to reach an author
+
+In the settings of a board, choose what authors can select for each note under **Contact: what authors can choose**. New and existing boards only have the first one, until you change it. With one way, it applies to all new notes.
+
+- **With the name**: as before, with the link **Send a message** if uddeIM is there.
+- **Anonymous**: readers see no name, photo, profile or message link.
+- **Anonymous, through a contact person**: the note also says whom to ask, such as the community centre. You enter this text. Also choose the account of the contact person: this user then sees who wrote the note, and with uddeIM 6 receives the messages of readers.
+- **With a phone number**: users who are logged in see the number. Guests and search engines do not.
+
+Who sees what:
+
+- Moderators, users of the administrator who may see the notes, and the authors themselves always see the name. The form tells authors that moderators see it.
+- An anonymous note stays anonymous if you turn this choice off later. A phone number is no longer shown then.
+- Anonymous notes are not in the Community Builder profile of the author, except for the author.
+- Guests can only choose their name or anonymous.
+- A phone number stays in the database with an expired note until the note is deleted, see **Delete expired notes after (days)**.
+
+CorkWall cannot hide what authors write in the text or show in a photo.
+
 ## Dashboard and statistics
 
 **Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
@@ -90,7 +109,7 @@ The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (
 With uddeIM 6, a note of another user has the link **Send a message**. The message starts with a link back to the note. If the chat window of uddeIM is on, the link opens the chat.
 
 - Turn the button off in the options of CorkWall.
-- Boards that hide the author have no button.
+- Notes without the name of the author have no button, unless a contact person with an account answers for the author.
 - The plugin **System - CorkWall** makes the link to the note. The package turns it on.
 - The chat window only appears if uddeIM allows it: **Integration > Other extensions may read messages**.
 

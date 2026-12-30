@@ -19,6 +19,8 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
+use Joomla\Registry\Registry;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
@@ -117,6 +119,10 @@ class BoardTable extends Table
 
         if ($this->title === '') {
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_TITLE'));
+        }
+
+        if (Contact::relayName($this) === '' && \in_array(Contact::RELAY, (array) (new Registry((string) $this->params))->get('contacts', []), true)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_CONTACT_NAME'));
         }
 
         if (!$this->created) {

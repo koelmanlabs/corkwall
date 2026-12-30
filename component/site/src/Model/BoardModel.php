@@ -10,10 +10,12 @@ namespace KoelmanLabs\Component\Corkwall\Site\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
@@ -76,7 +78,14 @@ class BoardModel extends FormModel
 
         $notes = $db->setQuery($query, $start, (int) $board->per_page)->loadObjectList();
 
-        $profiles = new Profiles($board->show_author ? array_column($notes, 'created_by') : []);
+        foreach ($notes as $note) {
+            $note->isHidden   = Contact::isHidden($note);
+            $note->showAuthor = $note->isHidden ? Permissions::seeHidden($user, $board, $note) : (bool) $board->show_author;
+        }
+
+        $profiles = new Profiles(array_column(array_filter($notes, static fn (object $note): bool => $note->showAuthor), 'created_by'));
+        $hasPhone = Contact::isOffered($board, Contact::PHONE);
+        $hasRelay = Contact::isOffered($board, Contact::RELAY);
 
         $ids         = array_column($notes, 'id');
         $reports     = new Reports($this->getDatabase());
@@ -87,10 +96,21 @@ class BoardModel extends FormModel
             $note->reports    = $open[(int) $note->id] ?? [];
             $note->isReported = \in_array((int) $note->id, $reported, true);
             $note->canReport  = !$note->isReported && Permissions::report($user, $board, $note);
-            $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
+            $note->author    = $note->showAuthor ? ($note->user_name ?: $note->author_name) : ($note->isHidden && $board->show_author ? Text::_('COM_CORKWALL_ANONYMOUS') : '');
             $note->avatar    = '';
             $note->profile   = '';
-            $profiles->complete($note);
+
+            if ($note->showAuthor) {
+                $profiles->complete($note);
+            } else {
+                // Also for a template override that shows other fields.
+                $note->user_name = $note->author_name = '';
+            }
+
+            $note->relay = $hasRelay && $note->contact === Contact::RELAY ? Contact::relayName($board) : '';
+            // Only for members, so search engines do not find the number.
+            $note->isPhoneSecret = $hasPhone && $note->phone !== '' && !$user->id;
+            $note->phone         = $hasPhone && $user->id ? $note->phone : '';
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);
@@ -194,6 +214,8 @@ class BoardModel extends FormModel
             'color'        => $data['color'] ?? 'yellow',
             'shape'        => $data['shape'] ?? '',
             'author_name'  => $user->id ? '' : $data['author_name'],
+            'contact'      => $data['contact'] ?? Contact::choices($board, $user)[0],
+            'phone'        => $data['phone'] ?? '',
             'created_by'   => (int) $user->id,
             'state'        => $visible ? 1 : 0,
             'photo'        => $photo,
@@ -277,7 +299,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.color', 'a.shape', 'a.author_name', 'a.photo']))
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.phone', 'a.photo']))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -285,7 +307,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->color, $note->shape, $note->author_name] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->color, $new->shape, $new->author_name]
+                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->color, $note->shape, $note->author_name, $note->contact, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->color, $new->shape, $new->author_name, $new->contact, $new->phone]
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -318,6 +340,8 @@ class BoardModel extends FormModel
         if (!$topics) {
             $form->removeField('topic');
         }
+
+        $this->prepareContact($form, $board);
 
         $regions = $board->getRegions();
 
@@ -357,6 +381,28 @@ class BoardModel extends FormModel
         }
 
         return $form;
+    }
+
+    /** The ways to be reached that the author can choose. With one way there is no choice, but the author has to know about it. */
+    private function prepareContact(Form $form, object $board): void
+    {
+        $choices = Contact::choices($board, $this->getCurrentUser());
+
+        foreach ($choices as $way) {
+            $form->getField('contact')->addOption(Contact::label($way, $board), ['value' => $way]);
+        }
+
+        if (array_intersect($choices, [Contact::ANONYMOUS, Contact::RELAY])) {
+            $form->setFieldAttribute('contact', 'description', \in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC');
+        }
+
+        if ($choices === [Contact::NAME]) {
+            $form->removeField('contact');
+        }
+
+        if (!\in_array(Contact::PHONE, $choices, true)) {
+            $form->removeField('phone');
+        }
     }
 
     public function getForm($data = [], $loadData = true)

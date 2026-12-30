@@ -11,12 +11,13 @@ namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\User;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 \defined('_JEXEC') or die;
 
 /**
- * The button at a note to write to its author with uddeIM. The chat window of uddeIM opens from the same link.
+ * The button at a note to write with uddeIM to its author, or to whoever answers for the author. The chat window of uddeIM opens from the same link.
  * Without uddeIM 6 there is no button.
  */
 final class MessageButton
@@ -27,8 +28,7 @@ final class MessageButton
 
     public function __construct(private readonly User $user, private readonly object $board)
     {
-        // The name of the author is in the form, so a board that hides its authors has no button.
-        if (!$user->guest && $board->show_author && ComponentHelper::getParams('com_corkwall')->get('message_button', 1)) {
+        if (!$user->guest && ComponentHelper::getParams('com_corkwall')->get('message_button', 1)) {
             $this->api = Uddeim::getApi();
         }
     }
@@ -36,26 +36,31 @@ final class MessageButton
     /** Address and other attributes of the link, safe for HTML, or null when there is no button. */
     public function getAttributes(object $note): ?string
     {
-        $author = (int) $note->created_by;
+        // The name of the receiver is in the form of uddeIM, so a note without a name has no button.
+        if ($note->showAuthor) {
+            $receiver = $note->user_active ? (int) $note->created_by : 0;
+        } else {
+            $receiver = $note->relay === '' ? 0 : Contact::relayUser($this->board);
+        }
 
-        if (!$this->api || !$note->user_active || !$note->state || $author === (int) $this->user->id) {
+        if (!$this->api || !$receiver || !$note->state || $receiver === (int) $this->user->id) {
             return null;
         }
 
-        return Uddeim::guard(function () use ($author, $note): ?string {
-            if (!$this->api->canShowMessageLink((int) $this->user->id, $author)) {
+        return Uddeim::guard(function () use ($receiver, $note): ?string {
+            if (!$this->api->canShowMessageLink((int) $this->user->id, $receiver)) {
                 return null;
             }
 
             $about = self::REFERENCE . (int) $note->id;
-            $quick = $this->api->getQuickMessageAttributes($author);
+            $quick = $this->api->getQuickMessageAttributes($receiver);
 
             if ($quick !== '') {
                 $quick .= ' data-uddeim-quick-about="' . $about . '" data-uddeim-quick-about-title="'
                     . htmlspecialchars(Uddeim::title($note->text), ENT_QUOTES, 'UTF-8') . '"';
             }
 
-            return 'href="' . Route::_($this->api->getLinkToCompose($author) . '&about=' . $about) . '"' . $quick;
+            return 'href="' . Route::_($this->api->getLinkToCompose($receiver) . '&about=' . $about) . '"' . $quick;
         });
     }
 }

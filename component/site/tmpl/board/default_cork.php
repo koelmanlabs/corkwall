@@ -44,12 +44,13 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, (
 				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<p class="corkwall-meta">
-					<?php if ($note->author) : ?><span><?php if ($note->avatar) : ?><img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="20" height="20"> <?php endif; ?><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?></span><?php endif; ?>
+					<?php if ($note->author) : ?><span><?php if ($note->avatar) : ?><img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="20" height="20"> <?php endif; ?><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?><?php if ($note->isHidden && $note->showAuthor) : ?> <small><?php echo Text::_('COM_CORKWALL_HIDDEN'); ?></small><?php endif; ?></span><?php endif; ?>
 					<?php if (!$this->board->events || !$note->event_date) : ?>
 						<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
 					<?php endif; ?>
 				</p>
 				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('contact'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>
 		<?php endforeach; ?>

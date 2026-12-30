@@ -10,6 +10,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
@@ -45,6 +46,14 @@ final class Permissions
     {
         return self::moderate($user, $board)
             || (self::view($user, $board) && self::owns($user, $note) && self::allowed($user, 'core.create', $board));
+    }
+
+    /** The name of an anonymous author is for the author, the moderators, and whoever answers for the author. */
+    public static function seeHidden(User $user, object $board, object $note): bool
+    {
+        return self::owns($user, $note)
+            || self::moderate($user, $board)
+            || ($user->id > 0 && $note->contact === Contact::RELAY && Contact::relayUser($board) === (int) $user->id);
     }
 
     /** Members tell the moderators about a note of somebody else. Moderators act themselves. */
