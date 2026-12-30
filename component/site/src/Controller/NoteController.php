@@ -55,7 +55,9 @@ class NoteController extends BaseController
         }
 
         try {
-            $visible = $model->addNote($board, $valid, $this->input->files->get('jform', [], 'array')['photo'] ?? null);
+            // Joomla 5 silently leaves out a suspicious file, unless it is asked for the raw data. Photos checks the file.
+            $files   = $this->input->files->get('jform', [], 'raw');
+            $visible = $model->addNote($board, $valid, $files['photo'] ?? null);
         } catch (\UnexpectedValueException $e) {
             $this->app->enqueueMessage($e->getMessage(), 'warning');
             $this->back($board, '', 'warning', $data);

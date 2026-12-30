@@ -78,7 +78,8 @@ final class Profiles
                 $note->avatar = (string) $user->getField('avatar', '', 'csv', 'none', 'list');
             }
 
-            if ($this->hasLinks) {
+            // The profile of a blocked user does not open.
+            if ($this->hasLinks && (int) $note->user_active === 1) {
                 global $_CB_framework;
                 $note->profile = (string) $_CB_framework->userProfileUrl($id, false);
             }
