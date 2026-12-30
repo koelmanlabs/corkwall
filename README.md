@@ -38,6 +38,12 @@ CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the opti
 - Moderators hear that a note waits. There is at most one unread notice for each board.
 - Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 
+## Community Builder
+
+If Community Builder is installed, a note shows the name, photo and profile link of its author. Community Builder decides which name is shown and who may see the photo and the profile. Turn this off in the options of CorkWall.
+
+For a tab with the notes of a user in the profile, install `plug_cbcorkwall` in **Community Builder > Plugins**, and publish it there. Tested with Community Builder 2.12.0.
+
 ## Update from an earlier version
 
 Install the new package over the old one. Boards from 0.1.0 stay cork boards.

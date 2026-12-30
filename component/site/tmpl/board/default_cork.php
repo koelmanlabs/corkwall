@@ -41,7 +41,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page);
 				<?php endif; ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<p class="corkwall-meta">
-					<?php if ($note->author) : ?><span><?php echo $this->escape($note->author); ?></span><?php endif; ?>
+					<?php if ($note->author) : ?><span><?php if ($note->avatar) : ?><img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="20" height="20"> <?php endif; ?><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?></span><?php endif; ?>
 					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
 				</p>
 				<?php $this->note = $note; ?>

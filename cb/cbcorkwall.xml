@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cbinstall version="1.0" type="plugin" group="user">
+	<name>CorkWall</name>
+	<author>Koelman Labs</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Koelman Labs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<!-- The oldest version of Community Builder. The version of this plugin is in "release". -->
+	<version>2.9</version>
+	<release>@VERSION@</release>
+	<description>Shows the notes of a user on the boards of CorkWall in the profile.</description>
+	<files>
+		<filename plugin="cbcorkwall">cbcorkwall.php</filename>
+		<filename>LICENSE.txt</filename>
+	</files>
+	<params />
+	<tabs>
+		<tab name="CorkWall" description="" class="getCorkwallTab" fields="0" position="cb_tabmain" displaytype="tab">
+			<params>
+				<param name="limit" type="int" default="20" size="5" label="Number of notes" description="The newest notes of the user." />
+			</params>
+		</tab>
+	</tabs>
+	<database />
+</cbinstall>

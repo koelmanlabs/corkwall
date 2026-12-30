@@ -18,6 +18,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Profiles;
 
 \defined('_JEXEC') or die;
 
@@ -64,8 +65,13 @@ class BoardModel extends FormModel
 
         $notes = $db->setQuery($query, $start, (int) $board->per_page)->loadObjectList();
 
+        $profiles = new Profiles($board->show_author ? array_column($notes, 'created_by') : []);
+
         foreach ($notes as $note) {
             $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
+            $note->avatar    = '';
+            $note->profile   = '';
+            $profiles->complete($note);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);

@@ -21,8 +21,12 @@ use Joomla\CMS\Language\Text;
 			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
 				<div class="corkwall-message-head">
 					<?php if ($note->author) : ?>
+						<?php if ($note->avatar) : ?>
+							<img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="32" height="32">
+						<?php else : ?>
 						<span class="corkwall-initial" aria-hidden="true"><?php echo $this->escape(mb_strtoupper(mb_substr($note->author, 0, 1))); ?></span>
-						<strong><?php echo $this->escape($note->author); ?></strong>
+						<?php endif; ?>
+						<strong><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?></strong>
 					<?php endif; ?>
 					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
 				</div>
