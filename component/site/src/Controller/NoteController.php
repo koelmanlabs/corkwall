@@ -87,8 +87,14 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $isCurrent = !$note->publish_down || $note->publish_down > Factory::getDate()->toSql();
         $note->delete();
         $this->notices()->deleted($note);
+
+        if ($isCurrent) {
+            $this->notices()->removed([[$board, $note]]);
+        }
+
         $this->back($board, 'COM_CORKWALL_NOTE_DELETED');
     }
 

@@ -67,6 +67,42 @@ final class Notices
         }
     }
 
+    /**
+     * Tells authors that somebody else took their notes off the board. There is no link, because the notes are gone.
+     * An author with more notes, such as a spammer, gets one notice for all of them.
+     *
+     * @param array<array{object, object}> $removed Boards with a note.
+     */
+    public function removed(array $removed): void
+    {
+        $api     = $this->isOn('notice_removed') ? Uddeim::getApi() : null;
+        $userId  = (int) Factory::getApplication()->getIdentity()?->id;
+        $authors = [];
+
+        foreach ($removed as [$board, $note]) {
+            $authors[(int) $note->created_by][] = [$board, $note];
+        }
+
+        unset($authors[0], $authors[$userId]);
+
+        foreach ($api ? $authors : [] as $authorId => $items) {
+            Uddeim::guard(function () use ($api, $authorId, $items): void {
+                $user = $this->getUser($authorId);
+
+                if (!$user || $user->block) {
+                    return;
+                }
+
+                $language       = $this->getLanguage($user);
+                [$board, $note] = $items[0];
+                $text           = \count($items) > 1
+                    ? \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED_MORE'), \count($items))
+                    : \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED'), Uddeim::plain(Uddeim::title($note->text)), Uddeim::plain($board->title));
+                $api->sendNotice($authorId, self::SENDER, $text);
+            });
+        }
+    }
+
     /** Tells the moderators that a note waits. One unread notice for each board is enough. */
     public function waiting(object $board, object $note): void
     {

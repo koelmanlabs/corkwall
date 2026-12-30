@@ -24,6 +24,10 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="notice_removed" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="COM_CORKWALL_CONFIG_NOTICE_REMOVED" filter="uint">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 		<field name="notice_waiting" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="COM_CORKWALL_CONFIG_NOTICE_WAITING" filter="uint">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>

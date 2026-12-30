@@ -60,7 +60,7 @@ With uddeIM 6, a note of another user has the link **Send a message**. The messa
 
 CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the options:
 
-- Authors hear that their note is approved.
+- Authors hear that their note is approved, or that somebody else removed it.
 - Moderators hear that a note waits. There is at most one unread notice for each board.
 - Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 

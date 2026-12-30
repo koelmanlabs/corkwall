@@ -79,6 +79,7 @@ class NoteModel extends AdminModel
     {
         $id      = (int) ($data['id'] ?? 0);
         $waited  = $this->getWaiting([$id]);
+        $shown   = $this->getCurrent([$id]);
         $current = $this->getTable();
 
         if ($id && !$current->load($id)) {
@@ -107,6 +108,7 @@ class NoteModel extends AdminModel
 
         // A date that the administrator chose in the form stays.
         $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
+        $this->tellRemoved($shown);
 
         return true;
     }
@@ -173,14 +175,49 @@ class NoteModel extends AdminModel
     public function publish(&$pks, $value = 1)
     {
         $waited = $value === 1 ? $this->getWaiting((array) $pks) : [];
+        $shown  = $value === -2 ? $this->getCurrent((array) $pks) : [];
 
         if (!parent::publish($pks, $value)) {
             return false;
         }
 
         $this->approve($waited);
+        $this->tellRemoved($shown);
 
         return true;
+    }
+
+    /** The IDs of the notes that are on a board, or wait for it. */
+    private function getCurrent(array $ids): array
+    {
+        $db    = $this->getDatabase();
+        $now   = Factory::getDate()->toSql();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('state') . ' >= 0')
+            ->where('(' . $db->quoteName('publish_down') . ' IS NULL OR ' . $db->quoteName('publish_down') . ' > :now)')
+            ->whereIn($db->quoteName('id'), array_map('intval', $ids) ?: [0])
+            ->bind(':now', $now);
+
+        return $db->setQuery($query)->loadColumn();
+    }
+
+    /** The authors of notes that are in the trash now hear about it. */
+    private function tellRemoved(array $ids): void
+    {
+        $removed = [];
+
+        foreach ($ids as $id) {
+            $note  = $this->getTable();
+            $board = $this->getTable('Board');
+
+            if ($note->load($id) && (int) $note->state === -2 && $board->load($note->board_id)) {
+                $removed[] = [$board, $note];
+            }
+        }
+
+        (new Notices($this->getDatabase()))->removed($removed);
     }
 
     /** The IDs of the notes that wait for approval. */
