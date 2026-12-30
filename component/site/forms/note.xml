@@ -8,6 +8,7 @@
 		<field name="event_date" type="day" label="COM_CORKWALL_FIELD_EVENT_DATE" required="true" filter="string" />
 		<field name="event_time" type="day" input="time" label="COM_CORKWALL_FIELD_EVENT_TIME" filter="string" />
 		<field name="place" type="text" label="COM_CORKWALL_FIELD_PLACE" description="COM_CORKWALL_FIELD_PLACE_DESC" maxlength="60" filter="string" />
+		<field name="marker" type="marker" label="COM_CORKWALL_FIELD_MARKER" filter="string" />
 		<field name="photo" type="file" label="COM_CORKWALL_FIELD_PHOTO" description="COM_CORKWALL_FIELD_PHOTO_DESC" accept="image/jpeg,image/png,image/webp" />
 		<field name="topic" type="list" label="COM_CORKWALL_FIELD_TOPIC" validate="options">
 			<option value="">COM_CORKWALL_NO_TOPIC</option>

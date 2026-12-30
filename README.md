@@ -48,7 +48,13 @@ For a neighbourhood association, a club with departments or a group that organis
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
 - **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
-- **Map**: on a board with activities, choose your own picture of the neighbourhood and click on it to pin places, such as the community centre. Authors then choose one of these places. The map shows how many activities each place has, and a click on a pin shows them. CorkWall uses no map service, and only accepts a picture on your own site. Make sure that you may use the picture.
+- **Map**: choose for each board, also without activities: no map, your own picture, or OpenStreetMap. Pin places such as the community centre, and authors choose one of them. The map shows how many notes each place has, and a click on a pin shows them.
+  - **Your own picture** stays on your site. Make sure that you may use it.
+  - **OpenStreetMap** can also let authors place a marker themselves: exactly, or rounded to about 100 metres, so it does not point to one house. The exact place is then not stored.
+
+OpenStreetMap comes from another server, which receives the IP address of the visitor. So the map loads after a click, unless you turn that off under **Options**. There you can also enter another map server. The one of OpenStreetMap is free under its [usage policy](https://operations.osmfoundation.org/policies/tiles/), without a guarantee, and not meant for busy sites. If your site sends a Content Security Policy, allow that server under `img-src`. If your site hides the `Referer`, OpenStreetMap refuses the map.
+
+CorkWall includes [Leaflet](https://leafletjs.com) 1.9.4 (BSD 2-Clause) to show the map.
 
 A name and a neighbourhood together tell roughly where somebody lives. Preferably show such a board to members only. CorkWall does not ask for an address.
 

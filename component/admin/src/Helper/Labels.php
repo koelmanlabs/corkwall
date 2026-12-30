@@ -45,7 +45,7 @@ final class Labels
         }
 
         return ($labels === '' ? '' : '<div class="corkwall-labels">' . $labels . '</div>')
-            . ((int) $board->events === 1 && $note->event_date ? self::event($note, $placeUrl) : '');
+            . ((int) $board->events === 1 && $note->event_date ? self::event($note, $placeUrl) : self::place($note, $placeUrl));
     }
 
     private static function event(object $note, string $placeUrl): string
@@ -57,12 +57,17 @@ final class Labels
         $year = $note->event_date > Factory::getDate('+300 days')->format('Y-m-d') ? ' ' . $part('Y') : '';
         $time = $note->event_time === '' ? '' : ' ' . $part(Text::_('COM_CORKWALL_TIME_FORMAT'));
 
-        $place = self::escape($note->place);
-        $place = $placeUrl === '' ? $place : '<a href="' . self::escape($placeUrl) . '">' . $place . '</a>';
-
         return '<div class="corkwall-event"><time class="corkwall-day" datetime="' . self::escape(str_replace(' ', 'T', $moment)) . '"><span>' . $part('M') . '</span> <b>' . $part('j') . '</b></time>'
             . '<div><strong>' . $part('D') . $year . $time . '</strong>'
-            . ($note->place === '' ? '' : '<span class="corkwall-place">' . $place . '</span>') . '</div></div>';
+            . self::place($note, $placeUrl) . '</div></div>';
+    }
+
+    private static function place(object $note, string $url): string
+    {
+        // A marker of the author does not need a name.
+        $name = $note->place === '' && $url !== '' ? Text::_('COM_CORKWALL_ON_MAP') : self::escape($note->place);
+
+        return $name === '' ? '' : '<span class="corkwall-place">' . ($url === '' ? $name : '<a href="' . self::escape($url) . '">' . $name . '</a>') . '</span>';
     }
 
     private static function escape(string $text): string

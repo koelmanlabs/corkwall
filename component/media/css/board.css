@@ -17,7 +17,7 @@
 .corkwall-day span { display: block; background: #a32a1d; color: #fff; font-size: .65rem; }
 .corkwall-day b { font-size: 1.1rem; }
 
-/* Pins have their point on the place. In the settings of a board they are buttons, see places.js. */
+/* Pins have their point on the place. In the settings of a board they are buttons, see map.js. */
 .corkwall-map { position: relative; width: fit-content; max-width: 100%; margin-block: 1rem 2.25rem; scroll-margin-top: 5rem; }
 .corkwall-map img { display: block; width: auto; max-width: 100%; height: auto; max-height: 34rem; border-radius: .5rem; }
 .corkwall-map ul { margin: 0; padding: 0; list-style: none; }
@@ -37,6 +37,14 @@ button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
 .corkwall-spot[aria-current] b::after { border-top-color: #0b57d0; }
 .corkwall-spot:focus-visible { outline: 0; }
 .corkwall-spot:focus-visible b { outline: 3px solid #0b57d0; outline-offset: 2px; }
+/* OpenStreetMap. isolation keeps the layers of the map below menus of the site. */
+.corkwall-osm { isolation: isolate; height: 24rem; margin-block: 1rem .5rem; border-radius: .5rem; }
+.corkwall-osm .corkwall-spot { cursor: pointer; font: inherit; }
+.corkwall-osm a.corkwall-spot { color: #222; }
+.corkwall-osm .leaflet-marker-draggable .corkwall-spot { cursor: grab; }
+.corkwall-osm .leaflet-popup-content ul { margin: 0; padding-inline-start: 1rem; }
+.corkwall-ask { margin-block: 1rem; padding: 1.5rem; border-radius: .5rem; background: #e9eef2; color: #222; text-align: center; }
+#corkwall-map { scroll-margin-top: 5rem; }
 .corkwall-places li { margin-bottom: .5rem; }
 .corkwall-places input { display: inline-block; width: calc(100% - 4rem); margin-inline-end: .5rem; }
 @media (max-width: 40rem) { .corkwall-spot span { max-width: 5.5rem; font-size: .7rem; } }

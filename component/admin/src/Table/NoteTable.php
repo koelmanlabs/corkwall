@@ -87,7 +87,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'author_name'] as $field) {
+        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -107,6 +107,8 @@ class NoteTable extends Table
         $this->topic        = trim((string) $this->topic);
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
         $this->place        = mb_substr(trim((string) $this->place), 0, self::MAX_PLACE);
+        // The board decides which markers are possible, see BoardTable::cleanMarker().
+        $this->marker       = mb_substr((string) $this->marker, 0, 30);
         $this->checkEvent();
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));

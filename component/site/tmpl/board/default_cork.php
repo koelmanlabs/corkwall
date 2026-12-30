@@ -18,8 +18,8 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
 $style  = new Style($this->board);
-$full   = Placement::wallHeight((int) $this->board->per_page, (bool) $this->board->events);
-$height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, (bool) $this->board->events);
+$full   = Placement::wallHeight((int) $this->board->per_page, $this->board->usesPlace());
+$height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $this->board->usesPlace());
 ?>
 <?php if (!$this->notes) : ?>
 	<p class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?> corkwall-empty" style="<?php echo $this->escape($style->wallStyle()); ?>"><span><?php echo Text::_(implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></span></p>
@@ -40,7 +40,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, (
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
-				<?php echo Labels::render($note, $this->board, $this->getPlaceUrl($note->place)); ?>
+				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<p class="corkwall-meta">

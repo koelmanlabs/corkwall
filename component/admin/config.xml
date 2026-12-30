@@ -14,6 +14,12 @@
 			<option value="1">JYES</option>
 		</field>
 		<field name="delete_expired_days" type="number" default="0" min="0" max="3650" step="1" label="COM_CORKWALL_CONFIG_DELETE_EXPIRED_LABEL" description="COM_CORKWALL_CONFIG_DELETE_EXPIRED_DESC" filter="uint" />
+		<field name="map_consent" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="COM_CORKWALL_CONFIG_MAP_CONSENT_LABEL" description="COM_CORKWALL_CONFIG_MAP_CONSENT_DESC" filter="uint">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="tile_url" type="text" hint="https://tile.openstreetmap.org/{z}/{x}/{y}.png" label="COM_CORKWALL_CONFIG_TILE_URL_LABEL" description="COM_CORKWALL_CONFIG_TILE_URL_DESC" filter="string" />
+		<field name="tile_credit" type="text" maxlength="200" label="COM_CORKWALL_CONFIG_TILE_CREDIT_LABEL" description="COM_CORKWALL_CONFIG_TILE_CREDIT_DESC" filter="string" />
 		<field name="captcha" type="plugins" folder="captcha" label="COM_CORKWALL_CONFIG_CAPTCHA_LABEL" description="COM_CORKWALL_CONFIG_CAPTCHA_DESC" filter="cmd">
 			<option value="">JOPTION_USE_DEFAULT</option>
 			<option value="0">JOPTION_DO_NOT_USE</option>
