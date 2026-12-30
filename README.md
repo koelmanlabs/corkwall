@@ -40,7 +40,7 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 ## Shapes of notes
 
-On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
+On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Authors can choose the shape of their note. Turn that off with **Authors may choose the shape**: then the board decides for all notes, also those with a chosen shape. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
 
 ## Reports
 

@@ -162,6 +162,7 @@ class BoardModel extends FormModel
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
             'color'        => $data['color'] ?? 'yellow',
+            'shape'        => $data['shape'] ?? '',
             'author_name'  => $user->id ? '' : $data['author_name'],
             'created_by'   => (int) $user->id,
             // The lifetime of a note that waits starts with the approval.
@@ -227,7 +228,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.color', 'a.author_name', 'a.photo']))
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.color', 'a.shape', 'a.author_name', 'a.photo']))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -235,7 +236,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->color, $note->author_name] === [$new->text, $new->topic, $new->color, $new->author_name]
+                [$note->text, $note->topic, $note->color, $note->shape, $note->author_name] === [$new->text, $new->topic, $new->color, $new->shape, $new->author_name]
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -255,8 +256,14 @@ class BoardModel extends FormModel
             $form->removeField('color');
         }
 
+        if (!$board->isWall() || !Style::authorChooses($board)) {
+            $form->removeField('shape');
+        }
+
         if (!Permissions::addPhoto($this->getCurrentUser(), $board)) {
             $form->removeField('photo');
+        } elseif ($form->getField('shape')) {
+            $form->getField('shape')->addOption('COM_CORKWALL_SHAPE_POLAROID', ['value' => 'polaroid']);
         }
 
         if (!$topics) {

@@ -40,6 +40,12 @@ final class Style
         return (new self($board))->isFixed();
     }
 
+    /** False if the board decides the shape of all notes, also of notes for which somebody chose one before. */
+    public static function authorChooses(object $board): bool
+    {
+        return (bool) (new self($board))->params->get('author_shape', 1);
+    }
+
     public function wallClass(): string
     {
         if (!$this->isCustom) {
@@ -74,7 +80,8 @@ final class Style
     /** The class of the shape, with a space before it, or nothing for a plain note. */
     public function noteClass(object $note): string
     {
-        $shape = $this->params->get('shape', 'mix');
+        $shape = $this->params->get('author_shape', 1) ? $note->shape : '';
+        $shape = $shape ?: $this->params->get('shape', 'mix');
 
         if ($shape === 'mix') {
             // The same note always has the same shape, and notes that follow each other differ.

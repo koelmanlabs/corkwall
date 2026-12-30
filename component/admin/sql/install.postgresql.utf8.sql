@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "text" text NOT NULL,
   "topic" varchar(100) DEFAULT '' NOT NULL,
   "color" varchar(20) DEFAULT 'yellow' NOT NULL,
+  "shape" varchar(20) DEFAULT '' NOT NULL,
   "pos_x" smallint DEFAULT 0 NOT NULL,
   "pos_y" smallint DEFAULT 0 NOT NULL,
   "author_name" varchar(100) DEFAULT '' NOT NULL,

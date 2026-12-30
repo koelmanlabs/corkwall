@@ -13,6 +13,17 @@
 			<option value="green">COM_CORKWALL_COLOR_GREEN</option>
 			<option value="orange">COM_CORKWALL_COLOR_ORANGE</option>
 		</field>
+		<field name="shape" type="list" label="COM_CORKWALL_FIELD_NOTE_SHAPE" description="COM_CORKWALL_FIELD_NOTE_SHAPE_DESC" validate="options">
+			<option value="">COM_CORKWALL_SHAPE_DEFAULT</option>
+			<option value="plain">COM_CORKWALL_SHAPE_PLAIN</option>
+			<option value="torn">COM_CORKWALL_SHAPE_TORN</option>
+			<option value="tape">COM_CORKWALL_SHAPE_TAPE</option>
+			<option value="fold">COM_CORKWALL_SHAPE_FOLD</option>
+			<option value="lined">COM_CORKWALL_SHAPE_LINED</option>
+			<option value="strips">COM_CORKWALL_SHAPE_STRIPS</option>
+			<option value="sticky">COM_CORKWALL_SHAPE_STICKY</option>
+			<option value="polaroid">COM_CORKWALL_SHAPE_POLAROID</option>
+		</field>
 		<field name="state" type="list" label="JSTATUS" default="1" class="form-select-color-state" validate="options">
 			<option value="1">JPUBLISHED</option>
 			<option value="0">COM_CORKWALL_STATE_PENDING</option>
