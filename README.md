@@ -38,6 +38,12 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## Dashboard and statistics
+
+**Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
+
+Users only see figures of boards where they may approve notes. Days and hours are in the time zone of the user. Notes that are deleted do not count.
+
 ## Shapes of notes
 
 On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Authors can choose the shape of their note. Turn that off with **Authors may choose the shape**: then the board decides for all notes, also those with a chosen shape. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
