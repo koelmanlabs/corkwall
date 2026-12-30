@@ -13,6 +13,7 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="delete_expired_days" type="number" default="0" min="0" max="3650" step="1" label="COM_CORKWALL_CONFIG_DELETE_EXPIRED_LABEL" description="COM_CORKWALL_CONFIG_DELETE_EXPIRED_DESC" filter="uint" />
 		<field name="captcha" type="plugins" folder="captcha" label="COM_CORKWALL_CONFIG_CAPTCHA_LABEL" description="COM_CORKWALL_CONFIG_CAPTCHA_DESC" filter="cmd">
 			<option value="">JOPTION_USE_DEFAULT</option>
 			<option value="0">JOPTION_DO_NOT_USE</option>

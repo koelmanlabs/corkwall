@@ -25,6 +25,14 @@ After a new installation, registered users may post notes and delete their own. 
 
 On a board with approval, the lifetime of a note starts when it is approved. Users who may edit the state of notes can approve a waiting note or refuse it, which deletes it.
 
+Somebody who sends the same note twice within a minute, for example with a double click, still has one note.
+
+When a user account is deleted, its notes and their photos go too.
+
+Notes that expire are no longer on the board, but stay in the database. With **Delete expired notes after (days)** in the options, the scheduled task **CorkWall** deletes them and their photos.
+
+A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in.
+
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
