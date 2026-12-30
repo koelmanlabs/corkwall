@@ -39,7 +39,7 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 
