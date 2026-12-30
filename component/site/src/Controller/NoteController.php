@@ -75,7 +75,13 @@ class NoteController extends BaseController
     public function delete(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::delete($this->app->getIdentity(), $board, $note)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -89,7 +95,13 @@ class NoteController extends BaseController
     public function approve(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::moderate($this->app->getIdentity(), $board)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -107,7 +119,13 @@ class NoteController extends BaseController
     public function renew(): void
     {
         $this->checkToken();
-        [$board, $note] = $this->boardAndNote();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
 
         if (!Permissions::renew($this->app->getIdentity(), $board, $note)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -168,6 +186,24 @@ class NoteController extends BaseController
         $note  = $model->getNote(Request::int($this->input->post, 'id'));
 
         return [$model->getBoard((int) $note->board_id), $note];
+    }
+
+    /** On a busy board, somebody else can be first. Then the user stays on the board, with a message, and the result is null. */
+    private function boardAndNoteOrBack(): ?array
+    {
+        try {
+            return $this->boardAndNote();
+        } catch (\RuntimeException $e) {
+            $boardId = Request::int($this->input->post, 'board_id');
+
+            if ($e->getCode() !== 404 || $boardId < 1) {
+                throw $e;
+            }
+
+            $this->back($this->board()->getBoard($boardId), 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return null;
+        }
     }
 
     private function back(object $board, string $message = '', string $type = 'message', array $data = []): void

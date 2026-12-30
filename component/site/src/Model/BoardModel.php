@@ -25,6 +25,8 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Profiles;
 
 class BoardModel extends FormModel
 {
+    private const REPEAT_SECONDS = 60;
+
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
     {
@@ -143,8 +145,7 @@ class BoardModel extends FormModel
         $user    = $this->getCurrentUser();
         $visible = !$board->approval || Permissions::moderate($user, $board);
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
-        [$x, $y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
-
+        $db      = $this->getDatabase();
         $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
         $values  = [
             'topic'        => $data['topic'] ?? '',
@@ -153,8 +154,6 @@ class BoardModel extends FormModel
             'color'        => $data['color'] ?? 'yellow',
             'author_name'  => $user->id ? '' : $data['author_name'],
             'created_by'   => (int) $user->id,
-            'pos_x'        => $x,
-            'pos_y'        => $y,
             // The lifetime of a note that waits starts with the approval.
             'publish_down' => $visible ? $board->getExpiry() : null,
             'state'        => $visible ? 1 : 0,
@@ -162,7 +161,36 @@ class BoardModel extends FormModel
         ];
 
         try {
-            $table->save($values);
+            $db->transactionStart();
+
+            try {
+                $this->lockBoard((int) $board->id);
+                $table->bind($values);
+                $table->check();
+
+                // Somebody who clicks twice, or sends the page again, wants one note.
+                if ($this->isRepeated($table)) {
+                    $db->transactionRollback();
+                    Photos::delete($photo);
+
+                    return $visible;
+                }
+
+                // Other requests can have filled the board since the first check.
+                $full = $this->getFullMessage($board);
+
+                if ($full) {
+                    throw new \UnexpectedValueException(Text::_($full));
+                }
+
+                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
+                $table->store();
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+
+                throw $e;
+            }
         } catch (\Throwable $e) {
             Photos::delete($photo);
 
@@ -174,6 +202,37 @@ class BoardModel extends FormModel
         }
 
         return $visible;
+    }
+
+    /** Notes for one board are added one by one, until the end of the transaction. */
+    private function lockBoard(int $id): void
+    {
+        $db = $this->getDatabase();
+        $db->setQuery('SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__corkwall_boards') . ' WHERE ' . $db->quoteName('id') . ' = ' . $id . ' FOR UPDATE')->execute();
+    }
+
+    /** If the same author put the same note on the board a moment ago. */
+    private function isRepeated(NoteTable $new): bool
+    {
+        $db    = $this->getDatabase();
+        $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
+        $query = $this->currentNotes((int) $new->board_id)
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.color', 'a.author_name', 'a.photo']))
+            ->where($db->quoteName('a.created_by') . ' = :author')
+            ->where($db->quoteName('a.created') . ' >= :since')
+            ->bind(':author', $new->created_by, ParameterType::INTEGER)
+            ->bind(':since', $since);
+
+        foreach ($db->setQuery($query)->loadObjectList() as $note) {
+            if (
+                [$note->text, $note->topic, $note->color, $note->author_name] === [$new->text, $new->topic, $new->color, $new->author_name]
+                && Photos::isSame($note->photo, (string) $new->photo)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** The form for a new note on a board. */

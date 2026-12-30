@@ -5,6 +5,7 @@
 .corkwall-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-block: 1rem; }
 .corkwall-search p { flex-basis: 100%; margin: 0; }
 .corkwall-pages { margin-top: 1rem; }
+.corkwall-pages .pagination { flex-wrap: wrap; }
 .corkwall-topic { display: inline-block; margin-bottom: .25rem; padding: 0 .4rem; border: 1px solid #555; border-radius: 1rem; font-size: .75rem; overflow-wrap: anywhere; }
 
 .corkwall-status { display: block; font-size: .8rem; }

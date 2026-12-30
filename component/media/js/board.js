@@ -135,6 +135,15 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
     if (button && !window.confirm(button.dataset.corkwallConfirm)) event.preventDefault();
   });
 
+  // A second click must not send the form again. After the back button of the browser, the form works again.
+  const sent = new Set();
+  root.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || event.target.method !== 'post') return;
+    if (sent.has(event.target)) event.preventDefault();
+    sent.add(event.target);
+  });
+  window.addEventListener('pageshow', () => sent.clear());
+
   root.querySelector('.corkwall-new input[type=file]')?.addEventListener('change', (event) => shrink(event.target));
 
   if (toggle) {

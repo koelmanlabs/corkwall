@@ -70,6 +70,18 @@ final class Photos
         return $name;
     }
 
+    /** If two stored photos show the same picture. Two notes without a photo are the same too. */
+    public static function isSame(string $first, string $second): bool
+    {
+        if ($first === '' || $second === '') {
+            return $first === $second;
+        }
+
+        [$one, $two] = array_map(static fn (string $name): string => self::folder() . '/' . $name . '.jpg', [$first, $second]);
+
+        return self::isName($first) && self::isName($second) && is_file($one) && is_file($two) && sha1_file($one) === sha1_file($two);
+    }
+
     public static function delete(?string $name): void
     {
         if (!self::isName($name)) {

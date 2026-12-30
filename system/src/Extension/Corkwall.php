@@ -9,19 +9,40 @@
 namespace KoelmanLabs\Plugin\System\Corkwall\Extension;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\User\AfterDeleteEvent;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Authors;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 \defined('_JEXEC') or die;
 
-/** Tells uddeIM which note a message is about, so the message starts with a link to it. */
+/** Links a message in uddeIM to the note that it is about, and deletes the notes of an account that is deleted. */
 final class Corkwall extends CMSPlugin implements SubscriberInterface
 {
+    use DatabaseAwareTrait;
+
     public static function getSubscribedEvents(): array
     {
-        return ['onUddeimGetReference' => 'describeNote'];
+        return ['onUddeimGetReference' => 'describeNote', 'onUserAfterDelete' => 'deleteNotes'];
+    }
+
+    /** Nobody could answer for these notes, and their author can no longer delete them. */
+    public function deleteNotes(AfterDeleteEvent $event): void
+    {
+        if (!$event->getDeletingResult()) {
+            return;
+        }
+
+        // The account is already gone, so a fault here must not stop what other extensions do.
+        try {
+            Authors::deleteNotes($this->getDatabase(), (int) ($event->getUser()['id'] ?? 0));
+        } catch (\Throwable $e) {
+            Log::add('CorkWall: ' . $e->getMessage(), Log::ERROR, 'com_corkwall');
+        }
     }
 
     public function describeNote(EventInterface $event): void

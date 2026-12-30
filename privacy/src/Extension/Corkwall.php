@@ -14,8 +14,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
-use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Authors;
 
 \defined('_JEXEC') or die;
 
@@ -57,16 +56,7 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             return;
         }
 
-        $db      = $this->getDatabase();
-        $notices = new Notices($db);
-
-        foreach ($this->getNotes((int) $user->id) as $row) {
-            $note = new NoteTable($db);
-
-            if ($note->load($row['id']) && $note->delete()) {
-                $notices->deleted($note);
-            }
-        }
+        Authors::deleteNotes($this->getDatabase(), (int) $user->id);
     }
 
     private function getNotes(int $userId): array

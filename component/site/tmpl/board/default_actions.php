@@ -31,6 +31,7 @@ $message = $this->messageButton->getAttributes($this->note);
 			<button type="submit" name="task" value="note.delete" data-corkwall-confirm="<?php echo Text::_('COM_CORKWALL_CONFIRM_DELETE'); ?>"><?php echo Text::_('JACTION_DELETE'); ?></button>
 		<?php endif; ?>
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
+		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
 		<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
 		<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
