@@ -9,13 +9,11 @@ A free message board for Joomla, for short notes. Each board uses one of two tem
 
 Both have pages, search and topics, so a busy board stays readable.
 
-Early test version. Do not use it on a live site yet.
-
 ## Requirements
 
 Joomla 5.4 or 6, PHP 8.1 or later, MySQL/MariaDB or PostgreSQL.
 
-Tested on Joomla 6.2.2 with PHP 8.3, MariaDB 10.11 and PostgreSQL 16. Not tested yet: Joomla 5.4, MySQL itself, and dragging with a finger on a real phone.
+Tested on Joomla 5.4.12 and 6.2.2, with MySQL 8.0, MariaDB 10.11 and PostgreSQL 16. Not tested yet: dragging with a finger on a real phone.
 
 ## Start
 
@@ -60,11 +58,17 @@ For a tab with the notes of a user in the profile, install `plug_cbcorkwall` in 
 
 ## Update from an earlier version
 
-Install the new package over the old one. Boards from 0.1.0 stay cork boards.
+Joomla shows new versions in **System > Update > Extensions**. You can also install the new package over the old one. The plugin for Community Builder has no automatic update: install it again in Community Builder. Boards from 0.1.0 stay cork boards.
 
 ## Build
 
-`./build.sh` makes the package in `build/`.
+`./build.sh` makes the packages and `pkg_corkwall-update.xml` in `build/`.
+
+For a new version, change `<version>` in `component/corkwall.xml`, build, and make a release on GitHub with the tag `v<version>`. Add all three files. Joomla sites read `pkg_corkwall-update.xml` from the latest release.
+
+## Support
+
+Questions and bugs: [issues on GitHub](https://github.com/koelmanlabs/corkwall/issues).
 
 ## License
 

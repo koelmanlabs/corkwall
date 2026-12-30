@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<updates>
+	<update>
+		<name>CorkWall</name>
+		<description>Noticeboard for Joomla</description>
+		<element>pkg_corkwall</element>
+		<type>package</type>
+		<client>site</client>
+		<version>@VERSION@</version>
+		<infourl title="CorkWall">https://github.com/koelmanlabs/corkwall/releases/tag/v@VERSION@</infourl>
+		<downloads>
+			<downloadurl type="full" format="zip">https://github.com/koelmanlabs/corkwall/releases/download/v@VERSION@/pkg_corkwall-@VERSION@.zip</downloadurl>
+		</downloads>
+		<sha512>@SHA512@</sha512>
+		<tags>
+			<tag>stable</tag>
+		</tags>
+		<maintainer>Koelmanlabs</maintainer>
+		<maintainerurl>https://github.com/koelmanlabs</maintainerurl>
+		<targetplatform name="joomla" version="(5\.4|6\.[0-9])" />
+		<php_minimum>8.1</php_minimum>
+	</update>
+</updates>

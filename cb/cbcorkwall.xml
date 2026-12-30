@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <cbinstall version="1.0" type="plugin" group="user">
 	<name>CorkWall</name>
-	<author>Koelman Labs</author>
+	<author>Koelmanlabs</author>
+	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
 	<creationDate>2026-12</creationDate>
-	<copyright>(C) 2026 Koelman Labs</copyright>
+	<copyright>(C) 2026 Koelmanlabs</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<!-- The oldest version of Community Builder. The version of this plugin is in "release". -->
 	<version>2.9</version>

@@ -15,6 +15,10 @@ rm -f "build/pkg_corkwall-$version.zip"
 out="$PWD/build/pkg_corkwall-$version.zip"
 (cd "$work/package" && zip -qr "$out" .)
 echo "build/pkg_corkwall-$version.zip"
+# The file that tells Joomla about this version. Add it to the release on GitHub.
+sha=$(sha512sum "$out" | cut -d' ' -f1)
+sed "s/@VERSION@/$version/g; s/@SHA512@/$sha/" update.xml > build/pkg_corkwall-update.xml
+echo "build/pkg_corkwall-update.xml"
 # Community Builder installs its own plugins, so this one is separate.
 rm -f "build/plug_cbcorkwall-$version.zip"
 out="$PWD/build/plug_cbcorkwall-$version.zip"

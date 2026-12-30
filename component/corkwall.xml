@@ -2,10 +2,11 @@
 <extension type="component" method="upgrade">
 	<name>com_corkwall</name>
 	<creationDate>2026-12</creationDate>
-	<author>Koelman Labs</author>
-	<copyright>(C) 2026 Koelman Labs</copyright>
+	<author>Koelmanlabs</author>
+	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
+	<copyright>(C) 2026 Koelmanlabs</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>0.6.2</version>
+	<version>1.0.0</version>
 	<description>COM_CORKWALL_XML_DESCRIPTION</description>
 	<namespace path="src">KoelmanLabs\Component\Corkwall</namespace>
 	<scriptfile>script.php</scriptfile>
