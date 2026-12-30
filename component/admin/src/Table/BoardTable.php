@@ -22,6 +22,11 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 class BoardTable extends Table
 {
+    /** Layouts on which notes have a color and a place, see default_cork.php. */
+    private const WALLS = ['cork', 'custom'];
+
+    protected $_jsonEncode = ['params'];
+
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__corkwall_boards', 'id', $db, $dispatcher);
@@ -36,6 +41,11 @@ class BoardTable extends Table
         }
 
         return parent::bind($src, $ignore);
+    }
+
+    public function isWall(): bool
+    {
+        return \in_array($this->layout, self::WALLS, true);
     }
 
     /** The topics that an author can choose: one per line in the settings of the board. */

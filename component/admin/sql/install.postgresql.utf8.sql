@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_boards" (
   "description" text,
   "background" varchar(20) DEFAULT 'cork' NOT NULL,
   "layout" varchar(20) DEFAULT 'messages' NOT NULL,
+  "params" text,
   "topics" text,
   "per_page" integer DEFAULT 24 NOT NULL,
   "approval" smallint DEFAULT 0 NOT NULL,

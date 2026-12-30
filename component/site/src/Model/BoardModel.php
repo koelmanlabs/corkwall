@@ -21,6 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Profiles;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 
 \defined('_JEXEC') or die;
 
@@ -250,7 +251,7 @@ class BoardModel extends FormModel
         $form   = $this->getForm([], $loadData);
         $topics = $board->getTopics();
 
-        if ($board->layout !== 'cork') {
+        if (!$board->isWall() || Style::hasFixedPaper($board)) {
             $form->removeField('color');
         }
 
