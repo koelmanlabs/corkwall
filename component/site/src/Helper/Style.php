@@ -87,8 +87,8 @@ final class Style
             // The same note always has the same shape, and notes that follow each other differ.
             $shape = $note->photo ? 'polaroid' : self::MIX[$note->id % \count(self::MIX)];
 
-            // A topic and strips together would make a long note too high for its row.
-            if ($shape === 'strips' && $note->topic !== '') {
+            // Labels and strips together would make a long note too high for its row.
+            if ($shape === 'strips' && ($note->topic !== '' || trim((string) $this->board->regions) !== '')) {
                 $shape = 'fold';
             }
         }

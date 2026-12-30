@@ -26,6 +26,7 @@ class ProfileModel extends BaseDatabaseModel
         $query = $db->getQuery(true)
             ->select($db->quoteName('a') . '.*')
             ->select($db->quoteName('b.title', 'board'))
+            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events']))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('INNER', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
             ->where($db->quoteName('a.created_by') . ' = :author')

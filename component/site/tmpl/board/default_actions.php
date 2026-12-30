@@ -14,6 +14,12 @@ use Joomla\CMS\Language\Text;
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
 $message = $this->messageButton->getAttributes($this->note);
+$filters = '';
+
+// After the action, the visitor sees the same notes.
+foreach ($this->filters as $name => $value) {
+	$filters .= '<input type="hidden" name="' . $name . '" value="' . $this->escape($value) . '">';
+}
 ?>
 <?php if ($message !== null) : ?>
 	<p class="corkwall-write"><a <?php echo $message; ?>><?php echo Text::_('COM_CORKWALL_WRITE'); ?><span class="visually-hidden"> <?php echo Text::sprintf('COM_CORKWALL_WRITE_TO', $this->escape($this->note->author)); ?></span></a></p>
@@ -33,8 +39,7 @@ $message = $this->messageButton->getAttributes($this->note);
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
-		<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
-		<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
+		<?php echo $filters; ?>
 		<?php echo HTMLHelper::_('form.token'); ?>
 	</form>
 <?php endif; ?>
@@ -50,8 +55,7 @@ $message = $this->messageButton->getAttributes($this->note);
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
-		<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
-		<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
+		<?php echo $filters; ?>
 		<?php echo HTMLHelper::_('form.token'); ?>
 	</form>
 <?php endif; ?>
@@ -67,8 +71,7 @@ $message = $this->messageButton->getAttributes($this->note);
 			<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 			<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 			<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
-			<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
-			<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
+			<?php echo $filters; ?>
 			<?php echo HTMLHelper::_('form.token'); ?>
 		</form>
 	</details>

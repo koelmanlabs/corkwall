@@ -48,11 +48,16 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
-    protected string $search = '';
+    /** What the visitor filters by: search, topic, region and when. An empty string is no filter. */
+    protected array $filters = [];
 
-    protected string $topic = '';
+    /** Periods to filter activities by, in days. */
+    protected const PERIODS = ['7', '30'];
 
-    /** A cork board shows search results in columns, because their places do not fit together. */
+    /**
+     * A cork board shows search results in columns, because their places do not fit together.
+     * That is also so for more than one page of activities: the pages change when a day is over.
+     */
     protected bool $inColumns = false;
 
     public function display($tpl = null): void
@@ -65,10 +70,16 @@ class HtmlView extends BaseHtmlView
 
         $this->board       = $model->getBoard(Request::int($app->getInput(), 'id'));
         $input        = $app->getInput();
-        $this->search = mb_substr(Request::string($input->get, 'search'), 0, 100);
-        $this->topic  = Request::string($input->get, 'topic');
+        $when         = Request::string($input->get, 'when');
+        $this->filters = [
+            'search' => mb_substr(Request::string($input->get, 'search'), 0, 100),
+            'topic'  => Request::string($input->get, 'topic'),
+            'region' => $this->board->getRegions() ? Request::string($input->get, 'region') : '',
+            'when'   => $this->board->events && \in_array($when, self::PERIODS, true) ? $when : '',
+        ];
+        $active = array_filter($this->filters, 'strlen');
 
-        $total = $model->countNotes($this->board, $this->search, $this->topic);
+        $total = $model->countNotes($this->board, $this->filters);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
         $start = max(0, Request::int($input->get, 'start', $this->findTarget($model, Request::int($input->get, 'noteid'))));
@@ -77,13 +88,13 @@ class HtmlView extends BaseHtmlView
 
         $this->pagination = new Pagination($total, $start, $limit);
 
-        foreach (array_filter(['search' => $this->search, 'topic' => $this->topic], 'strlen') as $name => $value) {
+        foreach ($active as $name => $value) {
             $this->pagination->setAdditionalUrlParam($name, $value);
         }
 
-        $this->notes       = $model->getNotes($this->board, $start, $this->search, $this->topic);
+        $this->notes       = $model->getNotes($this->board, $start, $this->filters);
         $this->messageButton = new MessageButton($user, $this->board);
-        $this->inColumns   = $this->search !== '' || $this->topic !== '';
+        $this->inColumns   = (bool) $active || ($this->board->events && $total > $limit);
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
@@ -110,7 +121,7 @@ class HtmlView extends BaseHtmlView
     private function findTarget(BoardModel $model, int $id): int
     {
         // Searching starts a new list.
-        if (!$id || $this->search !== '' || $this->topic !== '') {
+        if (!$id || array_filter($this->filters, 'strlen')) {
             return 0;
         }
 

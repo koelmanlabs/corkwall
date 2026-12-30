@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
 \defined('_JEXEC') or die;
@@ -44,6 +45,15 @@ class NoteModel extends AdminModel
         $form->setFieldAttribute('board_id', 'query', $this->getBoardQuery($boardId));
 
         $target  = (int) ($data['board_id'] ?? $boardId);
+
+        $board   = $this->getTable('Board');
+
+        // For a new note the board is not known yet.
+        if ($target && $board->load($target)) {
+            foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time', 'place']) as $field) {
+                $form->removeField($field);
+            }
+        }
 
         // The same rule as in save(), which has the last word.
         if (($boardId && !$this->allowed('core.edit.state', $boardId)) || !$this->allowed('core.edit.state', $target)) {
@@ -146,6 +156,25 @@ class NoteModel extends AdminModel
             $data   += ['state' => $visible ? 1 : 0, 'publish_down' => $visible ? $board->getExpiry() : null];
         } elseif (!$moderator && $to !== $from && $board->approval) {
             $data['state'] = min(0, (int) $current->state);
+        }
+
+        return $this->followEvent($data, $current, $board);
+    }
+
+    /** The note of an activity disappears after its day, also when the day changes, unless a moderator chooses another moment. */
+    private function followEvent(array $data, NoteTable $current, BoardTable $board): array
+    {
+        $day = \is_string($data['event_date'] ?? null) ? $data['event_date'] : (string) $current->event_date;
+
+        if (!(int) $board->events || !NoteTable::isDate($day)) {
+            return $data;
+        }
+
+        $before = (string) $current->publish_down;
+        $now    = (string) ($data['publish_down'] ?? $before);
+
+        if ($now === '' || ($now === $before && ($day !== (string) $current->event_date || (int) $board->id !== (int) $current->board_id))) {
+            $data['publish_down'] = NoteTable::endOfDay($day);
         }
 
         return $data;

@@ -69,7 +69,7 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['a.id', 'b.title', 'a.text', 'a.topic', 'a.color', 'a.shape', 'a.photo', 'a.created', 'a.publish_down', 'a.state'], [null, 'board', null, null, null, null, null, null, null, null]))
+            ->select($db->quoteName(['a.id', 'b.title', 'a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.color', 'a.shape', 'a.photo', 'a.created', 'a.publish_down', 'a.state'], [null, 'board', null, null, null, null, null, null, null, null, null, null, null, null]))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('LEFT', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
             ->where($db->quoteName('a.created_by') . ' = :user')

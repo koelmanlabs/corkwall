@@ -51,9 +51,21 @@ class BoardTable extends Table
     /** The topics that an author can choose: one per line in the settings of the board. */
     public function getTopics(): array
     {
-        $topics = array_map(static fn ($topic) => mb_substr(trim($topic), 0, 100), explode("\n", (string) $this->topics));
+        return self::lines($this->topics);
+    }
 
-        return array_values(array_unique(array_filter($topics, 'strlen')));
+    /** The neighbourhoods, villages or departments that an author can choose, in the same way. */
+    public function getRegions(): array
+    {
+        // The form sends * for all of them.
+        return array_values(array_diff(self::lines($this->regions), ['*']));
+    }
+
+    private static function lines(?string $text): array
+    {
+        $lines = array_map(static fn ($line) => mb_substr(trim($line), 0, 100), explode("\n", (string) $text));
+
+        return array_values(array_unique(array_filter($lines, 'strlen')));
     }
 
     /** When a note that is on the board from now on disappears, or null. */
@@ -73,6 +85,8 @@ class BoardTable extends Table
         if (!$this->created) {
             $this->created = Factory::getDate()->toSql();
         }
+
+        $this->region_label = mb_substr(trim((string) $this->region_label), 0, 50);
 
         $this->per_page = max(4, min(60, (int) $this->per_page ?: 24));
 

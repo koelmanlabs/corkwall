@@ -38,8 +38,25 @@ class NoteTable extends Table
     public function approve(BoardTable $board): void
     {
         $this->state        = 1;
-        $this->publish_down = $board->getExpiry() ?? $this->publish_down;
+        $this->publish_down = $this->getExpiry($board) ?? $this->publish_down;
         $this->store(true);
+    }
+
+    /** When this note disappears if it is on the board from now on, or null. An activity stays until the end of its day. */
+    public function getExpiry(BoardTable $board): ?string
+    {
+        return (int) $board->events === 1 && $this->event_date ? self::endOfDay($this->event_date) : $board->getExpiry();
+    }
+
+    /** The end of a day in the time zone of the site, as UTC. */
+    public static function endOfDay(string $date): string
+    {
+        return Factory::getDate($date . ' +1 day', Factory::getApplication()->get('offset', 'UTC'))->toSql();
+    }
+
+    public static function isDate(string $date): bool
+    {
+        return preg_match('/\A([1-9]\d{3})-(\d\d)-(\d\d)\z/', $date, $part) && checkdate((int) $part[2], (int) $part[3], (int) $part[1]);
     }
 
     /** The photo of a note goes with it. */
@@ -67,7 +84,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['text', 'topic', 'author_name'] as $field) {
+        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'author_name'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -85,6 +102,9 @@ class NoteTable extends Table
         }
 
         $this->topic        = trim((string) $this->topic);
+        $this->region       = mb_substr(trim((string) $this->region), 0, 100);
+        $this->place        = mb_substr(trim((string) $this->place), 0, 60);
+        $this->checkEvent();
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));
         $this->created_by   = (int) $this->created_by;
@@ -93,5 +113,25 @@ class NoteTable extends Table
         $this->created      = $this->created ?: Factory::getDate()->toSql();
 
         return parent::check();
+    }
+
+    /** The day and time are those on the clock at the place itself, so they have no time zone. */
+    private function checkEvent(): void
+    {
+        $this->event_date = trim((string) $this->event_date) ?: null;
+        $this->event_time = $this->event_date ? trim((string) $this->event_time) : '';
+
+        if ($this->event_date && !self::isDate($this->event_date)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_EVENT_DATE'));
+        }
+
+        // A browser can add seconds.
+        if ($this->event_time !== '') {
+            if (!preg_match('/\A(\d|[01]\d|2[0-3]):([0-5]\d)(:\d\d)?\z/', $this->event_time, $part)) {
+                throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_EVENT_TIME'));
+            }
+
+            $this->event_time = str_pad($part[1], 2, '0', STR_PAD_LEFT) . ':' . $part[2];
+        }
     }
 }

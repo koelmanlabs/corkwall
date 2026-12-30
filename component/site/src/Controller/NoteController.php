@@ -289,6 +289,8 @@ class NoteController extends BaseController
             'start'  => max(0, Request::int($this->input->post, 'start')),
             'search' => Request::string($this->input->post, 'search'),
             'topic'  => Request::string($this->input->post, 'topic'),
+            'region' => Request::string($this->input->post, 'region'),
+            'when'   => Request::string($this->input->post, 'when'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);

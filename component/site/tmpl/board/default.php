@@ -10,6 +10,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
@@ -17,7 +18,24 @@ HTMLHelper::_('form.csrf');
 
 $token  = HTMLHelper::_('form.token');
 $topics = $this->board->getTopics();
-$filter = $this->search !== '' || $this->topic !== '';
+$filter = implode('', $this->filters) !== '';
+$select = [];
+
+if ($regions = $this->board->getRegions()) {
+	$select['region'] = [Labels::regionName($this->board), ['' => Labels::allRegions($this->board)] + array_combine($regions, $regions)];
+}
+
+if ($topics) {
+	$select['topic'] = [Text::_('COM_CORKWALL_FIELD_TOPIC'), ['' => Text::_('COM_CORKWALL_ALL_TOPICS')] + array_combine($topics, $topics)];
+}
+
+if ($this->board->events) {
+	$select['when'] = [Text::_('COM_CORKWALL_WHEN'), ['' => Text::_('COM_CORKWALL_WHEN_ALL')]];
+
+	foreach ($this::PERIODS as $days) {
+		$select['when'][1][$days] = Text::sprintf('COM_CORKWALL_WHEN_DAYS', $days);
+	}
+}
 ?>
 <div class="com-corkwall<?php echo $this->inColumns ? ' is-columns' : ''; ?>" data-corkwall>
 	<h1><?php echo $this->escape($this->board->title); ?></h1>
@@ -45,7 +63,7 @@ $filter = $this->search !== '' || $this->topic !== '';
 		<p><?php echo Text::_('COM_CORKWALL_LOGIN_HINT'); ?></p>
 	<?php endif; ?>
 
-	<?php if ($filter || $topics || $this->pagination->pagesTotal > 1) : ?>
+	<?php if ($filter || $select || $this->pagination->pagesTotal > 1) : ?>
 		<form action="<?php echo $this->action; ?>" method="get" class="corkwall-search" role="search">
 			<?php if (!\Joomla\CMS\Factory::getApplication()->get('sef')) : ?>
 				<input type="hidden" name="option" value="com_corkwall">
@@ -54,19 +72,18 @@ $filter = $this->search !== '' || $this->topic !== '';
 			<input type="hidden" name="id" value="<?php echo (int) $this->board->id; ?>">
 			<div>
 				<label for="corkwall-search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
-				<input type="search" id="corkwall-search" name="search" class="form-control" maxlength="100" value="<?php echo $this->escape($this->search); ?>">
+				<input type="search" id="corkwall-search" name="search" class="form-control" maxlength="100" value="<?php echo $this->escape($this->filters['search']); ?>">
 			</div>
-			<?php if ($topics) : ?>
+			<?php foreach ($select as $name => [$label, $options]) : ?>
 				<div>
-					<label for="corkwall-topic"><?php echo Text::_('COM_CORKWALL_FIELD_TOPIC'); ?></label>
-					<select id="corkwall-topic" name="topic" class="form-select">
-						<option value=""><?php echo Text::_('COM_CORKWALL_ALL_TOPICS'); ?></option>
-						<?php foreach ($topics as $topic) : ?>
-							<option value="<?php echo $this->escape($topic); ?>"<?php echo $topic === $this->topic ? ' selected' : ''; ?>><?php echo $this->escape($topic); ?></option>
+					<label for="corkwall-<?php echo $name; ?>"><?php echo $this->escape($label); ?></label>
+					<select id="corkwall-<?php echo $name; ?>" name="<?php echo $name; ?>" class="form-select">
+						<?php foreach ($options as $value => $text) : ?>
+							<option value="<?php echo $this->escape($value); ?>"<?php echo (string) $value === $this->filters[$name] ? ' selected' : ''; ?>><?php echo $this->escape($text); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</div>
-			<?php endif; ?>
+			<?php endforeach; ?>
 			<button type="submit" class="btn btn-secondary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 			<?php if ($filter) : ?>
 				<a href="<?php echo $this->action; ?>"><?php echo Text::_('COM_CORKWALL_SHOW_ALL'); ?></a>

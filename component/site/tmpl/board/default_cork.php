@@ -10,6 +10,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
@@ -17,11 +18,11 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
 $style  = new Style($this->board);
-$full   = Placement::wallHeight((int) $this->board->per_page);
-$height = Placement::visibleHeight($this->notes, (int) $this->board->per_page);
+$full   = Placement::wallHeight((int) $this->board->per_page, (bool) $this->board->events);
+$height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, (bool) $this->board->events);
 ?>
 <?php if (!$this->notes) : ?>
-	<p class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?> corkwall-empty" style="<?php echo $this->escape($style->wallStyle()); ?>"><span><?php echo Text::_($this->search . $this->topic === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></span></p>
+	<p class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?> corkwall-empty" style="<?php echo $this->escape($style->wallStyle()); ?>"><span><?php echo Text::_(implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></span></p>
 <?php else : ?>
 	<?php if (!$this->inColumns) : ?>
 	<p><button type="button" class="btn btn-secondary btn-sm" data-corkwall-columns aria-pressed="false" hidden><?php echo Text::_('COM_CORKWALL_SHOW_COLUMNS'); ?></button></p>
@@ -39,14 +40,14 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page);
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
-				<?php if ($note->topic !== '') : ?>
-					<span class="corkwall-topic"><?php echo $this->escape($note->topic); ?></span>
-				<?php endif; ?>
+				<?php echo Labels::render($note, $this->board); ?>
 				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<p class="corkwall-meta">
 					<?php if ($note->author) : ?><span><?php if ($note->avatar) : ?><img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="20" height="20"> <?php endif; ?><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?></span><?php endif; ?>
-					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
+					<?php if (!$this->board->events || !$note->event_date) : ?>
+						<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
+					<?php endif; ?>
 				</p>
 				<?php $this->note = $note; ?>
 				<?php echo $this->loadTemplate('actions'); ?>

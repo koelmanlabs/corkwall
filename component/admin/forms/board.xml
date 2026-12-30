@@ -7,6 +7,12 @@
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
 		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
+		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" rows="4" filter="string" />
+		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" maxlength="50" filter="string" />
+		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" default="0" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>
