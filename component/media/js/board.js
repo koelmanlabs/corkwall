@@ -78,6 +78,8 @@ const makeMovable = (root, wall, note) => {
   };
   note.addEventListener('pointerup', stop);
   note.addEventListener('pointercancel', stop);
+  // Or the browser drags the photo under the mouse instead, and the note jumps back.
+  note.addEventListener('dragstart', (event) => event.preventDefault());
 
   note.querySelector('[data-corkwall-move]').addEventListener('keydown', (event) => {
     const move = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[event.key];
