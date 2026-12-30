@@ -38,6 +38,10 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## Moving notes
+
+Drag a note with the mouse, or move it with a finger on its pin or tape. With the keyboard, select the pin and use the arrow keys. On a narrow screen a board starts in columns, where notes stay in place. Tap **Show in columns** to turn that off first.
+
 ## Shapes of notes
 
 On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Authors can choose the shape of their note. Turn that off with **Authors may choose the shape**: then the board decides for all notes, also those with a chosen shape. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
