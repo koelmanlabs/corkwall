@@ -47,6 +47,17 @@ final class Permissions
             || (self::view($user, $board) && self::owns($user, $note) && self::allowed($user, 'core.create', $board));
     }
 
+    /** Members tell the moderators about a note of somebody else. Moderators act themselves. */
+    public static function report(User $user, object $board, object $note): bool
+    {
+        return (int) $board->reports === 1
+            && $user->id > 0
+            && (int) $note->state === 1
+            && self::view($user, $board)
+            && !self::owns($user, $note)
+            && !self::moderate($user, $board);
+    }
+
     /** Only on a board where notes expire, and only for a note that is still there. */
     public static function renew(User $user, object $board, object $note): bool
     {

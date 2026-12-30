@@ -86,6 +86,9 @@ class BoardTable extends Table
             ->bind(':id', $id, ParameterType::INTEGER);
         $photos = $db->setQuery($query)->loadColumn();
 
+        $notes = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_notes'))->where($db->quoteName('board_id') . ' = ' . $id);
+        $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_reports'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
+
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__corkwall_notes'))
             ->where($db->quoteName('board_id') . ' = :id')

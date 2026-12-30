@@ -37,6 +37,15 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## Reports
+
+Members can report a note of somebody else, with a reason if they want. Moderators of the board see the reported notes above the board, and with uddeIM 6 they get a notice. They remove the note or keep it.
+
+- A report never hides a note by itself, so members cannot use it to silence somebody.
+- A member can report a note once, and 10 notes in 24 hours. Moderators see who reported.
+- The author does not hear about a report.
+- Turn it off for each board with **Report button**.
+
 ## Photos
 
 Turn on **Allow photos** in the settings of a board. Users who are logged in can then add one photo to a note. This needs the GD extension of PHP.

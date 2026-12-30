@@ -16,6 +16,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
@@ -71,7 +72,15 @@ class BoardModel extends FormModel
 
         $profiles = new Profiles($board->show_author ? array_column($notes, 'created_by') : []);
 
+        $ids         = array_column($notes, 'id');
+        $reports     = new Reports($this->getDatabase());
+        $open        = Permissions::moderate($user, $board) ? $reports->getOpen($ids) : [];
+        $reported    = (int) $board->reports === 1 ? $reports->getReported($ids, (int) $user->id) : [];
+
         foreach ($notes as $note) {
+            $note->reports    = $open[(int) $note->id] ?? [];
+            $note->isReported = \in_array((int) $note->id, $reported, true);
+            $note->canReport  = !$note->isReported && Permissions::report($user, $board, $note);
             $note->author    = $board->show_author ? ($note->user_name ?: $note->author_name) : '';
             $note->avatar    = '';
             $note->profile   = '';
@@ -82,6 +91,26 @@ class BoardModel extends FormModel
         }
 
         return $notes;
+    }
+
+    /** Notes on this board with reports that wait for a moderator, the oldest first. */
+    public function getReportedNotes(object $board): array
+    {
+        if (!Permissions::moderate($this->getCurrentUser(), $board)) {
+            return [];
+        }
+
+        $db   = $this->getDatabase();
+        $open = $db->getQuery(true)
+            ->select($db->quoteName('note_id'))
+            ->from($db->quoteName('#__corkwall_reports'))
+            ->where($db->quoteName('handled') . ' = 0');
+        $query = $this->currentNotes((int) $board->id)
+            ->select($db->quoteName(['a.id', 'a.board_id', 'a.text']))
+            ->where($db->quoteName('a.id') . ' IN (' . $open . ')')
+            ->order($db->quoteName('a.id'));
+
+        return $db->setQuery($query, 0, 20)->loadObjectList();
     }
 
     public function countNotes(object $board, string $search = '', string $topic = ''): int

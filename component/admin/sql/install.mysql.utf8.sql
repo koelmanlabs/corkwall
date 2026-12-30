@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
   `approval` tinyint NOT NULL DEFAULT 0,
   `show_author` tinyint NOT NULL DEFAULT 1,
   `photos` tinyint NOT NULL DEFAULT 0,
+  `reports` tinyint NOT NULL DEFAULT 1,
   `lifetime` int unsigned NOT NULL DEFAULT 0,
   `max_notes` int unsigned NOT NULL DEFAULT 1000,
   `max_per_user` int unsigned NOT NULL DEFAULT 0,
@@ -37,4 +38,14 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   PRIMARY KEY (`id`),
   KEY `idx_board_state` (`board_id`, `state`),
   KEY `idx_created_by` (`created_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__corkwall_reports` (
+  `note_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `reason` varchar(200) NOT NULL DEFAULT '',
+  `created` datetime NOT NULL,
+  `handled` tinyint NOT NULL DEFAULT 0,
+  PRIMARY KEY (`note_id`, `user_id`),
+  KEY `idx_user_created` (`user_id`, `created`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

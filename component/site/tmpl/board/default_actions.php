@@ -38,3 +38,38 @@ $message = $this->messageButton->getAttributes($this->note);
 		<?php echo HTMLHelper::_('form.token'); ?>
 	</form>
 <?php endif; ?>
+<?php if ($this->note->reports) : ?>
+	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions corkwall-reports">
+		<strong><?php echo Text::plural('COM_CORKWALL_N_REPORTS', count($this->note->reports)); ?></strong>
+		<ul>
+			<?php foreach (array_slice($this->note->reports, 0, 10) as $report) : ?>
+				<li><?php echo $this->escape($report->name . ($report->reason === '' ? '' : ': ' . $report->reason)); ?></li>
+			<?php endforeach; ?>
+		</ul>
+		<button type="submit" name="task" value="note.handle"><?php echo Text::_('COM_CORKWALL_REPORT_HANDLE'); ?></button>
+		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
+		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
+		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
+		<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
+		<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
+		<?php echo HTMLHelper::_('form.token'); ?>
+	</form>
+<?php endif; ?>
+<?php if ($this->note->isReported) : ?>
+	<p class="corkwall-report"><?php echo Text::_('COM_CORKWALL_REPORTED'); ?></p>
+<?php elseif ($this->note->canReport) : ?>
+	<details class="corkwall-report">
+		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>
+		<form action="<?php echo $this->action; ?>" method="post">
+			<label for="corkwall-reason-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_REPORT_REASON'); ?></label>
+			<input type="text" id="corkwall-reason-<?php echo (int) $this->note->id; ?>" name="reason" maxlength="200" class="form-control form-control-sm">
+			<button type="submit" name="task" value="note.report" class="btn btn-secondary btn-sm"><?php echo Text::_('COM_CORKWALL_REPORT_SEND'); ?></button>
+			<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
+			<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
+			<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
+			<input type="hidden" name="search" value="<?php echo $this->escape($this->search); ?>">
+			<input type="hidden" name="topic" value="<?php echo $this->escape($this->topic); ?>">
+			<?php echo HTMLHelper::_('form.token'); ?>
+		</form>
+	</details>
+<?php endif; ?>

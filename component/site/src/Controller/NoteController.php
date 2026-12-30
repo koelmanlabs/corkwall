@@ -16,6 +16,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
@@ -142,6 +143,67 @@ class NoteController extends BaseController
         $this->back($board, 'COM_CORKWALL_NOTE_RENEWED');
     }
 
+    /** A member tells the moderators about a note. */
+    public function report(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+
+        if (!Permissions::report($user, $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        // The note can have expired while the page was open.
+        if (!$this->board()->isVisible($board, $note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        $reports = $this->reports();
+
+        if ($reports->isLimitReached((int) $user->id)) {
+            $this->back($board, 'COM_CORKWALL_ERROR_REPORT_LIMIT', 'warning');
+
+            return;
+        }
+
+        if ($reports->add((int) $note->id, (int) $user->id, Request::string($this->input->post, 'reason'))) {
+            $name = Reports::nameField() === 'u.username' ? $user->username : $user->name;
+            $this->notices()->reported($board, $note, $name);
+        }
+
+        $this->back($board, 'COM_CORKWALL_NOTE_REPORTED');
+    }
+
+    /** A moderator decides that a reported note stays. */
+    public function handle(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::moderate($this->app->getIdentity(), $board)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->reports()->handle((int) $note->id);
+        $this->notices()->handled($note);
+        $this->back($board, 'COM_CORKWALL_REPORT_HANDLED');
+    }
+
     /** Called by the script of the board after a note was moved. */
     public function move(): void
     {
@@ -173,6 +235,11 @@ class NoteController extends BaseController
         $this->app->sendHeaders();
         echo $response;
         $this->app->close();
+    }
+
+    private function reports(): Reports
+    {
+        return new Reports(Factory::getContainer()->get(DatabaseInterface::class));
     }
 
     private function notices(): Notices

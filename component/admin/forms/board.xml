@@ -33,6 +33,10 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="reports" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_REPORTS" description="COM_CORKWALL_FIELD_REPORTS_DESC" default="1" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
 		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
 		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="1000" min="1" max="10000" filter="uint" validate="number" />

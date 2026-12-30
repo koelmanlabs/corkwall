@@ -33,6 +33,9 @@ class HtmlView extends BaseHtmlView
 
     protected bool $canModerate = false;
 
+    /** Reported notes, for moderators. */
+    protected array $reportedNotes = [];
+
     /** Why the user cannot add another note now, or nothing. */
     protected string $fullMessage = '';
 
@@ -85,6 +88,7 @@ class HtmlView extends BaseHtmlView
         $this->messageButton = new MessageButton($user, $this->board);
         $this->inColumns   = $this->search !== '' || $this->topic !== '';
         $this->canModerate = Permissions::moderate($user, $this->board);
+        $this->reportedNotes = $model->getReportedNotes($this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
         $this->form        = $this->canCreate && !$this->fullMessage ? $model->getNoteForm($this->board) : null;

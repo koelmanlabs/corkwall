@@ -14,6 +14,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 
 \defined('_JEXEC') or die;
 
@@ -58,6 +59,7 @@ class NoteTable extends Table
         }
 
         Photos::delete($photo);
+        (new Reports($this->getDatabase()))->deleteForNote($id);
 
         return true;
     }
