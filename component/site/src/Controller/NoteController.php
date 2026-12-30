@@ -55,7 +55,7 @@ class NoteController extends BaseController
         }
 
         try {
-            $visible = $model->addNote($board, $valid);
+            $visible = $model->addNote($board, $valid, $this->input->files->get('jform', [], 'array')['photo'] ?? null);
         } catch (\UnexpectedValueException $e) {
             $this->app->enqueueMessage($e->getMessage(), 'warning');
             $this->back($board, '', 'warning', $data);

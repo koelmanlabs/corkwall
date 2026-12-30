@@ -14,6 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 /** Tab for Community Builder with the notes of a user on the boards of CorkWall. */
@@ -73,6 +74,7 @@ class getCorkwallTab extends cbTabHandler
                 . '<time datetime="' . HTMLHelper::_('date', $note->created, 'c') . '">' . HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')) . '</time></div>'
                 . ($note->state ? '' : '<strong class="corkwall-status">' . Text::_('COM_CORKWALL_STATE_PENDING') . '</strong>')
                 . ($note->topic === '' ? '' : '<span class="corkwall-topic">' . $escape($note->topic) . '</span>')
+                . Photos::render($note)
                 . '<p class="corkwall-text">' . nl2br($escape($note->text)) . '</p>'
                 . '<p class="corkwall-write"><a href="' . Route::_(Uddeim::getNoteLink($note)) . '">' . Text::_('COM_CORKWALL_SHOW_ON_BOARD')
                 . '<span class="visually-hidden">: ' . $escape(Uddeim::title($note->text)) . '</span></a></p></li>';

@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
 
@@ -22,7 +23,13 @@ class NoteModel extends AdminModel
 
     public function getForm($data = [], $loadData = true)
     {
-        return $this->loadForm('com_corkwall.note', 'note', ['control' => 'jform', 'load_data' => $loadData]);
+        $form = $this->loadForm('com_corkwall.note', 'note', ['control' => 'jform', 'load_data' => $loadData]);
+
+        if ($form && $loadData && !$this->getItem()->photo) {
+            $form->removeField('remove_photo');
+        }
+
+        return $form;
     }
 
     protected function loadFormData()
@@ -39,8 +46,16 @@ class NoteModel extends AdminModel
         $current = $this->getTable();
         $current->load($id);
 
+        if (!empty($data['remove_photo'])) {
+            $data['photo'] = '';
+        }
+
         if (!parent::save($data)) {
             return false;
+        }
+
+        if (!empty($data['remove_photo'])) {
+            Photos::delete($current->photo);
         }
 
         // A date that the administrator chose in the form stays.

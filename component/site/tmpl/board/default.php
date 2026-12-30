@@ -28,7 +28,7 @@ $filter = $this->search !== '' || $this->topic !== '';
 	<?php if ($this->form) : ?>
 		<details class="corkwall-new"<?php echo $this->form->getValue('text') ? ' open' : ''; ?>>
 			<summary class="btn btn-primary"><?php echo Text::_('COM_CORKWALL_NEW_NOTE'); ?></summary>
-			<form action="<?php echo $this->action; ?>" method="post" class="form-validate">
+			<form action="<?php echo $this->action; ?>" method="post" enctype="multipart/form-data" class="form-validate">
 				<?php echo $this->form->renderFieldset('note'); ?>
 				<button type="submit" class="btn btn-primary"><?php echo Text::_('COM_CORKWALL_POST_NOTE'); ?></button>
 				<?php if ($this->board->approval && !$this->canModerate) : ?>

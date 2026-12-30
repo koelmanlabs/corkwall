@@ -15,6 +15,7 @@ use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
@@ -121,14 +122,15 @@ class BoardModel extends FormModel
     }
 
     /** Stores a note with checked form data. Returns true if it is visible at once. */
-    public function addNote(object $board, array $data): bool
+    public function addNote(object $board, array $data, ?array $upload = null): bool
     {
         $user    = $this->getCurrentUser();
         $visible = !$board->approval || Permissions::moderate($user, $board);
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
         [$x, $y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
 
-        $table->save([
+        $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
+        $values  = [
             'topic'        => $data['topic'] ?? '',
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
@@ -140,7 +142,16 @@ class BoardModel extends FormModel
             // The lifetime of a note that waits starts with the approval.
             'publish_down' => $visible ? $board->getExpiry() : null,
             'state'        => $visible ? 1 : 0,
-        ]);
+            'photo'        => $photo,
+        ];
+
+        try {
+            $table->save($values);
+        } catch (\Throwable $e) {
+            Photos::delete($photo);
+
+            throw $e;
+        }
 
         if (!$visible) {
             (new Notices($this->getDatabase()))->waiting($board, $table);
@@ -157,6 +168,10 @@ class BoardModel extends FormModel
 
         if ($board->layout !== 'cork') {
             $form->removeField('color');
+        }
+
+        if (!Permissions::addPhoto($this->getCurrentUser(), $board)) {
+            $form->removeField('photo');
         }
 
         if (!$topics) {

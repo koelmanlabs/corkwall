@@ -12,10 +12,11 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 /** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Notes\HtmlView $this */
 
-$this->getDocument()->getWebAssetManager()->useScript('multiselect');
+$this->getDocument()->getWebAssetManager()->useScript('multiselect')->useStyle('com_corkwall.board');
 
 $user      = $this->getCurrentUser();
 $listOrder = $this->escape($this->state->get('list.ordering'));
@@ -47,6 +48,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 						<td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->id); ?></td>
 						<td class="text-center"><?php echo HTMLHelper::_('jgrid.published', $item->state, $i, 'notes.', $user->authorise('core.edit.state', $asset)); ?></td>
 						<th scope="row">
+							<?php echo Photos::render($item); ?>
 							<?php $text = $this->escape(mb_strimwidth($item->text, 0, 100, '…', 'UTF-8')); ?>
 							<?php if ($user->authorise('core.edit', $asset)) : ?>
 								<a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.edit&id=' . (int) $item->id); ?>"><?php echo $text; ?></a>

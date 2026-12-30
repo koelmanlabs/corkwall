@@ -16,6 +16,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
 
@@ -77,12 +78,20 @@ class BoardTable extends Table
             return false;
         }
 
-        $db    = $this->getDatabase();
+        $db     = $this->getDatabase();
+        $query  = $db->getQuery(true)
+            ->select($db->quoteName('photo'))
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('board_id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $photos = $db->setQuery($query)->loadColumn();
+
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__corkwall_notes'))
             ->where($db->quoteName('board_id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
+        array_map(Photos::delete(...), $photos);
 
         return true;
     }

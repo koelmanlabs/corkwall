@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "com_corkwall",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "license": "GPL-2.0-or-later",
   "assets": [
     { "name": "com_corkwall.board", "type": "style", "uri": "com_corkwall/board.css" },

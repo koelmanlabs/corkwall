@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
 
@@ -38,6 +39,27 @@ class NoteTable extends Table
         $this->state        = 1;
         $this->publish_down = $board->getExpiry() ?? $this->publish_down;
         $this->store(true);
+    }
+
+    /** The photo of a note goes with it. */
+    public function delete($pk = null)
+    {
+        $id = (int) ($pk ?? $this->id);
+
+        // The caller may have loaded another note, or none.
+        if ((int) $this->id !== $id && !$this->load($id)) {
+            return false;
+        }
+
+        $photo = $this->photo;
+
+        if (!parent::delete($id)) {
+            return false;
+        }
+
+        Photos::delete($photo);
+
+        return true;
     }
 
     public function check()

@@ -92,6 +92,37 @@ const makeMovable = (root, wall, note) => {
   });
 };
 
+// A photo of a phone is often larger than the server accepts, so make it smaller first.
+const PHOTO = 1600;
+const shrink = async (input) => {
+  const [file] = input.files;
+  const button = input.form.querySelector('[type=submit]');
+
+  if (!file) return;
+
+  button.disabled = true;
+
+  try {
+    const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, PHOTO / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((done) => { canvas.toBlob(done, 'image/jpeg', 0.85); });
+    const data = new DataTransfer();
+    data.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+    input.files = data.files;
+  } catch {
+    // The server checks the file, and tells what is wrong with it.
+  } finally {
+    button.disabled = false;
+  }
+};
+
 document.querySelectorAll('[data-corkwall]').forEach((root) => {
   const wall = root.querySelector('.corkwall-wall');
   const toggle = root.querySelector('[data-corkwall-columns]');
@@ -103,6 +134,8 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
 
     if (button && !window.confirm(button.dataset.corkwallConfirm)) event.preventDefault();
   });
+
+  root.querySelector('.corkwall-new input[type=file]')?.addEventListener('change', (event) => shrink(event.target));
 
   if (toggle) {
     const show = (columns) => {

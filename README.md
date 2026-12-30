@@ -27,6 +27,14 @@ On a board with approval, the lifetime of a note starts when it is approved. Use
 
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
 
+## Photos
+
+Turn on **Allow photos** in the settings of a board. Users who are logged in can then add one photo to a note. This needs the GD extension of PHP.
+
+- CorkWall makes a new JPEG file of each photo, 1600 pixels at most. Data in the photo, such as the place where it was taken, is not kept.
+- Photos are in `images/corkwall`. Their names cannot be guessed, but anyone who has the address of a photo can open it, also if the board is not public.
+- A photo is deleted with its note or its board, and all photos when you uninstall CorkWall.
+
 ## Private messages with uddeIM
 
 With uddeIM 6, a note of another user has the link **Send a message**. The message starts with a link back to the note. If the chat window of uddeIM is on, the link opens the chat.

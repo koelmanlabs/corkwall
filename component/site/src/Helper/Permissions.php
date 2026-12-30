@@ -10,6 +10,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
 
@@ -27,6 +28,12 @@ final class Permissions
     public static function create(User $user, object $board): bool
     {
         return self::view($user, $board) && self::allowed($user, 'core.create', $board);
+    }
+
+    /** Only users who are logged in, so it is always known whose photo it is. */
+    public static function addPhoto(User $user, object $board): bool
+    {
+        return $user->id > 0 && (int) $board->photos === 1 && Photos::isAvailable() && self::create($user, $board);
     }
 
     public static function moderate(User $user, object $board): bool

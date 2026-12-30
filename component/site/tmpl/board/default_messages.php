@@ -10,6 +10,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
@@ -36,6 +37,7 @@ use Joomla\CMS\Language\Text;
 				<?php if ($note->topic !== '') : ?>
 					<span class="corkwall-topic"><?php echo $this->escape($note->topic); ?></span>
 				<?php endif; ?>
+				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<?php $this->note = $note; ?>
 				<?php echo $this->loadTemplate('actions'); ?>
