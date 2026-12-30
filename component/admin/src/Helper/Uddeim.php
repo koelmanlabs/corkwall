@@ -52,6 +52,12 @@ final class Uddeim
         return mb_strlen($text) > 60 ? rtrim(mb_substr($text, 0, 59)) . '…' : $text;
     }
 
+    /** For a notice: other signs for brackets, so that a text of a user cannot contain BB code or HTML. uddeIM would remove a tag. */
+    public static function plain(string $text): string
+    {
+        return strtr($text, ['[' => '(', ']' => ')', '<' => '‹', '>' => '›']);
+    }
+
     public static function getNoteLink(object $note): string
     {
         $id = (int) $note->id;

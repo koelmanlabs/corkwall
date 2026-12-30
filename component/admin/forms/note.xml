@@ -3,7 +3,7 @@
 	<fieldset name="details">
 		<field name="id" type="hidden" filter="integer" />
 		<field name="board_id" type="sql" value_field="text" label="COM_CORKWALL_FIELD_BOARD" query="SELECT id AS value, title AS text FROM #__corkwall_boards WHERE state &lt;&gt; -2 ORDER BY title" required="true" filter="uint" />
-		<field name="text" type="textarea" label="COM_CORKWALL_FIELD_TEXT" rows="6" maxlength="500" required="true" filter="string" />
+		<field name="text" type="textarea" label="COM_CORKWALL_FIELD_TEXT" rows="6" maxlength="500" required="true" filter="raw" />
 		<field name="topic" type="text" label="COM_CORKWALL_FIELD_TOPIC" maxlength="100" filter="string" />
 		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
 			<option value="yellow">COM_CORKWALL_COLOR_YELLOW</option>

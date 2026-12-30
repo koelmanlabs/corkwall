@@ -23,6 +23,10 @@ Tested on Joomla 6.2.2 with PHP 8.3, MariaDB 10.11 and PostgreSQL 16. Not tested
 
 After a new installation, registered users may post notes and delete their own. Change this in the options, or for each board in its permissions. If guests may post, set a captcha in the options or in the Global Configuration of Joomla.
 
+On a board with approval, the lifetime of a note starts when it is approved. Users who may edit the state of notes can approve a waiting note or refuse it, which deletes it.
+
+Notes show the real name of the author. Choose the user name in the options if you prefer that.
+
 ## Private messages with uddeIM
 
 With uddeIM 6, a note of another user has the link **Send a message**. The message starts with a link back to the note. If the chat window of uddeIM is on, the link opens the chat.

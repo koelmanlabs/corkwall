@@ -34,14 +34,17 @@ class NoteModel extends AdminModel
 
     public function save($data)
     {
-        $id     = (int) ($data['id'] ?? 0);
-        $waited = $this->getWaiting([$id]);
+        $id      = (int) ($data['id'] ?? 0);
+        $waited  = $this->getWaiting([$id]);
+        $current = $this->getTable();
+        $current->load($id);
 
         if (!parent::save($data)) {
             return false;
         }
 
-        $this->tellAuthors($waited);
+        // A date that the administrator chose in the form stays.
+        $this->approve($waited, (string) $current->publish_down !== (string) ($data['publish_down'] ?? ''));
 
         return true;
     }
@@ -54,7 +57,7 @@ class NoteModel extends AdminModel
             return false;
         }
 
-        $this->tellAuthors($waited);
+        $this->approve($waited);
 
         return true;
     }
@@ -72,8 +75,8 @@ class NoteModel extends AdminModel
         return $db->setQuery($query)->loadColumn();
     }
 
-    /** The authors of notes that waited and are on the board now. */
-    private function tellAuthors(array $ids): void
+    /** The lifetime of notes that waited and are published now starts, and their authors hear about it. */
+    private function approve(array $ids, bool $keepDate = false): void
     {
         $notices = new Notices($this->getDatabase());
 
@@ -81,7 +84,16 @@ class NoteModel extends AdminModel
             $note  = $this->getTable();
             $board = $this->getTable('Board');
 
-            if ($note->load($id) && (int) $note->state === 1 && $board->load($note->board_id)) {
+            if (!$note->load($id) || (int) $note->state !== 1 || !$board->load($note->board_id)) {
+                continue;
+            }
+
+            if (!$keepDate) {
+                $note->approve($board);
+            }
+
+            // With a date in the past, the note is not on the board.
+            if (!$note->publish_down || $note->publish_down > Factory::getDate()->toSql()) {
                 $notices->approved($board, $note);
             }
         }

@@ -89,11 +89,8 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $waited      = !$note->state;
-        $note->state = 1;
-        $note->store();
-
-        if ($waited) {
+        if (!$note->state) {
+            $note->approve($board);
             $this->notices()->approved($board, $note);
         }
 
@@ -110,7 +107,7 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $note->publish_down = $this->board()->getExpiry($board);
+        $note->publish_down = $board->getExpiry();
         $note->store();
         $this->back($board, 'COM_CORKWALL_NOTE_RENEWED');
     }

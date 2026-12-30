@@ -51,10 +51,12 @@ final class Permissions
             && self::move($user, $board, $note);
     }
 
+    /** A moderator can also refuse a note that waits. */
     public static function delete(User $user, object $board, object $note): bool
     {
         return self::view($user, $board)
             && (self::allowed($user, 'core.delete', $board)
+                || (!(int) $note->state && self::allowed($user, 'core.edit.state', $board))
                 || (self::owns($user, $note) && self::allowed($user, 'corkwall.delete.own', $board)));
     }
 

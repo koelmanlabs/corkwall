@@ -32,10 +32,20 @@ class NoteTable extends Table
         $this->setColumnAlias('published', 'state');
     }
 
+    /** Puts a note that waited on the board. Its lifetime starts now. */
+    public function approve(BoardTable $board): void
+    {
+        $this->state        = 1;
+        $this->publish_down = $board->getExpiry() ?? $this->publish_down;
+        $this->store(true);
+    }
+
     public function check()
     {
+        // The text is stored as the author typed it, also with < and >. So every page has to escape it.
         // A browser counts a new line as one character.
-        $this->text = trim(str_replace("\r\n", "\n", (string) $this->text));
+        $text       = str_replace("\r\n", "\n", mb_scrub((string) $this->text, 'UTF-8'));
+        $this->text = trim(preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $text));
 
         if ($this->text === '') {
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_TEXT'));

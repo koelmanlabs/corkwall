@@ -56,9 +56,10 @@ class BoardModel extends FormModel
     {
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
+        $name  = ComponentHelper::getParams('com_corkwall')->get('author_name') === 'username' ? 'u.username' : 'u.name';
         $query = $this->visibleNotes($board, $search, $topic)
             ->select('a.*')
-            ->select($db->quoteName('u.name', 'user_name'))
+            ->select($db->quoteName($name, 'user_name'))
             ->select('CASE WHEN ' . $db->quoteName('u.block') . ' = 0 THEN 1 ELSE 0 END AS ' . $db->quoteName('user_active'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
             ->order($db->quoteName('a.created') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
@@ -136,7 +137,8 @@ class BoardModel extends FormModel
             'created_by'   => (int) $user->id,
             'pos_x'        => $x,
             'pos_y'        => $y,
-            'publish_down' => $this->getExpiry($board),
+            // The lifetime of a note that waits starts with the approval.
+            'publish_down' => $visible ? $board->getExpiry() : null,
             'state'        => $visible ? 1 : 0,
         ]);
 
@@ -145,12 +147,6 @@ class BoardModel extends FormModel
         }
 
         return $visible;
-    }
-
-    /** Notes on this board disappear after its lifetime, counted from now. */
-    public function getExpiry(object $board): ?string
-    {
-        return $board->lifetime ? Factory::getDate('+' . (int) $board->lifetime . ' days')->toSql() : null;
     }
 
     /** The form for a new note on a board. */

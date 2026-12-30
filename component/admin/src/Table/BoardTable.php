@@ -45,6 +45,12 @@ class BoardTable extends Table
         return array_values(array_unique(array_filter($topics, 'strlen')));
     }
 
+    /** When a note that is on the board from now on disappears, or null. */
+    public function getExpiry(): ?string
+    {
+        return $this->lifetime ? Factory::getDate('+' . (int) $this->lifetime . ' days')->toSql() : null;
+    }
+
     public function check()
     {
         $this->title = trim((string) $this->title);

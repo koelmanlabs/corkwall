@@ -55,7 +55,7 @@ final class Notices
 
         Uddeim::guard(function () use ($api, $board, $note, $authorId): void {
             $language = $this->getLanguage($this->getUser($authorId));
-            $api->sendNotice($authorId, self::SENDER, \sprintf($language->_('COM_CORKWALL_NOTICE_APPROVED'), $this->link($note), $this->plain($board->title)));
+            $api->sendNotice($authorId, self::SENDER, \sprintf($language->_('COM_CORKWALL_NOTICE_APPROVED'), $this->link($note), Uddeim::plain($board->title)));
         });
     }
 
@@ -80,7 +80,7 @@ final class Notices
             $texts = [];
 
             foreach ($this->getModerators($board) as $user) {
-                $text = \sprintf($this->getLanguage($user)->_('COM_CORKWALL_NOTICE_WAITING'), $this->plain($board->title), $this->link($note));
+                $text = \sprintf($this->getLanguage($user)->_('COM_CORKWALL_NOTICE_WAITING'), Uddeim::plain($board->title), $this->link($note));
                 $texts[$text][] = (int) $user->id;
             }
 
@@ -108,7 +108,7 @@ final class Notices
         $text = \sprintf(
             $language->_('COM_CORKWALL_NOTICE_EXPIRES'),
             $this->link($note),
-            $this->plain($board->title),
+            Uddeim::plain($board->title),
             $date->format($language->_('DATE_FORMAT_LC4'), true)
         );
 
@@ -196,12 +196,6 @@ final class Notices
 
     private function link(object $note): string
     {
-        return '[url=' . Uri::root() . Uddeim::getNoteLink($note) . ']' . $this->plain(Uddeim::title($note->text)) . '[/url]';
-    }
-
-    /** Without brackets, so that a text of a user cannot contain BB code. */
-    private function plain(string $text): string
-    {
-        return strtr(strip_tags($text), '[]', '()');
+        return '[url=' . Uri::root() . Uddeim::getNoteLink($note) . ']' . Uddeim::plain(Uddeim::title($note->text)) . '[/url]';
     }
 }
