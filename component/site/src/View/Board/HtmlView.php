@@ -97,10 +97,10 @@ class HtmlView extends BaseHtmlView
         $isMenu   = $menu && $menu->component === 'com_corkwall' && (int) ($menu->query['id'] ?? 0) === (int) $this->board->id;
         $this->setDocumentTitle($isMenu ? $menu->getParams()->get('page_title', $menu->title) : $this->board->title);
 
-        $isCork = $this->board->layout === 'cork';
+        $isWall = $this->board->isWall();
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
-        $assets->useStyle($isCork ? 'com_corkwall.cork' : 'com_corkwall.messages')->useScript('com_corkwall.board');
+        $assets->useStyle($isWall ? 'com_corkwall.shapes' : 'com_corkwall.messages')->useScript('com_corkwall.board');
         $document->addScriptOptions('com_corkwall', ['move' => Uri::base(true) . '/index.php?option=com_corkwall&task=note.move&format=json']);
 
         parent::display($tpl);

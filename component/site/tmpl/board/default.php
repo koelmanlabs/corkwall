@@ -75,7 +75,7 @@ $filter = $this->search !== '' || $this->topic !== '';
 		</form>
 	<?php endif; ?>
 
-	<?php echo $this->loadTemplate($this->board->layout === 'cork' ? 'cork' : 'messages'); ?>
+	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>
 	<?php endif; ?>

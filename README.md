@@ -2,12 +2,13 @@
 
 **Noticeboard for Joomla**
 
-A free message board for Joomla, for short notes. Each board uses one of two templates:
+A free message board for Joomla, for short notes. Each board uses one of three templates:
 
 - **Message board** (default): calm cards in columns, newest first.
 - **Cork board**: colored notes on pins that people can move around.
+- **Own style**: like the cork board, but you choose the colors, pattern, frame and font.
 
-Both have pages, search and topics, so a busy board stays readable.
+All have pages, search and topics, so a busy board stays readable.
 
 ## Requirements
 
@@ -36,6 +37,10 @@ A board without a menu item has the address `/component/corkwall/board/<ID>`. Ma
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
+
+## Shapes of notes
+
+On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.
 
 ## Reports
 
