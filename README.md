@@ -1,5 +1,7 @@
 # CorkWall
 
+**Noticeboard for Joomla**
+
 A free message board for Joomla, for short notes. Each board uses one of two templates:
 
 - **Message board** (default): calm cards in columns, newest first.
