@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+	<fieldset name="corkwall" label="COM_CORKWALL">
+		<field name="captcha" type="plugins" folder="captcha" label="COM_CORKWALL_CONFIG_CAPTCHA_LABEL" description="COM_CORKWALL_CONFIG_CAPTCHA_DESC" filter="cmd">
+			<option value="">JOPTION_USE_DEFAULT</option>
+			<option value="0">JOPTION_DO_NOT_USE</option>
+		</field>
+	</fieldset>
+	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL">
+		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_corkwall" section="component" />
+	</fieldset>
+</config>

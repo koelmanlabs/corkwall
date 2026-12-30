@@ -1,0 +1,90 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace KoelmanLabs\Component\Corkwall\Administrator\Table;
+
+use Joomla\CMS\Access\Rules;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Table\Asset;
+use Joomla\CMS\Table\Table;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+use Joomla\Event\DispatcherInterface;
+
+\defined('_JEXEC') or die;
+
+class BoardTable extends Table
+{
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
+    {
+        parent::__construct('#__corkwall_boards', 'id', $db, $dispatcher);
+
+        $this->setColumnAlias('published', 'state');
+    }
+
+    public function bind($src, $ignore = [])
+    {
+        if (\is_array($src) && isset($src['rules']) && \is_array($src['rules'])) {
+            $this->setRules(new Rules($src['rules']));
+        }
+
+        return parent::bind($src, $ignore);
+    }
+
+    public function check()
+    {
+        $this->title = trim((string) $this->title);
+
+        if ($this->title === '') {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_TITLE'));
+        }
+
+        if (!$this->created) {
+            $this->created = Factory::getDate()->toSql();
+        }
+
+        return parent::check();
+    }
+
+    /** The notes of a board go with it. */
+    public function delete($pk = null)
+    {
+        $id = (int) ($pk ?? $this->id);
+
+        if (!parent::delete($pk)) {
+            return false;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->delete($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('board_id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+
+        return true;
+    }
+
+    protected function _getAssetName()
+    {
+        return 'com_corkwall.board.' . (int) $this->id;
+    }
+
+    protected function _getAssetTitle()
+    {
+        return $this->title;
+    }
+
+    protected function _getAssetParentId(?Table $table = null, $id = null)
+    {
+        $asset = new Asset($this->getDatabase());
+
+        return $asset->loadByName('com_corkwall') ? (int) $asset->id : parent::_getAssetParentId($table, $id);
+    }
+}

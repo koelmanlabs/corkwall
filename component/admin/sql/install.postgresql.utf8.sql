@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS "#__corkwall_boards" (
+  "id" serial NOT NULL,
+  "asset_id" bigint DEFAULT 0 NOT NULL,
+  "title" varchar(255) NOT NULL,
+  "description" text,
+  "background" varchar(20) DEFAULT 'cork' NOT NULL,
+  "approval" smallint DEFAULT 0 NOT NULL,
+  "show_author" smallint DEFAULT 1 NOT NULL,
+  "lifetime" integer DEFAULT 0 NOT NULL,
+  "max_notes" integer DEFAULT 100 NOT NULL,
+  "access" bigint DEFAULT 1 NOT NULL,
+  "state" smallint DEFAULT 1 NOT NULL,
+  "created" timestamp without time zone NOT NULL,
+  PRIMARY KEY ("id")
+);
+CREATE INDEX "#__corkwall_boards_idx_state" ON "#__corkwall_boards" ("state");
+
+CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
+  "id" serial NOT NULL,
+  "board_id" bigint NOT NULL,
+  "text" text NOT NULL,
+  "color" varchar(20) DEFAULT 'yellow' NOT NULL,
+  "pos_x" smallint DEFAULT 0 NOT NULL,
+  "pos_y" smallint DEFAULT 0 NOT NULL,
+  "author_name" varchar(100) DEFAULT '' NOT NULL,
+  "created" timestamp without time zone NOT NULL,
+  "created_by" bigint DEFAULT 0 NOT NULL,
+  "publish_down" timestamp without time zone,
+  "state" smallint DEFAULT 1 NOT NULL,
+  PRIMARY KEY ("id")
+);
+CREATE INDEX "#__corkwall_notes_idx_board_state" ON "#__corkwall_notes" ("board_id", "state");
+CREATE INDEX "#__corkwall_notes_idx_created_by" ON "#__corkwall_notes" ("created_by");

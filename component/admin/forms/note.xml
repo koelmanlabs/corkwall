@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fieldset name="details">
+		<field name="id" type="hidden" filter="integer" />
+		<field name="board_id" type="sql" label="COM_CORKWALL_FIELD_BOARD" query="SELECT id AS value, title AS text FROM #__corkwall_boards WHERE state &lt;&gt; -2 ORDER BY title" required="true" filter="uint" />
+		<field name="text" type="textarea" label="COM_CORKWALL_FIELD_TEXT" rows="6" maxlength="500" required="true" filter="string" />
+		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
+			<option value="yellow">COM_CORKWALL_COLOR_YELLOW</option>
+			<option value="pink">COM_CORKWALL_COLOR_PINK</option>
+			<option value="blue">COM_CORKWALL_COLOR_BLUE</option>
+			<option value="green">COM_CORKWALL_COLOR_GREEN</option>
+			<option value="orange">COM_CORKWALL_COLOR_ORANGE</option>
+		</field>
+		<field name="state" type="list" label="JSTATUS" default="1" class="form-select-color-state" validate="options">
+			<option value="1">JPUBLISHED</option>
+			<option value="0">COM_CORKWALL_STATE_PENDING</option>
+		</field>
+		<field name="publish_down" type="calendar" label="COM_CORKWALL_FIELD_PUBLISH_DOWN" translateformat="true" showtime="true" filter="user_utc" />
+		<field name="created_by" type="user" label="JAUTHOR" filter="uint" />
+		<field name="author_name" type="text" label="COM_CORKWALL_FIELD_AUTHOR_NAME" description="COM_CORKWALL_FIELD_AUTHOR_NAME_DESC" maxlength="100" filter="string" />
+	</fieldset>
+</form>

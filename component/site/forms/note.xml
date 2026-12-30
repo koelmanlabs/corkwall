@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fieldset name="note">
+		<field name="text" type="textarea" label="COM_CORKWALL_FIELD_TEXT" rows="4" maxlength="500" required="true" filter="string" />
+		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
+			<option value="yellow">COM_CORKWALL_COLOR_YELLOW</option>
+			<option value="pink">COM_CORKWALL_COLOR_PINK</option>
+			<option value="blue">COM_CORKWALL_COLOR_BLUE</option>
+			<option value="green">COM_CORKWALL_COLOR_GREEN</option>
+			<option value="orange">COM_CORKWALL_COLOR_ORANGE</option>
+		</field>
+		<field name="author_name" type="text" label="COM_CORKWALL_FIELD_YOUR_NAME" maxlength="100" required="true" filter="string" />
+		<field name="captcha" type="captcha" label="COM_CORKWALL_FIELD_CAPTCHA" validate="captcha" namespace="corkwall" />
+	</fieldset>
+</form>

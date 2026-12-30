@@ -1,0 +1,149 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace KoelmanLabs\Component\Corkwall\Site\Controller;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Response\JsonResponse;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
+use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
+
+\defined('_JEXEC') or die;
+
+class NoteController extends BaseController
+{
+    public function add(): void
+    {
+        $this->checkToken();
+
+        $model = $this->board();
+        $board = $model->getBoard($this->input->post->getInt('board_id'));
+
+        if (!Permissions::create($this->app->getIdentity(), $board)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $data = $this->input->post->get('jform', [], 'array');
+
+        if ($model->isFull($board)) {
+            $this->back($board, 'COM_CORKWALL_ERROR_BOARD_FULL', 'warning', $data);
+
+            return;
+        }
+
+        $valid = $model->validate($model->getForm($data, false), $data);
+
+        if ($valid === false) {
+            foreach ($model->getErrors() as $error) {
+                $this->app->enqueueMessage($error instanceof \Exception ? $error->getMessage() : $error, 'warning');
+            }
+
+            $this->back($board, '', 'warning', $data);
+
+            return;
+        }
+
+        try {
+            $visible = $model->addNote($board, $valid);
+        } catch (\UnexpectedValueException $e) {
+            $this->app->enqueueMessage($e->getMessage(), 'warning');
+            $this->back($board, '', 'warning', $data);
+
+            return;
+        }
+
+        $this->back($board, $visible ? 'COM_CORKWALL_NOTE_ADDED' : 'COM_CORKWALL_NOTE_WAITS');
+    }
+
+    public function delete(): void
+    {
+        $this->checkToken();
+        [$board, $note] = $this->boardAndNote();
+
+        if (!Permissions::delete($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $note->delete();
+        $this->back($board, 'COM_CORKWALL_NOTE_DELETED');
+    }
+
+    public function approve(): void
+    {
+        $this->checkToken();
+        [$board, $note] = $this->boardAndNote();
+
+        if (!Permissions::moderate($this->app->getIdentity(), $board)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $note->state = 1;
+        $note->store();
+        $this->back($board, 'COM_CORKWALL_NOTE_APPROVED');
+    }
+
+    /** Called by the script of the board after a note was moved. */
+    public function move(): void
+    {
+        try {
+            if (!Session::checkToken()) {
+                throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+            }
+
+            [$board, $note] = $this->boardAndNote();
+
+            if (!Permissions::move($this->app->getIdentity(), $board, $note)) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+
+            $note->pos_x = $this->input->post->getInt('x');
+            $note->pos_y = $this->input->post->getInt('y');
+            $note->check();
+            $note->store();
+
+            $response = new JsonResponse(['x' => $note->pos_x, 'y' => $note->pos_y]);
+        } catch (\RuntimeException $e) {
+            // A database error has no HTTP code, and its text is not for visitors.
+            $known = \in_array($e->getCode(), [403, 404], true);
+            $this->app->setHeader('status', $known ? $e->getCode() : 500, true);
+            $response = new JsonResponse(null, $known ? $e->getMessage() : Text::_('COM_CORKWALL_ERROR_MOVE'), true);
+        }
+
+        $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+        $this->app->sendHeaders();
+        echo $response;
+        $this->app->close();
+    }
+
+    private function board(): BoardModel
+    {
+        return $this->getModel('Board', 'Site', ['ignore_request' => true]);
+    }
+
+    /** The note says which board it is on, not the browser. */
+    private function boardAndNote(): array
+    {
+        $model = $this->board();
+        $note  = $model->getNote($this->input->post->getInt('id'));
+
+        return [$model->getBoard((int) $note->board_id), $note];
+    }
+
+    private function back(object $board, string $message = '', string $type = 'message', array $data = []): void
+    {
+        unset($data['captcha']);
+        $this->app->setUserState('com_corkwall.note.data', $data);
+
+        $itemId = $this->input->getInt('Itemid');
+        $url    = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($itemId ? '&Itemid=' . $itemId : '');
+        $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);
+    }
+}

@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelman Labs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\Router\Route;
+
+/** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Note\HtmlView $this */
+
+$this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
+?>
+<form action="<?php echo Route::_('index.php?option=com_corkwall&layout=edit&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="note-form" class="form-validate">
+	<div class="main-card p-4"><?php echo $this->form->renderFieldset('details'); ?></div>
+	<?php echo $this->form->renderControlFields(); ?>
+</form>

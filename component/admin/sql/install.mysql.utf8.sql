@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `asset_id` int unsigned NOT NULL DEFAULT 0,
+  `title` varchar(255) NOT NULL,
+  `description` text,
+  `background` varchar(20) NOT NULL DEFAULT 'cork',
+  `approval` tinyint NOT NULL DEFAULT 0,
+  `show_author` tinyint NOT NULL DEFAULT 1,
+  `lifetime` int unsigned NOT NULL DEFAULT 0,
+  `max_notes` int unsigned NOT NULL DEFAULT 100,
+  `access` int unsigned NOT NULL DEFAULT 1,
+  `state` tinyint NOT NULL DEFAULT 1,
+  `created` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_state` (`state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `board_id` int unsigned NOT NULL,
+  `text` text NOT NULL,
+  `color` varchar(20) NOT NULL DEFAULT 'yellow',
+  `pos_x` smallint unsigned NOT NULL DEFAULT 0,
+  `pos_y` smallint unsigned NOT NULL DEFAULT 0,
+  `author_name` varchar(100) NOT NULL DEFAULT '',
+  `created` datetime NOT NULL,
+  `created_by` int unsigned NOT NULL DEFAULT 0,
+  `publish_down` datetime,
+  `state` tinyint NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  KEY `idx_board_state` (`board_id`, `state`),
+  KEY `idx_created_by` (`created_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
