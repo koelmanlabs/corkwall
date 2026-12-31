@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="corkwall" method="upgrade">
+	<name>plg_corkwall_example</name>
+	<creationDate>2026-12</creationDate>
+	<author>Koelmanlabs</author>
+	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
+	<copyright>(C) 2026 Koelmanlabs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>@VERSION@</version>
+	<description>PLG_CORKWALL_EXAMPLE_XML_DESCRIPTION</description>
+	<namespace path="src">KoelmanLabs\Plugin\Corkwall\Example</namespace>
+	<scriptfile>script.php</scriptfile>
+	<files>
+		<folder>language</folder>
+		<folder plugin="example">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+	</files>
+	<media destination="plg_corkwall_example" folder="media">
+		<filename>bike.png</filename>
+		<filename>birds.png</filename>
+		<filename>coffee.png</filename>
+		<filename>crafts.png</filename>
+		<filename>film.png</filename>
+		<filename>games.png</filename>
+		<filename>knitting.png</filename>
+		<filename>map.svg</filename>
+		<filename>repair.png</filename>
+		<filename>running.png</filename>
+		<filename>soup.png</filename>
+	</media>
+</extension>

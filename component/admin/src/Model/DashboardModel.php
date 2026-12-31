@@ -10,7 +10,6 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Demo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 
 \defined('_JEXEC') or die;
@@ -18,11 +17,6 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 /** The start page shows the statistics of the last 30 days, and what waits for the user. */
 class DashboardModel extends StatisticsModel
 {
-    public function getDemo(): Demo
-    {
-        return new Demo($this->getDatabase());
-    }
-
     /**
      * How many notes wait for approval and how many are reported, for each board that the user moderates and that has them.
      * Null if the user moderates no board. This is on the home dashboard of Joomla, so it only counts what it needs.
