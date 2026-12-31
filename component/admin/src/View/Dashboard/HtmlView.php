@@ -115,6 +115,14 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // A new board is on the site only after somebody makes a menu item for it.
+        if (
+            array_filter($boards, static fn (object $board): bool => (int) $board->state === 1)
+            && $user->authorise('core.create', 'com_menus') && !$this->getModel()->isReachable()
+        ) {
+            $this->addTask('NO_MENU', '', 'index.php?option=com_menus&task=item.add&client_id=0', 0, 'link');
+        }
+
         // Only somebody who may change the options and the tasks can do something about this.
         if ($user->authorise('core.admin') && $this->getModel()->isCleanupStopped()) {
             $this->addTask('CLEANUP', '', 'index.php?option=com_scheduler&view=tasks', 0, 'clock');
