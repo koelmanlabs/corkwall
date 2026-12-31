@@ -51,6 +51,7 @@ $back   = Text::sprintf('COM_CORKWALL_BACK', $this->escape($this->board->title))
 				<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC3')); ?></time>
 			</p>
 			<?php echo $this->loadTemplate('contact'); ?>
+			<?php echo $this->loadTemplate('private'); ?>
 			<?php echo $this->loadTemplate('actions'); ?>
 		</article>
 		<?php if ($isWall) : ?>

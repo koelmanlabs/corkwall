@@ -5,7 +5,7 @@ body :not(:has(.corkwall-single)):not(.com-corkwall *) { display: none !importan
 html, body, body :has(.corkwall-single) { display: block !important; float: none !important; position: static !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .com-corkwall { color: #000; }
 /* What only works on a screen. */
-.com-corkwall :is(form, button, details, .corkwall-back, .corkwall-share, .corkwall-write, .corkwall-report, .corkwall-pin, .corkwall-featured) { display: none !important; }
+.com-corkwall :is(form, button, details, .corkwall-back, .corkwall-share, .corkwall-write, .corkwall-report, .corkwall-pin, .corkwall-featured, .corkwall-private) { display: none !important; }
 .com-corkwall .corkwall-single, .com-corkwall .corkwall-single > .corkwall-note { position: static !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; outline: 0 !important; background: none !important; box-shadow: none !important; filter: none !important; transform: none !important; }
 .com-corkwall .corkwall-single::before, .com-corkwall .corkwall-single::after, .com-corkwall .corkwall-single > .corkwall-note::before, .com-corkwall .corkwall-single > .corkwall-note::after { content: none !important; }
 .com-corkwall .corkwall-single * { color: #000; }

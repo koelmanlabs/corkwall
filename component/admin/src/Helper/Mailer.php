@@ -122,7 +122,7 @@ final class Mailer
                 'boards' => [['title' => $get('BOARD'), 'url' => $url, 'notes' => [[$get('TITLE'), $url], [$get('TITLE_2'), $url]], 'more' => null]],
                 'stop'   => [[$get('BOARD'), $url]],
             ],
-            'response', 'middle', 'anonymous' => ['message' => $get('MESSAGE'), 'link' => $url],
+            'response', 'middle', 'anonymous', 'access' => ['message' => $get('MESSAGE'), 'link' => $url],
             default                           => ['link' => $url],
         };
 

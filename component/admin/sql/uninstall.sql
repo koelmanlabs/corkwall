@@ -1,4 +1,7 @@
 DROP TABLE IF EXISTS #__corkwall_favourites;
+DROP TABLE IF EXISTS #__corkwall_tries;
+DROP TABLE IF EXISTS #__corkwall_access;
+DROP TABLE IF EXISTS #__corkwall_private;
 DROP TABLE IF EXISTS #__corkwall_mails;
 DROP TABLE IF EXISTS #__corkwall_follows;
 DROP TABLE IF EXISTS #__corkwall_responses;

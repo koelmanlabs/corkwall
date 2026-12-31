@@ -106,3 +106,15 @@ th > .corkwall-picture { width: 5rem; }
 .corkwall-feed { margin-block: 1rem; font-size: .875rem; }
 /* Only on paper, see print.css. */
 .corkwall-address { display: none; }
+/* The details that only some members see, on the page of a note. */
+.corkwall-private { width: 100%; margin-top: 1rem; padding: 1rem; border: 1px dashed currentColor; border-radius: .35rem; font-size: .95rem; overflow-wrap: anywhere; scroll-margin-top: 5rem; }
+.corkwall-private h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.corkwall-private h3 { margin: 1rem 0 .35rem; font-size: 1rem; }
+.corkwall-private p { margin: 0 0 .5rem; }
+.corkwall-private form { margin-top: .75rem; }
+.corkwall-private li form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
+.corkwall-private ul { margin: 0; padding: 0; list-style: none; }
+.corkwall-private li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid rgb(0 0 0 / .2); }
+.corkwall-private .form-control { max-width: 26rem; }
+.corkwall-private-hint { font-size: .85rem; }
+.corkwall-lock::before { content: "\1F512\FE0E" / ""; margin-inline-end: .35rem; }

@@ -34,9 +34,9 @@ final class Purpose
     /** What these purposes have. ALL has everything. */
     private const FEATURES = [
         self::SIMPLE   => [],
-        self::AREA     => ['topics', 'photos', 'regions', 'events', 'map', 'follow', 'feed'],
-        self::REQUESTS => ['topics', 'photos', 'respond', 'vacancies', 'details', 'follow', 'feed'],
-        self::BANK     => ['topics', 'photos', 'contact', 'respond', 'vacancies', 'length', 'details', 'follow', 'feed'],
+        self::AREA     => ['topics', 'photos', 'regions', 'events', 'map', 'private', 'follow', 'feed'],
+        self::REQUESTS => ['topics', 'photos', 'respond', 'vacancies', 'details', 'private', 'follow', 'feed'],
+        self::BANK     => ['topics', 'photos', 'contact', 'respond', 'vacancies', 'length', 'details', 'private', 'follow', 'feed'],
     ];
 
     /** The columns of a feature, and their values when it is off. */
@@ -56,6 +56,7 @@ final class Purpose
         'vacancies' => ['fulfil' => 0, 'titles' => 0],
         'length'    => ['max_text' => 500],
         'details'   => ['details' => 0],
+        'private'   => ['private' => 0],
         'follow'    => ['follow' => 0],
         'feed'      => ['feed' => 0],
     ];

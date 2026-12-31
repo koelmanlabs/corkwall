@@ -84,7 +84,7 @@ Copy a file to the folder `html` of your template and change the copy. An update
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
-The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder. The heart for favourites is `default_favourite.php`; copies of `default_cork.php`, `default_messages.php` or `default_note.php` from before 1.11.0 do not show it.
+The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder. The heart for favourites is `default_favourite.php`; copies of `default_cork.php`, `default_messages.php` or `default_note.php` from before 1.11.0 do not show it. Private details are in `default_private.php`, also since 1.11.0. So make copies of those three files again.
 
 ## What a board is for
 
@@ -98,6 +98,7 @@ In the settings of a board, choose what you use it for. The form then only shows
 | **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos, mail about new notes and an RSS feed |
 | **Set up everything myself** | All functions |
 
+- All except the simple noticeboard can also have **Private details**, see below.
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
 - You can choose something else later. Notes and settings are kept. What does not belong to your choice is off on the board, and comes back if you change it again.
 - Anonymous notes always stay anonymous. New notes can only be anonymous on a board for volunteers, or if you set up everything yourself.
@@ -176,6 +177,21 @@ Turn on **Button I am interested** in the settings of a board to let members res
 - CorkWall remembers who responded to which note, but does not store the message.
 - The site must be able to send mail. Test this in the Global Configuration of Joomla.
 - A note with the link **Send a message** of uddeIM does not have this button.
+
+### Private details
+
+Turn on **Private details** in the settings of a board, and authors can add up to 500 characters to a note that not everybody sees, such as a phone number, an address or how to find the house. It is off by default, and a **Simple noticeboard** does not have it.
+
+- The board only shows that a note has private details. Members choose **Ask for access** on the page of the note, with a message if they want. The author gives access to each person, or refuses, and can take access back.
+- With a contact person, the author and the contact person both see the details and both can decide.
+- The author hears about a request, and the member about access: in uddeIM 6, or else by mail. The details are never in a message. A mail does not tell the member who an anonymous author is, or either of them the email address of the other.
+- With **Also with a password**, authors can choose a password for a note. Members who have it see the details at once, and the author sees who they are. With another password, those who came in with the old one lose their access. Somebody who was refused does not get in with the password.
+- Only members who are logged in can ask or use a password. They can ask once for each note and for 10 notes in 24 hours. After 10 wrong passwords in 24 hours, or 50 of all members together for one note, passwords do not work for a while.
+- Moderators do not see the details on the board or in the administrator. Whoever can read the database of the site can: CorkWall only stores the password as a hash, and the details as text.
+- The details are not in the search, the module, articles, calendar files, mails, the Community Builder tab or on paper. They go with the note. If somebody in the administrator gives a note another author or contact person, the details are deleted.
+- If you turn this off later, the details stay in the database but nobody sees them.
+
+This is something else than the choice **With a phone number**: that number is visible to everybody who is logged in.
 
 ### Notice for the contact person
 
@@ -291,7 +307,7 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes and favourites of the user, and the boards that the user follows. A request to delete removes the notes and their photos, and the favourites. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user with their private details, the favourites, the requests for access that the user made, and the boards that the user follows. A request to delete removes the notes, their photos and private details, the favourites and those requests. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 

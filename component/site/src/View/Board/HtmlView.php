@@ -62,6 +62,9 @@ class HtmlView extends BaseHtmlView
     /** If this is the page of one note, see View/Note. */
     protected bool $isSingle = false;
 
+    /** On the page of one note: its private details and who asked for them, see BoardModel::getPrivate(). */
+    protected array $private = ['text' => '', 'people' => []];
+
     /** If the user can receive mail about new notes. */
     protected bool $canFollow = false;
 
