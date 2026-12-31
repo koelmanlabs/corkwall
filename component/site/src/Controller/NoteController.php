@@ -17,6 +17,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
@@ -181,6 +182,51 @@ class NoteController extends BaseController
         }
 
         $this->back($board, 'COM_CORKWALL_NOTE_REPORTED');
+    }
+
+    /** A member is interested, and mails the contact person or the author. */
+    public function respond(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+
+        if (!Permissions::respond($user, $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        if (!$this->board()->isVisible($board, $note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        $message = $this->input->post->get('message', '', 'raw');
+        $message = \is_string($message) ? Responses::clean($message) : '';
+
+        if ($message === '') {
+            $this->back($board, 'COM_CORKWALL_ERROR_RESPONSE_EMPTY', 'warning');
+
+            return;
+        }
+
+        $receiver  = Responses::receiver($board, $note);
+        $responses = new Responses(Factory::getContainer()->get(DatabaseInterface::class));
+        $added     = $receiver ? $responses->add((int) $note->id, (int) $user->id) : false;
+
+        if ($added === null) {
+            $this->back($board, 'COM_CORKWALL_ERROR_RESPONSE_LIMIT', 'warning');
+        } elseif (!$receiver || ($added && !$responses->send($board, $note, $user, $receiver, $message))) {
+            $this->back($board, 'COM_CORKWALL_ERROR_RESPONSE_SEND', 'warning');
+        } else {
+            $this->back($board, $added ? 'COM_CORKWALL_RESPONSE_SENT' : 'COM_CORKWALL_RESPONDED');
+        }
     }
 
     /** A moderator decides that a reported note stays. */

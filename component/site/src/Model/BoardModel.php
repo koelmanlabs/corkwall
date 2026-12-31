@@ -21,6 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
@@ -95,6 +96,8 @@ class BoardModel extends FormModel
         $open        = Permissions::moderate($user, $board) ? $reports->getOpen($ids) : [];
         $reported    = (int) $board->reports === 1 ? $reports->getReported($ids, (int) $user->id) : [];
 
+        $answered = Responses::isOn($board) ? (new Responses($this->getDatabase()))->getAnswered($ids, (int) $user->id) : [];
+
         foreach ($notes as $note) {
             $note->reports    = $open[(int) $note->id] ?? [];
             $note->isReported = \in_array((int) $note->id, $reported, true);
@@ -116,6 +119,10 @@ class BoardModel extends FormModel
             // Only for members, so search engines do not find the number.
             $note->isPhoneSecret = $hasPhone && $note->phone !== '' && !$user->id;
             $note->phone         = $hasPhone && $user->id ? $note->phone : '';
+            $note->isAnswered = \in_array((int) $note->id, $answered, true);
+            // The query already knows if the account of the author is active.
+            $note->canRespond = !$note->isAnswered && Permissions::respond($user, $board, $note)
+                && ($note->contact === Contact::RELAY ? (bool) Responses::receiver($board, $note) : (bool) $note->user_active);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);

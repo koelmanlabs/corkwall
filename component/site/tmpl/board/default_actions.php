@@ -10,6 +10,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
@@ -23,6 +24,23 @@ foreach ($this->filters as $name => $value) {
 ?>
 <?php if ($message !== null) : ?>
 	<p class="corkwall-write"><a <?php echo $message; ?>><?php echo Text::_('COM_CORKWALL_WRITE'); ?><span class="visually-hidden"> <?php echo Text::sprintf('COM_CORKWALL_WRITE_TO', $this->escape($this->note->showAuthor ? $this->note->author : $this->note->relayName)); ?></span></a></p>
+<?php elseif ($this->note->isAnswered) : ?>
+	<p class="corkwall-report"><?php echo Text::_('COM_CORKWALL_RESPONDED'); ?></p>
+<?php elseif ($this->note->canRespond) : ?>
+	<details class="corkwall-report">
+		<summary><?php echo Text::_('COM_CORKWALL_RESPOND'); ?></summary>
+		<form action="<?php echo $this->action; ?>" method="post">
+			<label for="corkwall-message-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_RESPOND_MESSAGE'); ?></label>
+			<textarea id="corkwall-message-<?php echo (int) $this->note->id; ?>" name="message" rows="4" maxlength="<?php echo Responses::MAX_LENGTH; ?>" required class="form-control form-control-sm"></textarea>
+			<span><?php echo $this->note->relayName === '' ? Text::_('COM_CORKWALL_RESPOND_HINT') : $this->escape(Text::sprintf('COM_CORKWALL_RESPOND_HINT_RELAY', $this->note->relayName)); ?></span>
+			<button type="submit" name="task" value="note.respond" class="btn btn-secondary btn-sm"><?php echo Text::_('COM_CORKWALL_RESPOND_SEND'); ?></button>
+			<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
+			<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
+			<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
+			<?php echo $filters; ?>
+			<?php echo HTMLHelper::_('form.token'); ?>
+		</form>
+	</details>
 <?php endif; ?>
 <?php if ($this->note->canDelete || $this->note->canRenew || (!$this->note->state && $this->canModerate)) : ?>
 	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions">

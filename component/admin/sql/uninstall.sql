@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS #__corkwall_responses;
 DROP TABLE IF EXISTS #__corkwall_reports;
 DROP TABLE IF EXISTS #__corkwall_notes;
 DROP TABLE IF EXISTS #__corkwall_boards;

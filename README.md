@@ -65,7 +65,7 @@ For a board for one group, make a user group and an access level in Joomla, and 
 In the settings of a board, choose what authors can select for each note under **Contact: what authors can choose**. New and existing boards only have the first one, until you change it. With one way, it applies to all new notes.
 
 - **With the name**: as before, with the link **Send a message** if uddeIM is there.
-- **Anonymous**: readers see no name, photo, profile or message link.
+- **Anonymous**: readers see no name, photo, profile or uddeIM link. With **I am interested**, see below, they can still respond.
 - **Anonymous, through a contact person**: the note also says whom to ask, such as the community centre or a volunteer coordinator. You add one or more contact people for each board; with more than one, the author chooses. Also choose the account of a contact person: this user then sees who wrote the notes that go through them, and with uddeIM 6 receives the messages of readers.
 - **With a phone number**: users who are logged in see the number. Guests and search engines do not.
 
@@ -78,6 +78,16 @@ Who sees what:
 - A contact person only sees the names on their own notes. If you remove somebody, those notes stay anonymous and no longer say whom to ask.
 - Guests can only choose their name or anonymous.
 - A phone number stays in the database with an expired note until the note is deleted, see **Delete expired notes after (days)**.
+
+### I am interested
+
+Turn on **Button I am interested** in the settings of a board to let members respond without uddeIM. Their message goes by mail to the contact person or the author, with their name and email address.
+
+- An anonymous author receives the mail too. The sender does not see who that is. An answer to that mail goes to the address of the site, so an automatic reply does not tell it either. The mail explains this.
+- Only users who are logged in can respond, once to each note and to 10 notes in 24 hours.
+- CorkWall remembers who responded to which note, but does not store the message.
+- The site must be able to send mail. Test this in the Global Configuration of Joomla.
+- A note with the link **Send a message** of uddeIM does not have this button.
 
 CorkWall cannot hide what authors write in the text or show in a photo.
 

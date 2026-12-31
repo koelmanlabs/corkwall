@@ -25,6 +25,7 @@ final class Authors
         }
 
         (new Reports($db))->deleteForUser($userId);
+        (new Responses($db))->deleteForUser($userId);
 
         $query = $db->getQuery(true)
             ->select($db->quoteName('id'))

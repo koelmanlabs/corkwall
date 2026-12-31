@@ -16,6 +16,7 @@ use Joomla\Event\DispatcherInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
 \defined('_JEXEC') or die;
 
@@ -81,6 +82,7 @@ class NoteTable extends Table
 
         Photos::delete($photo);
         (new Reports($this->getDatabase()))->deleteForNote($id);
+        (new Responses($this->getDatabase()))->deleteForNote($id);
 
         return true;
     }

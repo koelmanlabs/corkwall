@@ -256,7 +256,7 @@ final class Notices
     }
 
     /** The language of the receiver, not of the user who does something. */
-    private function getLanguage(?User $user): Language
+    public function getLanguage(?User $user): Language
     {
         $tag = ($user?->getParam('language') ?: '') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
 

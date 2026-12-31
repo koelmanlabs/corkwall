@@ -50,7 +50,13 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             $reports->addItem($this->createItemFromArray($report, $report['note_id']));
         }
 
-        $event->addResult([$domain, $reports]);
+        $responses = $this->createDomain('corkwall_responses', 'corkwall_responses_data');
+
+        foreach ($this->getResponses((int) $user->id) as $response) {
+            $responses->addItem($this->createItemFromArray($response, $response['note_id']));
+        }
+
+        $event->addResult([$domain, $reports, $responses]);
     }
 
     /** Deletes the notes, their photos, and the reports that the user made. */
@@ -74,6 +80,20 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             ->join('LEFT', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
             ->where($db->quoteName('a.created_by') . ' = :user')
             ->order($db->quoteName('a.id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The notes that the user responded to. CorkWall does not store the messages. */
+    private function getResponses(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['note_id', 'created']))
+            ->from($db->quoteName('#__corkwall_responses'))
+            ->where($db->quoteName('user_id') . ' = :user')
+            ->order($db->quoteName('note_id'))
             ->bind(':user', $userId, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadAssocList();
