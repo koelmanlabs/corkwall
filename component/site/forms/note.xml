@@ -8,6 +8,9 @@
 			<option value="">COM_CORKWALL_CHOOSE</option>
 		</field>
 		<field name="phone" type="tel" label="COM_CORKWALL_FIELD_PHONE" description="COM_CORKWALL_FIELD_PHONE_DESC" maxlength="30" autocomplete="tel" filter="string" showon="contact:phone" />
+		<field name="private" type="textarea" label="COM_CORKWALL_FIELD_PRIVATE" description="COM_CORKWALL_FIELD_PRIVATE_DESC" rows="3" autocomplete="off" filter="raw" />
+		<field name="private_password" type="password" label="COM_CORKWALL_FIELD_PRIVATE_PASSWORD" description="COM_CORKWALL_FIELD_PRIVATE_PASSWORD_DESC" maxlength="72" autocomplete="new-password" filter="raw" />
+		<field name="remove_private_password" type="checkbox" label="COM_CORKWALL_FIELD_REMOVE_PRIVATE_PASSWORD" value="1" filter="integer" />
 		<field name="region" type="list" label="COM_CORKWALL_FIELD_REGION" required="true" validate="options">
 			<option value="">COM_CORKWALL_CHOOSE</option>
 		</field>

@@ -37,10 +37,22 @@ final class Extras
         return (bool) self::params($board)->get('details', 0);
     }
 
-    /** If notes on this board can have a day, after which they disappear. For an activity it is required. */
+    /** If notes on this board can have a day, after which they disappear. See needsDay(). */
     public static function hasDays(object $board): bool
     {
         return (int) $board->events === 1 || self::hasDetails($board);
+    }
+
+    /** On the board of a neighbourhood or club, authors can also post a note that is not an activity. Other boards with activities only have those. */
+    public static function needsDay(object $board): bool
+    {
+        return (int) $board->events === 1 && Purpose::of($board) !== Purpose::AREA;
+    }
+
+    /** If the board has both activities and other notes. */
+    public static function isMixed(object $board): bool
+    {
+        return (int) $board->events === 1 && !self::needsDay($board);
     }
 
     public static function canFulfil(object $board): bool

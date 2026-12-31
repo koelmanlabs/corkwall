@@ -36,7 +36,13 @@ $assets->addInlineScript(
 		</div>
 	</div>
 	<?php if ($this->form->getField('rules')) : ?>
-		<div class="main-card p-4 mt-3"><?php echo $this->form->getInput('rules'); ?></div>
+		<div class="main-card p-4 mt-3">
+			<details class="corkwall-limits">
+				<summary><?php echo Text::_('COM_CORKWALL_FIELDSET_PERMISSIONS'); ?></summary>
+				<p><?php echo Text::_('COM_CORKWALL_FIELDSET_PERMISSIONS_DESC'); ?></p>
+				<?php echo $this->form->getInput('rules'); ?>
+			</details>
+		</div>
 	<?php endif; ?>
 	<?php echo $this->form->renderControlFields(); ?>
 </form>

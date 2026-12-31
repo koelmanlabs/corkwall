@@ -16,8 +16,10 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Favourites;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
@@ -169,6 +171,52 @@ class NoteController extends BaseController
         $note->featured = $value;
         $note->store();
         $this->back($board, $value ? 'COM_CORKWALL_NOTE_FEATURED' : 'COM_CORKWALL_NOTE_UNFEATURED');
+    }
+
+    public function favourite(): void
+    {
+        $this->setFavourite(true);
+    }
+
+    public function unfavourite(): void
+    {
+        $this->setFavourite(false);
+    }
+
+    /** A member keeps a note, or no longer. The script of the board asks for JSON, so the page stays where it is. */
+    private function setFavourite(bool $value): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+
+        if (!Permissions::favourite($user, $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        if (!$this->board()->isVisible($board, $note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        $favourites = new Favourites(Factory::getContainer()->get(DatabaseInterface::class));
+        $value ? $favourites->add((int) $note->id, (int) $user->id) : $favourites->remove((int) $note->id, (int) $user->id);
+
+        if ($this->input->getCmd('format') === 'json') {
+            $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+            $this->app->sendHeaders();
+            echo new JsonResponse(['favourite' => $value]);
+            $this->app->close();
+        }
+
+        $this->back($board, $value ? 'COM_CORKWALL_NOTE_FAVOURITE' : 'COM_CORKWALL_NOTE_UNFAVOURITE');
     }
 
     public function delete(): void
@@ -335,6 +383,131 @@ class NoteController extends BaseController
         }
     }
 
+    /** A member asks the author or the contact person to see the private details of a note. */
+    public function ask(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+        $visible        = $this->board()->getVisibleNote($board, (int) $note->id);
+
+        if (!$visible) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        // The answer can have come while the page was open. The page shows what it is.
+        if ($visible->hasPrivate && ($visible->privateState !== null || $visible->isPrivateReview)) {
+            $this->back($board);
+
+            return;
+        }
+
+        if (!$visible->canAskPrivate) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $message = $this->input->post->get('message', '', 'raw');
+        $message = \is_string($message) ? PrivateInfo::clean($message, PrivateInfo::MAX_MESSAGE) : '';
+        $added   = $this->privateInfo()->ask((int) $note->id, (int) $user->id, $message);
+
+        if ($added === null) {
+            $this->back($board, 'COM_CORKWALL_ERROR_PRIVATE_LIMIT', 'warning');
+
+            return;
+        }
+
+        if ($added) {
+            $this->notices()->accessAsked($board, $note, $user, $message);
+        }
+
+        $this->back($board, 'COM_CORKWALL_PRIVATE_ASKED');
+    }
+
+    /** A member enters the password of the private details. */
+    public function unlock(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $visible        = $this->board()->getVisibleNote($board, (int) $note->id);
+
+        if (!$visible) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        if ($visible->canReadPrivate) {
+            $this->back($board);
+
+            return;
+        }
+
+        if (!$visible->canUnlockPrivate) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $password = $this->input->post->get('password', '', 'raw');
+        $opened   = $this->privateInfo()->unlock((int) $note->id, (int) $this->app->getIdentity()->id, \is_string($password) ? $password : '');
+
+        match ($opened) {
+            true  => $this->back($board),
+            false => $this->back($board, 'COM_CORKWALL_ERROR_PRIVATE_PASSWORD', 'warning'),
+            null  => $this->back($board, 'COM_CORKWALL_ERROR_PRIVATE_TRIES', 'warning'),
+        };
+    }
+
+    public function grant(): void
+    {
+        $this->decide(PrivateInfo::GRANTED);
+    }
+
+    /** Refuses a request, or takes access back. */
+    public function refuse(): void
+    {
+        $this->decide(PrivateInfo::REFUSED);
+    }
+
+    private function decide(int $state): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::decidePrivate($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $userId = Request::int($this->input->post, 'user');
+        $before = $this->privateInfo()->decide((int) $note->id, $userId, $state);
+
+        // Only the first answer, so nobody receives a mail each time that somebody changes their mind.
+        if ($before === PrivateInfo::ASKED && $state === PrivateInfo::GRANTED) {
+            $this->notices()->accessGranted($board, $note, $userId);
+        }
+
+        $message = $state === PrivateInfo::GRANTED ? 'COM_CORKWALL_PRIVATE_GRANTED' : 'COM_CORKWALL_PRIVATE_REFUSED';
+        $before === null ? $this->back($board) : $this->back($board, $message);
+    }
+
     /** A moderator decides that a reported note stays. */
     public function handle(): void
     {
@@ -449,6 +622,11 @@ class NoteController extends BaseController
         return new Reports(Factory::getContainer()->get(DatabaseInterface::class));
     }
 
+    private function privateInfo(): PrivateInfo
+    {
+        return new PrivateInfo(Factory::getContainer()->get(DatabaseInterface::class));
+    }
+
     private function notices(): Notices
     {
         return new Notices(Factory::getContainer()->get(DatabaseInterface::class));
@@ -488,7 +666,7 @@ class NoteController extends BaseController
 
     private function back(object $board, string $message = '', string $type = 'message', array $data = [], array $extra = []): void
     {
-        unset($data['captcha']);
+        unset($data['captcha'], $data['private_password']);
         $this->app->setUserState('com_corkwall.note.data', $data);
         $text = $message ? Text::_(Labels::key($board, $message)) : null;
 
@@ -510,6 +688,7 @@ class NoteController extends BaseController
             'when'   => Request::string($this->input->post, 'when'),
             'place'  => Request::string($this->input->post, 'place'),
             'mine'   => Request::int($this->input->post, 'mine'),
+            'favourites' => Request::int($this->input->post, 'favourites'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';

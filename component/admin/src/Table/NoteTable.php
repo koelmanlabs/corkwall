@@ -15,7 +15,9 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Favourites;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
@@ -150,6 +152,8 @@ class NoteTable extends Table
         Photos::delete($photo);
         (new Reports($this->getDatabase()))->deleteForNote($id);
         (new Responses($this->getDatabase()))->deleteForNote($id);
+        (new Favourites($this->getDatabase()))->deleteForNote($id);
+        (new PrivateInfo($this->getDatabase()))->deleteForNote($id);
         Search::notesChanged([$id]);
 
         return true;

@@ -37,10 +37,11 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 				<?php else : ?>
 					<span class="corkwall-pin" aria-hidden="true"></span>
 				<?php endif; ?>
+				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('favourite'); ?>
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
-				<?php $this->note = $note; ?>
 				<?php echo Photos::render($note); ?>
 				<?php echo $this->loadTemplate('title'); ?>
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
@@ -53,6 +54,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 					<button type="button" class="corkwall-open" data-corkwall-open="<?php echo Text::_('COM_CORKWALL_CLOSE'); ?>" aria-expanded="false" hidden><span><?php echo Text::_('COM_CORKWALL_MORE'); ?></span><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($note)); ?></span></button>
 				</p>
 				<?php echo $this->loadTemplate('contact'); ?>
+				<?php echo $this->loadTemplate('private'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>
 		<?php endforeach; ?>

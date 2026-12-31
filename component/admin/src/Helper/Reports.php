@@ -159,7 +159,7 @@ final class Reports
     /** The name that the site shows for users, as in the options. */
     public static function nameField(): string
     {
-        return ComponentHelper::getParams('com_corkwall')->get('author_name') === 'username' ? 'u.username' : 'u.name';
+        return ComponentHelper::getParams('com_corkwall')->get('author_name') === 'name' ? 'u.name' : 'u.username';
     }
 
     private function delete(string $field, int $id): void

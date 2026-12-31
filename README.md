@@ -34,7 +34,7 @@ Notes that expire are no longer on the board, but stay in the database. With **D
 
 A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in. On a public board, guests get a link to log in, which brings them back to the form for a new note.
 
-Notes show the real name of the author. Choose the user name in the options if you prefer that.
+Notes show the user name of the author. Choose the real name in the options if you prefer that. A site that already had CorkWall before 1.11.0 keeps what it shows.
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
@@ -84,7 +84,7 @@ Copy a file to the folder `html` of your template and change the copy. An update
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
-The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder.
+The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder. The heart for favourites is `default_favourite.php`; copies of `default_cork.php`, `default_messages.php` or `default_note.php` from before 1.11.0 do not show it. Private details are in `default_private.php`, also since 1.11.0. So make copies of those three files again.
 
 ## What a board is for
 
@@ -93,11 +93,12 @@ In the settings of a board, choose what you use it for. The form then only shows
 | | Has |
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |
-| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos and mail about new notes |
-| **Requests and doing things together** | When, where and how many people, a button to respond, titles, **Mark as solved**, topics, photos and mail about new notes |
-| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos and mail about new notes |
+| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos, mail about new notes and an RSS feed |
+| **Requests and doing things together** | When, where and how many people, a button to respond, titles, **Mark as solved**, topics, photos, mail about new notes and an RSS feed |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos, mail about new notes and an RSS feed |
 | **Set up everything myself** | All functions |
 
+- All except the simple noticeboard can also have **Private details**, see below.
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
 - You can choose something else later. Notes and settings are kept. What does not belong to your choice is off on the board, and comes back if you change it again.
 - Anonymous notes always stay anonymous. New notes can only be anonymous on a board for volunteers, or if you set up everything yourself.
@@ -111,8 +112,10 @@ Drag a note with the mouse, or move it with a finger on its pin or tape. With th
 For a neighbourhood association, a club with departments or a group that organises things. All are off until you use them, for each board.
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
-- **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
-- On a board with activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
+- **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used.
+- **Notes without a date**: on a board for a **Neighbourhood or club**, authors can also post an ordinary note, by leaving the date empty. It comes after the activities, and **Days on the board** applies to it. With **Set up everything myself**, each note on a board with activities needs a date.
+- If a cork board has more than one page of activities, it shows them in columns.
+- On a board with only activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
 - **Module**: **CorkWall: notes and activities** shows the next activities or, if you choose that under **Show**, the newest notes of one board or all boards, for example on the front page. It has no names of authors, and leaves out requests that are filled. Visitors only see what is on boards that they may see. After the installation, publish it under **Content > Site Modules**.
@@ -177,6 +180,21 @@ Turn on **Button I am interested** in the settings of a board to let members res
 - The site must be able to send mail. Test this in the Global Configuration of Joomla.
 - A note with the link **Send a message** of uddeIM does not have this button.
 
+### Private details
+
+Turn on **Private details** in the settings of a board, and authors can add up to 500 characters to a note that not everybody sees, such as a phone number, an address or how to find the house. It is off by default, and a **Simple noticeboard** does not have it.
+
+- The board only shows that a note has private details. Members choose **Ask for access** on the page of the note, with a message if they want. The author gives access to each person, or refuses, and can take access back.
+- With a contact person, the author and the contact person both see the details and both can decide.
+- The author hears about a request, and the member about access: in uddeIM 6, or else by mail. The details are never in a message. A mail does not tell the member who an anonymous author is, or either of them the email address of the other.
+- With **Also with a password**, authors can choose a password for a note. Members who have it see the details at once, and the author sees who they are. With another password, those who came in with the old one lose their access. Somebody who was refused does not get in with the password.
+- Only members who are logged in can ask or use a password. They can ask once for each note and for 10 notes in 24 hours. After 10 wrong passwords in 24 hours, or 50 of all members together for one note, passwords do not work for a while.
+- Moderators see the details only if a member reports the note, on the page of the note, until they have handled the report. They cannot give others access. The form tells authors this. The administrator never shows the details. Whoever can read the database of the site can: CorkWall only stores the password as a hash, and the details as text.
+- The details are not in the search, the module, articles, calendar files, mails, the Community Builder tab or on paper. They go with the note. If somebody in the administrator gives a note another author or contact person, the details are deleted.
+- If you turn this off later, the details stay in the database but nobody sees them.
+
+This is something else than the choice **With a phone number**: that number is visible to everybody who is logged in.
+
 ### Notice for the contact person
 
 A contact person with an account hears when a note that goes through them is on the board: in uddeIM 6, or else by mail. After 10 notes of one author in 24 hours, these notices stop. Turn them off for each board with **Tell the contact person**.
@@ -210,6 +228,26 @@ Nobody receives this mail without asking for it. It has the new notes of all boa
 - If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 
 With **Only my notes**, next to the search field, members find their own notes on a busy board.
+
+## Favourites
+
+Members who are logged in can keep a note of somebody else with the heart on it. They find these notes again with **Only my favourites**, next to the search field, and the list of boards shows how many they have on each board.
+
+- Favourites are personal. Nobody else sees them, also not the author and the moderators.
+- The place of a note on the board does not change. To make a note stand out for everybody, see **Featured notes**.
+- When a note is no longer on the board, it is not in the favourites either.
+- This is on for every board, without a setting.
+
+## RSS feed
+
+Turn on **RSS feed** in the settings of a board to show its newest notes on another site or in a news reader. The board then has a link to the feed at the bottom. It is off by default, and a simple noticeboard does not have it.
+
+- Everybody can read a feed without logging in, so only a board that guests may see has one. If you close the board for guests later, the feed stops too.
+- The feed has the title, text, date, place, topic and neighbourhood of a note, and a link to its page. It has no names of authors, phone numbers or photos.
+- Notes that wait for approval, expired notes and requests that are filled are not in it.
+- The newest note comes first, also on a board with activities. The title of an activity starts with its date.
+- The number of notes is **Default Feed Limit** in the Global Configuration of Joomla, 50 at most.
+- Another site can keep a copy, also after a note is changed or deleted.
 
 ## Dashboard and statistics
 
@@ -271,7 +309,9 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user, and the boards that the user follows. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user with their private details, the favourites, the requests for access that the user made, and the boards that the user follows. A request to delete removes the notes, their photos and private details, the favourites and those requests. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+
+**Users > Privacy > Extension Capabilities** tells what CorkWall keeps and who sees it. Use that for the privacy policy of your site.
 
 ## Private messages with uddeIM
 

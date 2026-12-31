@@ -36,7 +36,7 @@ $isHtml  = $this->example['html'] !== '';
 	<form action="<?php echo Route::_('index.php?option=com_corkwall'); ?>" method="post" name="adminForm" id="adminForm" class="cw-card" data-corkwall-mail>
 		<h2><?php echo Text::_($key); ?></h2>
 		<p class="cw-note"><?php echo Text::_($key . '_DESC'); ?></p>
-		<?php if ($this->hasUddeim && in_array($this->type, ['relay', 'waiting', 'reported'], true)) : ?>
+		<?php if ($this->hasUddeim && in_array($this->type, ['access', 'granted', 'relay', 'waiting', 'reported'], true)) : ?>
 			<p class="cw-note"><?php echo Text::_('COM_CORKWALL_MAILS_UDDEIM'); ?></p>
 		<?php endif; ?>
 

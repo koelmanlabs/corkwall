@@ -89,6 +89,44 @@ final class Notices
         Mailer::send('relay', $user, $language, ['title' => Uddeim::noteTitle($note), 'board' => $board->title], ['link' => Uri::root() . Labels::pageLink($note)]);
     }
 
+    /** Tells the contact person or the author that a member asks to see the private details of a note. */
+    public function accessAsked(object $board, object $note, User $sender, string $message): void
+    {
+        $user = PrivateInfo::receiver($board, $note);
+        $this->tellAccess('access', $user, $board, $note, ['user' => Mailer::nameOf($sender)], $message);
+    }
+
+    /** Tells a member that they can see the private details. The details are not in it, and neither is who decided. */
+    public function accessGranted(object $board, object $note, int $userId): void
+    {
+        $this->tellAccess('granted', $this->getUser($userId), $board, $note);
+    }
+
+    /** In uddeIM, or else by mail. An answer to the mail goes to the site, so it does not tell who an anonymous author is. */
+    private function tellAccess(string $type, ?User $user, object $board, object $note, array $words = [], string $message = ''): void
+    {
+        if (!$user || $user->block) {
+            return;
+        }
+
+        $language = $this->getLanguage($user);
+        $link     = Uri::root() . Labels::pageLink($note);
+
+        if ($api = Uddeim::getApi()) {
+            Uddeim::guard(fn () => $api->sendNotice((int) $user->id, self::SENDER, strtr($language->_('COM_CORKWALL_NOTICE_' . strtoupper($type)), [
+                '%user%'  => Uddeim::plain($words['user'] ?? ''),
+                '%note%'  => '[url=' . $link . ']' . Uddeim::plain(Uddeim::noteTitle($note)) . '[/url]',
+                '%board%' => Uddeim::plain($board->title),
+            ])));
+
+            return;
+        }
+
+        if ($user->email) {
+            Mailer::send($type, $user, $language, $words + ['title' => Uddeim::noteTitle($note), 'board' => $board->title], ['message' => $message, 'link' => $link]);
+        }
+    }
+
     /** An author who posts very many notes must not fill the inbox of a contact person. */
     private function isBusy(int $authorId): bool
     {

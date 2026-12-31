@@ -154,7 +154,19 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
+			<field name="private" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE" description="COM_CORKWALL_FIELD_PRIVATE_DESC" showon="purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="private_password" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS" description="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS_DESC" showon="private:1[AND]purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
 			<field name="follow" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FOLLOW" description="COM_CORKWALL_FIELD_FOLLOW_DESC" showon="purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="feed" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FEED" description="COM_CORKWALL_FIELD_FEED_DESC" showon="purpose!:simple" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>

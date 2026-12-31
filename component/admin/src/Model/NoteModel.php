@@ -16,6 +16,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
@@ -147,12 +148,32 @@ class NoteModel extends AdminModel
             Photos::delete($current->photo);
         }
 
+        $this->protectPrivate((int) $this->getState($this->getName() . '.id'), $current);
+
         // A date that the administrator chose in the form stays.
         $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
         $this->tellRemoved($shown);
         $this->tellRelay((int) $this->getState($this->getName() . '.id'), $current);
 
         return true;
+    }
+
+    /** The author wrote the private details for themselves and one contact person. Whoever comes in their place must not see them. */
+    private function protectPrivate(int $id, NoteTable $before): void
+    {
+        $note    = $this->getTable();
+        $private = new PrivateInfo($this->getDatabase());
+
+        if (!$before->id || !$note->load($id) || !$private->find([$id])) {
+            return;
+        }
+
+        $isNewRelay = $note->relay !== '' && [$note->relay, (int) $note->board_id] !== [$before->relay, (int) $before->board_id];
+
+        if ($isNewRelay || (int) $note->created_by !== (int) $before->created_by) {
+            $private->deleteForNote($id);
+            Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_PRIVATE_DELETED'), 'warning');
+        }
     }
 
     /** A contact person hears about a note that is new to them. approve() already told about a note that waited. */

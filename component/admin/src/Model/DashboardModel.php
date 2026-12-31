@@ -52,6 +52,38 @@ class DashboardModel extends StatisticsModel
         );
     }
 
+    /** If visitors can find a board: through a menu item, the module, or the code in an article. Only for the public site. */
+    public function isReachable(): bool
+    {
+        $db    = $this->getDatabase();
+        $menu  = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__menu'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' = 1')
+            ->where($db->quoteName('link') . ' LIKE ' . $db->quote('index.php?option=com\_corkwall&view=board%'));
+        $module = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__modules'))
+            ->where($db->quoteName('module') . ' = ' . $db->quote('mod_corkwall'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' = 1');
+        $article = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__content'))
+            ->where($db->quoteName('state') . ' = 1')
+            ->where('(' . $db->quoteName('introtext') . ' LIKE ' . $db->quote('%{corkwall %')
+                . ' OR ' . $db->quoteName('fulltext') . ' LIKE ' . $db->quote('%{corkwall %') . ')');
+
+        foreach ([$menu, $module, $article] as $query) {
+            if ((int) $db->setQuery($query)->loadResult()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** True when the options ask to delete expired notes, but no scheduled task does it. */
     public function isCleanupStopped(): bool
     {

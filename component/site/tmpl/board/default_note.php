@@ -51,18 +51,20 @@ $back   = Text::sprintf('COM_CORKWALL_BACK', $this->escape($this->board->title))
 				<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC3')); ?></time>
 			</p>
 			<?php echo $this->loadTemplate('contact'); ?>
+			<?php echo $this->loadTemplate('private'); ?>
 			<?php echo $this->loadTemplate('actions'); ?>
 		</article>
 		<?php if ($isWall) : ?>
 		</div>
 		<?php endif; ?>
-		<p class="corkwall-share">
+		<div class="corkwall-share">
+			<?php echo $this->loadTemplate('favourite'); ?>
 			<?php if ($note->state) : ?>
 				<button type="button" class="btn btn-secondary" data-corkwall-share="<?php echo $this->escape($this->address); ?>" data-title="<?php echo $this->escape(Labels::summary($note)); ?>" data-done="<?php echo Text::_('COM_CORKWALL_SHARED'); ?>" hidden><?php echo Text::_('COM_CORKWALL_SHARE'); ?></button>
 			<?php endif; ?>
 			<button type="button" class="btn btn-secondary" data-corkwall-print hidden><?php echo Text::_('COM_CORKWALL_PRINT'); ?></button>
 			<span role="status" data-corkwall-shared></span>
-		</p>
+		</div>
 		<?php if ($note->state) : ?>
 			<p class="corkwall-address"><?php echo $this->escape($this->board->title); ?><br><?php echo $this->escape($this->address); ?></p>
 		<?php endif; ?>

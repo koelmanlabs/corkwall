@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseQuery;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Favourites;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 
 \defined('_JEXEC') or die;
@@ -54,6 +55,25 @@ class BoardsModel extends BaseDatabaseModel
         return array_map('intval', $db->setQuery($query)->loadAssocList('board_id', 'number'));
     }
 
+    /** How many favourites the current user has on these boards, as board ID => number. */
+    public function countFavourites(array $boards): array
+    {
+        $userId = (int) $this->getCurrentUser()->id;
+
+        if (!$userId) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $board = $db->quoteName('board_id');
+        $query = $this->currentNotes(array_keys($boards))
+            ->select([$board, 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->where($db->quoteName('id') . ' IN (' . Favourites::ofUser($db, $userId) . ')')
+            ->group($board);
+
+        return array_map('intval', $db->setQuery($query)->loadAssocList('board_id', 'number'));
+    }
+
     /** The next activities on these boards, the first one first. */
     public function getActivities(array $boards, int $limit): array
     {
@@ -73,7 +93,7 @@ class BoardsModel extends BaseDatabaseModel
         $db      = $this->getDatabase();
         $canFill = array_keys(array_filter($boards, Extras::canFulfil(...)));
         $query   = $this->currentNotes(array_keys($boards))
-            ->select($db->quoteName(['id', 'board_id', 'title', 'text', 'event_date', 'event_time', 'place', 'posted']))
+            ->select($db->quoteName(['id', 'board_id', 'title', 'text', 'topic', 'region', 'event_date', 'event_time', 'moment', 'place', 'posted']))
             ->order([$db->quoteName('posted') . ' DESC', $db->quoteName('id') . ' DESC']);
 
         if ($canFill) {
