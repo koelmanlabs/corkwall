@@ -46,6 +46,11 @@ final class Style
         return (bool) (new self($board))->params->get('author_shape', 1);
     }
 
+    public function opensOnHover(): bool
+    {
+        return (bool) $this->params->get('hover', 0);
+    }
+
     public function wallClass(): string
     {
         if (!$this->isCustom) {

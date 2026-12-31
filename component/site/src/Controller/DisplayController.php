@@ -42,14 +42,21 @@ class DisplayController extends BaseController
 
     /**
      * Where the visitor should go instead, or null. Links in messages do not know the menu of the site:
-     * they go to the menu item of the board. Guests who may not see the board can log in first.
+     * they go to the menu item of the board, also for the page of one note. Guests who may not see the board can log in first.
      */
     private function getOtherAddress(): ?string
     {
         $isPage = $this->input->getMethod() === 'GET' && $this->app->getDocument()->getType() === 'html';
-        $id     = Request::int($this->input, 'id');
+        $view   = $this->input->getCmd('view', $this->default_view);
+        $noteId = $view === 'note' ? Request::int($this->input, 'id') : 0;
 
-        if (!$isPage || $id < 1 || $this->input->getCmd('view', $this->default_view) !== 'board') {
+        if (!$isPage || !\in_array($view, ['board', 'note'], true)) {
+            return null;
+        }
+
+        $id = $noteId ? $this->findBoard($noteId) : Request::int($this->input, 'id');
+
+        if ($id < 1) {
             return null;
         }
 
@@ -82,9 +89,21 @@ class DisplayController extends BaseController
             return null;
         }
 
-        $extra = array_diff_key(Uri::getInstance()->getQuery(true), array_flip(['option', 'view', 'id', 'Itemid', 'lang']));
+        $extra = array_diff_key(Uri::getInstance()->getQuery(true), array_flip(['option', 'view', 'id', 'board_id', 'Itemid', 'lang']));
         $extra = array_filter($extra, 'is_scalar');
 
-        return Route::_('index.php?' . http_build_query(['option' => 'com_corkwall', 'view' => 'board', 'id' => $id, 'Itemid' => (int) reset($items)->id] + $extra), false);
+        $page = $noteId ? ['view' => 'note', 'id' => $noteId, 'board_id' => $id] : ['view' => 'board', 'id' => $id];
+
+        return Route::_('index.php?' . http_build_query(['option' => 'com_corkwall', 'Itemid' => (int) reset($items)->id] + $page + $extra), false);
+    }
+
+    /** The board of a note. After the note is deleted, only its address still knows. */
+    private function findBoard(int $noteId): int
+    {
+        try {
+            return (int) $this->getModel('Board', 'Site', ['ignore_request' => true])->getNote($noteId)->board_id;
+        } catch (\RuntimeException) {
+            return Request::int($this->input, 'board_id');
+        }
     }
 }

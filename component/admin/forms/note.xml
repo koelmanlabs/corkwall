@@ -36,6 +36,10 @@
 			<option value="1">JPUBLISHED</option>
 			<option value="0">COM_CORKWALL_STATE_PENDING</option>
 		</field>
+		<field name="featured" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FEATURED" description="COM_CORKWALL_FIELD_FEATURED_DESC" default="0" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 		<field name="publish_down" type="calendar" label="COM_CORKWALL_FIELD_PUBLISH_DOWN" translateformat="true" showtime="true" filter="user_utc" />
 		<field name="created_by" type="user" label="JAUTHOR" filter="uint" />
 		<field name="contact" type="list" label="COM_CORKWALL_FIELD_CONTACT" default="name" validate="options">

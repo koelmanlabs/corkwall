@@ -57,6 +57,9 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<?php else : ?>
 								<?php echo $text; ?>
 							<?php endif; ?>
+							<?php if ($item->featured) : ?>
+								<span class="badge bg-warning text-dark"><?php echo Text::_('COM_CORKWALL_FEATURED'); ?></span>
+							<?php endif; ?>
 							<?php echo $item->board_title === null ? '' : Labels::render($item, $item); ?>
 						</th>
 						<td><?php echo $this->escape($item->board_title); ?></td>

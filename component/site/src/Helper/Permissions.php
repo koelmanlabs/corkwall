@@ -45,6 +45,12 @@ final class Permissions
         return self::view($user, $board) && self::allowed($user, 'core.edit.state', $board);
     }
 
+    /** Moderators make a note stand out, not authors themselves. */
+    public static function feature(User $user, object $board, object $note): bool
+    {
+        return (int) $note->state === 1 && self::moderate($user, $board);
+    }
+
     public static function move(User $user, object $board, object $note): bool
     {
         return self::moderate($user, $board)

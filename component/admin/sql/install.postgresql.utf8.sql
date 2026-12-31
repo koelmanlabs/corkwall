@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "publish_down" timestamp without time zone,
   "state" smallint DEFAULT 1 NOT NULL,
   "fulfilled" smallint DEFAULT 0 NOT NULL,
+  "featured" smallint DEFAULT 0 NOT NULL,
   "posted" timestamp without time zone,
   "demo" smallint DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")

@@ -17,7 +17,7 @@ $text = $this->note->text;
 $rest = '';
 
 // A long text would make a message very high. On a cork board, the text scrolls.
-if (!$this->board->isWall() && mb_strlen($text) > 600) {
+if (!$this->isSingle && !$this->board->isWall() && mb_strlen($text) > 600) {
 	$start = mb_substr($text, 0, 400);
 	$space = max((int) mb_strrpos($start, ' '), (int) mb_strrpos($start, "\n"));
 	$start = $space > 200 ? mb_substr($start, 0, $space) : $start;

@@ -59,6 +59,9 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
+    /** If this is the page of one note, see View/Note. */
+    protected bool $isSingle = false;
+
     /** If the user can receive mail about new notes. */
     protected bool $canFollow = false;
 
@@ -213,7 +216,7 @@ class HtmlView extends BaseHtmlView
         return Route::_('index.php?option=com_users&view=login&return=' . urlencode(base64_encode(Uri::getInstance()->toString() . '#corkwall-form')), false);
     }
 
-    private function getNoteUrl(int $id): string
+    protected function getNoteUrl(int $id): string
     {
         return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
     }

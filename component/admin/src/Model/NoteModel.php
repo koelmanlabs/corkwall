@@ -29,7 +29,7 @@ class NoteModel extends AdminModel
     protected $text_prefix = 'COM_CORKWALL';
 
     /** Only a user who may approve notes on the board decides about these. */
-    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name', 'contact', 'relay', 'phone'];
+    private const MODERATOR_FIELDS = ['state', 'featured', 'publish_down', 'created_by', 'author_name', 'contact', 'relay', 'phone'];
 
     public function getForm($data = [], $loadData = true)
     {

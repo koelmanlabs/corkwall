@@ -124,3 +124,18 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .is-open .corkwall-labels { flex-wrap: wrap; }
 .is-open .corkwall-labels > * { white-space: normal; }
 .is-open .corkwall-picture img { height: auto; max-height: 18rem; }
+
+/* A star on the corner, and light around the paper. The place of the note stays the same. */
+.corkwall-note.is-featured { filter: drop-shadow(0 0 .12rem #fff) drop-shadow(0 0 .45rem #ffe680) drop-shadow(.12rem .22rem .22rem rgb(0 0 0 / .42)); }
+.corkwall-note:not(.is-open) .corkwall-featured { position: absolute; z-index: 1; top: -.5rem; right: -.4rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.05rem; line-height: 1; }
+.corkwall-note:not(.is-open) .corkwall-featured span + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The page of one note. */
+.corkwall-wall.corkwall-single { height: auto; padding: 2.5rem 1rem; }
+.corkwall-wall.corkwall-single > .corkwall-note.is-open { position: relative; top: auto; left: auto; width: min(38rem, 100%); margin-inline: auto; padding-inline: 1.5rem; transform: none; }
+.corkwall-wall.corkwall-single > .corkwall-shape-polaroid.is-open { padding-inline: .9rem; }
+.corkwall-single .corkwall-text { max-height: none; font-size: 1.1rem; }
+.corkwall-single .corkwall-title { font-size: 1.6rem; }
+.corkwall-single .corkwall-picture img { max-height: 32rem; }
+.corkwall-single .corkwall-picture { margin-bottom: .75rem; }
+.corkwall-single .corkwall-meta { font-size: .875rem; }

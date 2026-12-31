@@ -71,7 +71,7 @@ Copy a file to the folder `html` of your template and change the copy. An update
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
-The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again.
+The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder.
 
 ## What a board is for
 
@@ -221,7 +221,17 @@ Type `{corkwall 3}` in an article for the newest notes of the board with ID 3, o
 
 ## Reading a note on a cork board
 
-A note on a cork board shows its title, the details, and the start of the text. Choose **More**, or click the note, and it opens on top of the board with the whole text, the whole photo, the calendar link and **Report**. **Close**, Esc or a click beside it puts it back. A link to one note opens that note.
+A note on a cork board shows its title, the details, and the start of the text. Choose **More**, or click the note, and it opens on top of the board with the whole text, the whole photo, the calendar link and **Report**. **Close**, Esc or a click beside it puts it back. The opened note has a link to its own page.
+
+Turn on **Open notes under the mouse** in the settings of the board to open a note as soon as the mouse rests on it. Clicking, touch and the keyboard work the same as before. This is off by default.
+
+## The page of a note
+
+Each note has its own page, with an address to share. It shows the whole note, the whole photo and a **Share** button. The mails of CorkWall, Smart Search, the module and the articles link to this page. The page follows the rules of the board: who may not see the note on the board, does not see it there either. A note that has expired, waits for approval or is gone gives "not found", except to those who may still see it. The address has only the number of the note, not its title.
+
+## Featured notes
+
+A moderator can choose **Highlight** on a note, on the board or in the administrator. The note then gets a star and a glow. It keeps its place on the board. Authors cannot feature their own notes.
 
 Notes are as wide as the space beside them allows. Next to notes that people put close together they keep their usual width, so the places that people chose stay as they are. On a narrow screen the notes hang in columns and show everything.
 

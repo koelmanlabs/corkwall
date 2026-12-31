@@ -6,6 +6,7 @@ const MAX = 1000;
 const STEP = 20;
 const NARROW = 760;
 const JITTER = 4;
+const HOVER = 250;
 const clamp = (value) => Math.round(Math.min(MAX, Math.max(0, value)));
 
 const place = (note, x, y) => {
@@ -103,8 +104,13 @@ const makeMovable = (root, wall, note) => {
 // A note on the wall shows its start. Opened, it hangs straight and shows everything, on top of the notes around it.
 const makeOpenable = (root, wall) => {
   let current = null;
+  // A note that opened under the mouse closes when the mouse leaves, until somebody clicks in it.
+  let isHovered = false;
+  let timer;
 
-  const show = (note, open) => {
+  const show = (note, open, hovered = false) => {
+    clearTimeout(timer);
+    isHovered = open && hovered;
     const button = note.querySelector('[data-corkwall-open]');
     const label = button.firstElementChild;
 
@@ -115,7 +121,7 @@ const makeOpenable = (root, wall) => {
     note.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open));
     [label.textContent, button.dataset.corkwallOpen] = [button.dataset.corkwallOpen, label.textContent];
-    if (open) note.scrollIntoView({ block: 'nearest' });
+    if (open && !hovered) note.scrollIntoView({ block: 'nearest' });
   };
 
   root.classList.add('can-open');
@@ -127,6 +133,7 @@ const makeOpenable = (root, wall) => {
 
     if (root.classList.contains('is-columns')) return;
     if (button && wall.contains(note)) show(note, note !== current);
+    else if (note && note === current) isHovered = false;
     else if (current && note !== current) show(current, false);
     else if (!current && note && wall.contains(note) && !('moved' in note.dataset) && !event.target.closest('a, button, form, details') && window.getSelection().isCollapsed) show(note, true);
   });
@@ -137,6 +144,25 @@ const makeOpenable = (root, wall) => {
     if (current.contains(document.activeElement)) button.focus();
     show(current, false);
   });
+
+  if ('corkwallHover' in wall.dataset) {
+    wall.querySelectorAll('.corkwall-note').forEach((note) => {
+      note.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse' || event.buttons || root.classList.contains('is-columns') || (current && !isHovered)) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => show(note, true, true), HOVER);
+      });
+      note.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        if (note === current && isHovered) show(note, false);
+      });
+    });
+    // Before makeMovable looks: whoever wants to move a note that opened by itself can do so at once.
+    wall.addEventListener('pointerdown', (event) => {
+      clearTimeout(timer);
+      if (isHovered && current.contains(event.target) && 'movable' in current.dataset && !event.target.closest('a, button:not([data-corkwall-move]), form, details')) show(current, false);
+    }, true);
+  }
 
   return { show, close: () => current && show(current, false) };
 };
@@ -217,6 +243,26 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
       const columns = !root.classList.contains('is-columns');
       show(columns);
       localStorage.setItem('corkwall.columns', columns ? '1' : '0');
+    });
+  }
+
+  // The share menu of a phone, or else the address goes to the clipboard. Browsers only allow both on https.
+  const share = root.querySelector('[data-corkwall-share]');
+  if (share && (navigator.share || navigator.clipboard)) {
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      const { corkwallShare: url, title, done } = share.dataset;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({ title, url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          share.nextElementSibling.textContent = done;
+        }
+      } catch {
+        // The visitor closed the menu.
+      }
     });
   }
 

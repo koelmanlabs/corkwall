@@ -140,6 +140,37 @@ class NoteController extends BaseController
         $this->back($board, $value ? 'COM_CORKWALL_NOTE_FULFILLED' : 'COM_CORKWALL_NOTE_REOPENED');
     }
 
+    public function feature(): void
+    {
+        $this->setFeatured(1);
+    }
+
+    public function unfeature(): void
+    {
+        $this->setFeatured(0);
+    }
+
+    /** A moderator makes a note stand out, or takes that back. */
+    private function setFeatured(int $value): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::feature($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $note->featured = $value;
+        $note->store();
+        $this->back($board, $value ? 'COM_CORKWALL_NOTE_FEATURED' : 'COM_CORKWALL_NOTE_UNFEATURED');
+    }
+
     public function delete(): void
     {
         $this->checkToken();
@@ -336,7 +367,7 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_(Labels::key($board, 'COM_CORKWALL_ERROR_NOTE_NOT_FOUND')), 404);
         }
 
-        $url = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $board->id . '&noteid=' . (int) $note->id, false, Route::TLS_IGNORE, true) . '#note-' . (int) $note->id;
+        $url = Route::_(Labels::pageLink($note), false, Route::TLS_IGNORE, true);
 
         $this->app->setHeader('Content-Type', 'text/calendar; charset=utf-8', true);
         $this->app->setHeader('Content-Disposition', 'attachment; filename="corkwall-' . (int) $note->id . '.ics"', true);
@@ -459,6 +490,16 @@ class NoteController extends BaseController
     {
         unset($data['captcha']);
         $this->app->setUserState('com_corkwall.note.data', $data);
+        $text = $message ? Text::_(Labels::key($board, $message)) : null;
+
+        // From the page of a note, the visitor goes back there, unless the note is gone.
+        if (Request::int($this->input->post, 'single') === 1 && !\in_array($message, ['COM_CORKWALL_NOTE_DELETED', 'COM_CORKWALL_NOTE_GONE'], true)) {
+            $itemId = Request::int($this->input, 'Itemid');
+            $note   = (object) ['id' => Request::int($this->input->post, 'id'), 'board_id' => $board->id];
+            $this->setRedirect(Route::_(Labels::pageLink($note) . ($itemId ? '&Itemid=' . $itemId : ''), false), $text, $type);
+
+            return;
+        }
 
         $query = array_filter($extra + [
             'Itemid' => Request::int($this->input, 'Itemid'),
@@ -472,6 +513,6 @@ class NoteController extends BaseController
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';
-        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_(Labels::key($board, $message)) : null, $type);
+        $this->setRedirect(Route::_($url, false) . $hash, $text, $type);
     }
 }

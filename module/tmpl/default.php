@@ -34,7 +34,7 @@ $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES
 				<?php if (isset($note->url)) : ?>
 					<?php echo Labels::jemEvent($note); ?>
 				<?php else : ?>
-				<a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $note->board_id . '&noteid=' . (int) $note->id); ?>#note-<?php echo (int) $note->id; ?>"><?php echo $escape(Labels::summary($note)); ?></a>
+				<a href="<?php echo Route::_(Labels::pageLink($note)); ?>"><?php echo $escape(Labels::summary($note)); ?></a>
 				<?php if (!$isActivity) : ?>
 					<small><time datetime="<?php echo HTMLHelper::_('date', $note->posted, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->posted, Text::_('DATE_FORMAT_LC3')); ?></time></small>
 				<?php endif; ?>

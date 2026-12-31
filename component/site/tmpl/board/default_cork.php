@@ -27,9 +27,9 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 	<?php if (!$this->inColumns) : ?>
 	<p><button type="button" class="btn btn-secondary btn-sm" data-corkwall-columns aria-pressed="false" hidden><?php echo Text::_('COM_CORKWALL_SHOW_COLUMNS'); ?></button></p>
 	<?php endif; ?>
-	<ul class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?>" style="<?php echo $this->escape($style->wallStyle()); ?>--corkwall-height:<?php echo $height; ?>rem;--corkwall-full:<?php echo $full; ?>rem">
+	<ul class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?>"<?php echo $style->opensOnHover() ? ' data-corkwall-hover' : ''; ?> style="<?php echo $this->escape($style->wallStyle()); ?>--corkwall-height:<?php echo $height; ?>rem;--corkwall-full:<?php echo $full; ?>rem">
 		<?php foreach ($this->notes as $note) : ?>
-			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $style->noteClass($note); ?><?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>"
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $style->noteClass($note); ?><?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo $note->featured ? ' is-featured' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>"
 				style="--x:<?php echo (int) $note->pos_x; ?>;--y:<?php echo (int) $note->pos_y; ?>;--tilt:<?php echo $style->tilt($note); ?>deg;--room:<?php echo Placement::room($note, $this->notes, (int) $this->board->per_page, $this->board->usesPlace()); ?>"
 				data-id="<?php echo (int) $note->id; ?>" data-x="<?php echo (int) $note->pos_x; ?>" data-y="<?php echo (int) $note->pos_y; ?>"<?php echo $note->canMove && !$this->inColumns ? ' data-movable' : ''; ?>>
 				<?php if ($note->canMove && !$this->inColumns) : ?>

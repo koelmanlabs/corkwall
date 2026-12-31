@@ -20,7 +20,6 @@ use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 
 \defined('_JEXEC') or die;
@@ -36,7 +35,7 @@ final class Corkwall extends Adapter implements SubscriberInterface
 
     protected $extension = 'com_corkwall';
 
-    /** Only makes the address by which Smart Search knows a note. The link of a result goes to the board. */
+    /** Only makes the address by which Smart Search knows a note. The link of a result goes to the page of the note. */
     protected $layout = 'note';
 
     protected $type_title = 'Noticeboard';
@@ -114,7 +113,7 @@ final class Corkwall extends Adapter implements SubscriberInterface
         }
 
         $item->url      = $this->getUrl($item->id, $this->extension, $this->layout);
-        $item->route    = Uddeim::getNoteLink($item);
+        $item->route    = Labels::pageLink($item);
         $item->language = '*';
         $item->state    = (int) $board->state === 1 && !Extras::isFulfilled($board, $item) ? 1 : 0;
         $item->access   = (int) $board->access;

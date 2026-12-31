@@ -20,11 +20,18 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 $message = $this->messageButton->getAttributes($this->note);
 $filters = '';
 
+if ($this->isSingle) {
+	$filters = '<input type="hidden" name="single" value="1">';
+}
+
 // After the action, the visitor sees the same notes.
 foreach ($this->filters as $name => $value) {
 	$filters .= '<input type="hidden" name="' . $name . '" value="' . $this->escape($value) . '">';
 }
 ?>
+<?php if (!$this->isSingle) : ?>
+	<p class="corkwall-write corkwall-extra"><a href="<?php echo Route::_(Labels::pageLink($this->note)); ?>"><?php echo Text::_('COM_CORKWALL_PAGE'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
+<?php endif; ?>
 <?php if ($this->note->event_date && Extras::hasDays($this->board)) : ?>
 	<p class="corkwall-write corkwall-extra"><a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.calendar&id=' . (int) $this->note->id); ?>" rel="nofollow"><?php echo Text::_('COM_CORKWALL_CALENDAR'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
 <?php endif; ?>
@@ -48,7 +55,7 @@ foreach ($this->filters as $name => $value) {
 		</form>
 	</details>
 <?php endif; ?>
-<?php if ($this->note->canDelete || $this->note->canRenew || $this->note->canEdit || $this->note->canRepeat || $this->note->canFulfil || (!$this->note->state && $this->canModerate)) : ?>
+<?php if ($this->note->canDelete || $this->note->canRenew || $this->note->canEdit || $this->note->canRepeat || $this->note->canFulfil || $this->note->canFeature || (!$this->note->state && $this->canModerate)) : ?>
 	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions">
 		<?php if (!$this->note->state && $this->canModerate) : ?>
 			<button type="submit" name="task" value="note.approve"><?php echo Text::_('COM_CORKWALL_APPROVE'); ?></button>
@@ -60,6 +67,9 @@ foreach ($this->filters as $name => $value) {
 		<?php endif; ?>
 		<?php if ($this->note->canFulfil) : ?>
 			<button type="submit" name="task" value="<?php echo $this->note->isFulfilled ? 'note.reopen' : 'note.fulfil'; ?>"><?php echo Text::_(Labels::key($this->board, $this->note->isFulfilled ? 'COM_CORKWALL_REOPEN' : 'COM_CORKWALL_FULFIL')); ?></button>
+		<?php endif; ?>
+		<?php if ($this->note->canFeature) : ?>
+			<button type="submit" name="task" value="<?php echo $this->note->featured ? 'note.unfeature' : 'note.feature'; ?>" class="corkwall-extra"><?php echo Text::_($this->note->featured ? 'COM_CORKWALL_UNFEATURE' : 'COM_CORKWALL_FEATURE'); ?></button>
 		<?php endif; ?>
 		<?php if ($this->note->canEdit) : ?>
 			<a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&edit=' . (int) $this->note->id); ?>#corkwall-form"><?php echo Text::_('COM_CORKWALL_EDIT'); ?></a>

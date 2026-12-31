@@ -24,7 +24,9 @@ class Router extends RouterView
     {
         $boards = new RouterViewConfiguration('boards');
         $this->registerView($boards);
-        $this->registerView((new RouterViewConfiguration('board'))->setKey('id')->setParent($boards));
+        $board = (new RouterViewConfiguration('board'))->setKey('id')->setParent($boards);
+        $this->registerView($board);
+        $this->registerView((new RouterViewConfiguration('note'))->setKey('id')->setParent($board, 'board_id'));
 
         $this->registerView(new RouterViewConfiguration('follow'));
 
@@ -44,5 +46,16 @@ class Router extends RouterView
     public function getBoardId($segment, $query): int
     {
         return ctype_digit((string) $segment) ? (int) $segment : 0;
+    }
+
+    /** Only a number: words of the note would stay in the address after it changed or left the board. */
+    public function getNoteSegment($id, $query): array
+    {
+        return $this->getBoardSegment($id, $query);
+    }
+
+    public function getNoteId($segment, $query): int
+    {
+        return $this->getBoardId($segment, $query);
     }
 }

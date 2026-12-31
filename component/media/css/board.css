@@ -96,3 +96,5 @@ th > .corkwall-picture { width: 5rem; }
 .corkwall-more summary { cursor: pointer; text-decoration: underline; }
 .corkwall-more[open] summary { display: none; }
 #corkwall-form { scroll-margin-top: 5rem; }
+.corkwall-featured { width: fit-content; margin-bottom: .35rem; padding: 0 .5rem; border-radius: .25rem; background: #f7c325; color: #222; }
+.corkwall-share { margin-top: 1rem; }

@@ -13,9 +13,13 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
+<?php if ($this->note->featured) : ?>
+	<strong class="corkwall-status corkwall-featured"><span aria-hidden="true">★</span> <span><?php echo Text::_('COM_CORKWALL_FEATURED'); ?></span></strong>
+<?php endif; ?>
 <?php if ($this->note->isFulfilled) : ?>
 	<strong class="corkwall-status corkwall-fulfilled"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_FULFILLED')); ?></strong>
 <?php endif; ?>
 <?php if ($this->note->title !== '') : ?>
-	<h2 class="corkwall-title"><?php echo $this->escape($this->note->title); ?></h2>
+	<?php $tag = $this->isSingle ? 'h1' : 'h2'; ?>
+	<<?php echo $tag; ?> class="corkwall-title"><?php echo $this->escape($this->note->title); ?></<?php echo $tag; ?>>
 <?php endif; ?>
