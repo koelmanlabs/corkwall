@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 \defined('_JEXEC') or die;
 
@@ -27,7 +28,7 @@ class ProfileModel extends BaseDatabaseModel
         $query = $db->getQuery(true)
             ->select($db->quoteName('a') . '.*')
             ->select($db->quoteName('b.title', 'board'))
-            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events']))
+            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events', 'b.params']))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('INNER', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
             ->where($db->quoteName('a.created_by') . ' = :author')
@@ -45,6 +46,9 @@ class ProfileModel extends BaseDatabaseModel
                 ->whereIn($db->quoteName('a.contact'), [Contact::NAME, Contact::PHONE], ParameterType::STRING);
         }
 
-        return $db->setQuery($query, 0, max(1, $limit))->loadObjectList();
+        $notes = $db->setQuery($query, 0, max(1, $limit))->loadObjectList();
+        array_map(Purpose::apply(...), $notes);
+
+        return $notes;
     }
 }

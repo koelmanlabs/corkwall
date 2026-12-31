@@ -45,7 +45,7 @@ class BoardModel extends FormModel
     {
         $table = $this->getMVCFactory()->createTable('Board', 'Administrator');
 
-        if ($id < 1 || !$table->load($id) || (int) $table->state !== 1) {
+        if ($id < 1 || !$table->open($id) || (int) $table->state !== 1) {
             throw new \RuntimeException(Text::_('COM_CORKWALL_ERROR_BOARD_NOT_FOUND'), 404);
         }
 

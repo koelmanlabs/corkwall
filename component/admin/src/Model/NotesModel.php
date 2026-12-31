@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 \defined('_JEXEC') or die;
 
@@ -33,13 +34,21 @@ class NotesModel extends ListModel
         return parent::getStoreId($id . ':' . $this->getState('filter.search') . ':' . $this->getState('filter.state') . ':' . $this->getState('filter.board_id'));
     }
 
+    protected function _getList($query, $limitstart = 0, $limit = 0)
+    {
+        $notes = parent::_getList($query, $limitstart, $limit);
+        array_map(Purpose::apply(...), $notes);
+
+        return $notes;
+    }
+
     protected function getListQuery()
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
             ->select('a.*')
             ->select($db->quoteName('b.title', 'board_title'))
-            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events']))
+            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events', 'b.params']))
             ->select('COALESCE(' . $db->quoteName('u.name') . ', ' . $db->quoteName('a.author_name') . ') AS ' . $db->quoteName('author'))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('LEFT', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))

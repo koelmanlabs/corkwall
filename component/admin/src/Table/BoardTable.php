@@ -22,6 +22,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 \defined('_JEXEC') or die;
 
@@ -45,6 +46,8 @@ class BoardTable extends Table
 
     protected $_jsonEncode = ['params'];
 
+    private bool $isReadOnly = false;
+
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__corkwall_boards', 'id', $db, $dispatcher);
@@ -59,6 +62,28 @@ class BoardTable extends Table
         }
 
         return parent::bind($src, $ignore);
+    }
+
+    /** Loads the board as visitors have it: without the settings that its purpose hides. Use load() to change the board. */
+    public function open(int $id): bool
+    {
+        $this->isReadOnly = $this->load($id);
+
+        if ($this->isReadOnly) {
+            Purpose::apply($this);
+        }
+
+        return $this->isReadOnly;
+    }
+
+    public function store($updateNulls = false)
+    {
+        // This would erase the hidden settings.
+        if ($this->isReadOnly) {
+            throw new \LogicException('A board from open() cannot be stored.');
+        }
+
+        return parent::store($updateNulls);
     }
 
     public function isWall(): bool
@@ -255,7 +280,7 @@ class BoardTable extends Table
         $params = new Registry($this->params);
         $relays = Contact::relays($this);
 
-        if (!$relays && \in_array(Contact::RELAY, (array) $params->get('contacts', []), true)) {
+        if (!$relays && Purpose::has($this, 'contact') && \in_array(Contact::RELAY, (array) $params->get('contacts', []), true)) {
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_CONTACT_NAME'));
         }
 

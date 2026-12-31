@@ -10,6 +10,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 \defined('_JEXEC') or die;
 
@@ -54,6 +55,11 @@ class BoardModel extends AdminModel
         $relays = Contact::relays($item);
 
         $item->params['relays'] = array_map(static fn ($id, array $relay): array => ['id' => (string) $id] + $relay, array_keys($relays), $relays);
+
+        // A new board gets the default of the form.
+        if ($item->id) {
+            $item->params['purpose'] = Purpose::of($item);
+        }
 
         return $item;
     }
