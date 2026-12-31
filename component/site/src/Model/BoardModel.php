@@ -322,6 +322,7 @@ class BoardModel extends FormModel
         $private = Permissions::addPrivate($user, $board) ? (new PrivateInfo($this->getDatabase()))->prepare($data) : null;
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
         $db      = $this->getDatabase();
+        $this->checkTime($board, $data);
         $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
         $values  = [
             'topic'        => $data['topic'] ?? '',
@@ -421,6 +422,7 @@ class BoardModel extends FormModel
         $user  = $this->getCurrentUser();
         // Moderators do not see these, so a change does not have to be approved.
         $private = Permissions::addPrivate($user, $board) ? (new PrivateInfo($db))->prepare($data, (int) $note->id) : null;
+        $this->checkTime($board, $data);
         $photo = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
 
         try {
@@ -540,6 +542,14 @@ class BoardModel extends FormModel
 
         if (mb_strlen($note->text) > $max) {
             throw new \UnexpectedValueException(Text::sprintf('COM_CORKWALL_ERROR_TEXT_LENGTH', $max));
+        }
+    }
+
+    /** Somebody who enters a time means an activity. Without its date, that would become another note that nobody finds by day. */
+    private function checkTime(object $board, array $data): void
+    {
+        if (Extras::isMixed($board) && trim((string) ($data['event_time'] ?? '')) !== '' && trim((string) ($data['event_date'] ?? '')) === '') {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_EVENT_TIME_ONLY'));
         }
     }
 
@@ -695,7 +705,7 @@ class BoardModel extends FormModel
         return $form;
     }
 
-    /** A request can have a day, or say in words when it is, or neither. An activity always has a day. */
+    /** A request can have a day, or say in words when it is, or neither. An activity always has a day, but a mixed board has other notes too. */
     private function prepareDetails(Form $form, object $board): void
     {
         $isRequest = Extras::hasDetails($board) && !(int) $board->events;
@@ -706,6 +716,13 @@ class BoardModel extends FormModel
             $form->setFieldAttribute('event_date', 'description', 'COM_CORKWALL_FIELD_DAY_DESC');
         } else {
             $form->removeField('moment');
+        }
+
+        // An activity that somebody posts again needs its new day.
+        if (Extras::isMixed($board) && !$this->repeated) {
+            $form->setFieldAttribute('event_date', 'required', 'false');
+            $form->setFieldAttribute('event_date', 'label', 'COM_CORKWALL_FIELD_DAY_MIXED');
+            $form->setFieldAttribute('event_date', 'description', 'COM_CORKWALL_FIELD_DAY_MIXED_DESC');
         }
 
         if (!Extras::hasDetails($board)) {

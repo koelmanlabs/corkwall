@@ -112,8 +112,10 @@ Drag a note with the mouse, or move it with a finger on its pin or tape. With th
 For a neighbourhood association, a club with departments or a group that organises things. All are off until you use them, for each board.
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
-- **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
-- On a board with activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
+- **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used.
+- **Notes without a date**: on a board for a **Neighbourhood or club**, authors can also post an ordinary note, by leaving the date empty. It comes after the activities, and **Days on the board** applies to it. With **Set up everything myself**, each note on a board with activities needs a date.
+- If a cork board has more than one page of activities, it shows them in columns.
+- On a board with only activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
 - **Module**: **CorkWall: notes and activities** shows the next activities or, if you choose that under **Show**, the newest notes of one board or all boards, for example on the front page. It has no names of authors, and leaves out requests that are filled. Visitors only see what is on boards that they may see. After the installation, publish it under **Content > Site Modules**.

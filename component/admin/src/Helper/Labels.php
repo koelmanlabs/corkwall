@@ -29,13 +29,14 @@ final class Labels
     }
 
     /**
-     * The language key for this board: a board with activities or requests does not talk about notes. A text without
+     * The language key for this board: a board with only activities or requests does not talk about notes. A text without
      * its own version for them stays as it is.
      */
     public static function key(object $board, string $key): string
     {
         $own = $key . match (true) {
-            (int) $board->events === 1                 => '_EVENT',
+            Extras::needsDay($board)                   => '_EVENT',
+            Extras::isMixed($board)                    => '_MIXED',
             Purpose::of($board) === Purpose::REQUESTS => '_REQUEST',
             default                                    => '',
         };

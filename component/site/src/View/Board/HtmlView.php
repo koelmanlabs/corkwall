@@ -15,6 +15,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
@@ -282,7 +283,7 @@ class HtmlView extends BaseHtmlView
 
     protected function countText(int $number): string
     {
-        return Text::plural($this->board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
+        return Text::plural(Extras::needsDay($this->board) ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
     }
 
     /** The note that the user wants to change or repeat, if that is allowed. */

@@ -10,6 +10,7 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Boards\HtmlView $this */
@@ -27,7 +28,7 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 					<?php if ($board->description) : ?>
 						<p class="corkwall-text"><?php echo nl2br($this->escape($board->description)); ?></p>
 					<?php endif; ?>
-					<p class="corkwall-number"><?php echo Text::plural($board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $this->numbers[$id] ?? 0); ?></p>
+					<p class="corkwall-number"><?php echo Text::plural(Extras::needsDay($board) ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $this->numbers[$id] ?? 0); ?></p>
 					<?php if ($this->favourites[$id] ?? 0) : ?>
 						<p class="corkwall-number"><a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $id . '&favourites=1'); ?>"><?php echo Text::plural('COM_CORKWALL_N_FAVOURITES', $this->favourites[$id]); ?></a></p>
 					<?php endif; ?>
