@@ -1,5 +1,5 @@
 ALTER TABLE "#__corkwall_notes" ADD COLUMN "posted" timestamp without time zone;
-UPDATE "#__corkwall_notes" SET "posted" = "created" WHERE "state" = 1;
+UPDATE "#__corkwall_notes" SET "posted" = "created" WHERE "state" <> 0;
 CREATE TABLE IF NOT EXISTS "#__corkwall_follows" (
   "board_id" bigint NOT NULL,
   "user_id" bigint NOT NULL,

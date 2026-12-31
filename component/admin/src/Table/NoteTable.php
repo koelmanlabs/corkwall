@@ -74,9 +74,30 @@ class NoteTable extends Table
             return false;
         }
 
-        Search::notesChanged((array) ($pks ?? $this->id));
+        $ids = array_map('intval', (array) ($pks ?? $this->id));
+
+        if ((int) $state === 1 && $ids) {
+            $this->rememberPosted($ids);
+        }
+
+        Search::notesChanged($ids);
 
         return true;
+    }
+
+    /** A note from the trash can come on the board without store(), for the first time. */
+    private function rememberPosted(array $ids): void
+    {
+        $db    = $this->getDatabase();
+        $now   = Factory::getDate()->toSql();
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__corkwall_notes'))
+            ->set($db->quoteName('posted') . ' = :now')
+            ->where($db->quoteName('state') . ' = 1')
+            ->where($db->quoteName('posted') . ' IS NULL')
+            ->whereIn($db->quoteName('id'), $ids)
+            ->bind(':now', $now);
+        $db->setQuery($query)->execute();
     }
 
     /** Changes when the author changes the note, so nobody approves something else than what the page showed. */
