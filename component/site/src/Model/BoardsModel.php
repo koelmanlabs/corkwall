@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseQuery;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 
 \defined('_JEXEC') or die;
@@ -62,6 +63,22 @@ class BoardsModel extends BaseDatabaseModel
             ->select($db->quoteName(['id', 'board_id', 'title', 'text', 'event_date', 'event_time', 'place']))
             ->where($db->quoteName('event_date') . ' IS NOT NULL')
             ->order($db->quoteName(['event_date', 'event_time', 'id']));
+
+        return $db->setQuery($query, 0, $limit)->loadObjectList();
+    }
+
+    /** The newest notes on these boards, by the time they came on the board. Requests that are filled are not news. */
+    public function getNewest(array $boards, int $limit): array
+    {
+        $db      = $this->getDatabase();
+        $canFill = array_keys(array_filter($boards, Extras::canFulfil(...)));
+        $query   = $this->currentNotes(array_keys($boards))
+            ->select($db->quoteName(['id', 'board_id', 'title', 'text', 'event_date', 'event_time', 'place', 'posted']))
+            ->order([$db->quoteName('posted') . ' DESC', $db->quoteName('id') . ' DESC']);
+
+        if ($canFill) {
+            $query->where('(' . $db->quoteName('fulfilled') . ' = 0 OR ' . $db->quoteName('board_id') . ' NOT IN (' . implode(',', $canFill) . '))');
+        }
 
         return $db->setQuery($query, 0, $limit)->loadObjectList();
     }

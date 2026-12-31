@@ -42,7 +42,7 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 **Load example** on the dashboard (**Components > CorkWall**) adds three boards with made-up notes: activities with a map, a cork board, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
 
-- Visitors can see these boards if they have the address, or if your site shows the list of boards or the module with activities.
+- Visitors can see these boards if they have the address, or if your site shows the list of boards or the CorkWall module.
 - The activities take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
 - **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
 - Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
@@ -75,7 +75,7 @@ For a neighbourhood association, a club with departments or a group that organis
 - On a board with activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
-- **Module**: **CorkWall: next activities** shows the next activities, for example on the front page. Visitors only see activities on boards that they may see. After the installation, publish it under **Content > Site Modules**.
+- **Module**: **CorkWall: notes and activities** shows the next activities or, if you choose that under **Show**, the newest notes of one board or all boards, for example on the front page. It has no names of authors, and leaves out requests that are filled. Visitors only see what is on boards that they may see. After the installation, publish it under **Content > Site Modules**.
 - **Events of JEM**: with [JEM](https://www.joomlaeventmanager.net) (Joomla Event Manager), turn on **Show events of JEM** in the settings of a board with activities. The next six events of all categories, or of those you choose, are then above the activities, and also in the module.
   - A click opens the event in JEM. CorkWall does not copy or change anything in JEM.
   - Visitors only see events that they may see in JEM. Searching and the filter for days also apply to these events. With another filter they are hidden, because they do not have the neighbourhoods, topics and places of the board.
