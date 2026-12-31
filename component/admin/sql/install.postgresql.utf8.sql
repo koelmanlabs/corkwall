@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_boards" (
   "access" bigint DEFAULT 1 NOT NULL,
   "state" smallint DEFAULT 1 NOT NULL,
   "created" timestamp without time zone NOT NULL,
+  "demo" smallint DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")
 );
 CREATE INDEX "#__corkwall_boards_idx_state" ON "#__corkwall_boards" ("state");
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "state" smallint DEFAULT 1 NOT NULL,
   "fulfilled" smallint DEFAULT 0 NOT NULL,
   "posted" timestamp without time zone,
+  "demo" smallint DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")
 );
 CREATE INDEX "#__corkwall_notes_idx_board_state" ON "#__corkwall_notes" ("board_id", "state");
