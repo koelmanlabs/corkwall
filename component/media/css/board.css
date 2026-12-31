@@ -2,6 +2,11 @@
 .corkwall-new summary { display: inline-block; }
 .corkwall-new form { max-width: 32rem; margin-block: 1rem; }
 
+.corkwall-follow { margin-block: 1rem; }
+.corkwall-follow > summary { width: fit-content; cursor: pointer; text-decoration: underline; }
+.corkwall-follow form { display: grid; gap: .75rem; max-width: 32rem; margin-block: .75rem 1.25rem; }
+.corkwall-follow p { margin: 0; }
+.corkwall-mine { align-self: end; padding-block: .4rem; }
 .corkwall-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-block: 1rem; }
 .corkwall-search p { flex-basis: 100%; margin: 0; }
 .corkwall-pages { margin-top: 1rem; }

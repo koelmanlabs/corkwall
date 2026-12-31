@@ -17,6 +17,7 @@ use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
@@ -24,7 +25,7 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 
 \defined('_JEXEC') or die;
 
-/** Scheduled task: deletes notes that expired long ago, and tells authors with uddeIM that their note disappears soon. */
+/** Scheduled task: deletes notes that expired long ago, tells authors with uddeIM that their note disappears soon, and mails new notes to members who follow a board. */
 final class Corkwall extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
@@ -54,7 +55,31 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
 
         $this->deleteExpired();
 
-        return $this->tellAuthors();
+        // On the command line Joomla only knows the address of the site from its configuration.
+        try {
+            $hasAddress = !str_contains(Uri::root(), 'joomla.invalid');
+        } catch (\RuntimeException) {
+            $hasAddress = false;
+        }
+
+        if (!$hasAddress) {
+            $this->logTask('CorkWall: set $live_site in configuration.php, with a slash at the end, or use --live-site.', 'error');
+
+            return Status::KNOCKOUT;
+        }
+
+        $this->tellAuthors();
+
+        return $this->tellFollowers();
+    }
+
+    /** With many members, the task goes on in a new run. */
+    private function tellFollowers(): int
+    {
+        [$sent, $failed, $more] = (new Follows($this->getDatabase()))->send();
+        $this->logTask('CorkWall: ' . $sent . ' members have a mail with new notes. Not sent: ' . $failed . '.', $failed ? 'warning' : 'info');
+
+        return $more ? Status::WILL_RESUME : Status::OK;
     }
 
     private function deleteExpired(): void
@@ -82,28 +107,15 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         $this->logTask('CorkWall: ' . $deleted . ' notes deleted that expired more than ' . $days . ' days ago.');
     }
 
-    private function tellAuthors(): int
+    private function tellAuthors(): void
     {
-        // On the command line Joomla only knows the address of the site from its configuration.
-        try {
-            $hasAddress = !str_contains(Uri::root(), 'joomla.invalid');
-        } catch (\RuntimeException) {
-            $hasAddress = false;
-        }
-
-        if (!$hasAddress) {
-            $this->logTask('CorkWall: set $live_site in configuration.php, with a slash at the end, or use --live-site.', 'error');
-
-            return Status::KNOCKOUT;
-        }
-
         $notices = new Notices($this->getDatabase());
         $api     = $notices->isOn('notice_expires') ? Uddeim::getApi() : null;
 
         if (!$api) {
             $this->logTask('CorkWall: uddeIM 6 is not available, or the notice is off.');
 
-            return Status::OK;
+            return;
         }
 
         $db    = $this->getDatabase();
@@ -141,7 +153,5 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         }
 
         $this->logTask('CorkWall: ' . $told . ' authors have a notice about a note that expires.');
-
-        return Status::OK;
     }
 }

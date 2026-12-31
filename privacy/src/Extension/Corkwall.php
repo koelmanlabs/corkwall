@@ -56,10 +56,16 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             $responses->addItem($this->createItemFromArray($response, $response['note_id']));
         }
 
-        $event->addResult([$domain, $reports, $responses]);
+        $follows = $this->createDomain('corkwall_follows', 'corkwall_follows_data');
+
+        foreach ($this->getFollows((int) $user->id) as $follow) {
+            $follows->addItem($this->createItemFromArray($follow, $follow['board_id']));
+        }
+
+        $event->addResult([$domain, $reports, $responses, $follows]);
     }
 
-    /** Deletes the notes, their photos, and the reports that the user made. */
+    /** Deletes the notes, their photos, the reports that the user made, and the boards that the user follows. */
     public function onPrivacyRemoveData(RemoveDataEvent $event): void
     {
         $user = $event->getUser();
@@ -94,6 +100,20 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             ->from($db->quoteName('#__corkwall_responses'))
             ->where($db->quoteName('user_id') . ' = :user')
             ->order($db->quoteName('note_id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The boards that the user receives mail about. */
+    private function getFollows(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['board_id', 'days', 'topic', 'region', 'since']))
+            ->from($db->quoteName('#__corkwall_follows'))
+            ->where($db->quoteName('user_id') . ' = :user')
+            ->order($db->quoteName('board_id'))
             ->bind(':user', $userId, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadAssocList();

@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "publish_down" timestamp without time zone,
   "state" smallint DEFAULT 1 NOT NULL,
   "fulfilled" smallint DEFAULT 0 NOT NULL,
+  "posted" timestamp without time zone,
   PRIMARY KEY ("id")
 );
 CREATE INDEX "#__corkwall_notes_idx_board_state" ON "#__corkwall_notes" ("board_id", "state");
@@ -77,3 +78,15 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_responses" (
   PRIMARY KEY ("note_id", "user_id")
 );
 CREATE INDEX "#__corkwall_responses_idx_user_created" ON "#__corkwall_responses" ("user_id", "created");
+
+CREATE TABLE IF NOT EXISTS "#__corkwall_follows" (
+  "board_id" bigint NOT NULL,
+  "user_id" bigint NOT NULL,
+  "days" smallint DEFAULT 7 NOT NULL,
+  "topic" varchar(100) DEFAULT '' NOT NULL,
+  "region" varchar(100) DEFAULT '' NOT NULL,
+  "since" timestamp without time zone NOT NULL,
+  "tried" timestamp without time zone NOT NULL,
+  PRIMARY KEY ("board_id", "user_id")
+);
+CREATE INDEX "#__corkwall_follows_idx_user" ON "#__corkwall_follows" ("user_id");

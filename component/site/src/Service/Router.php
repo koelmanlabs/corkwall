@@ -26,6 +26,8 @@ class Router extends RouterView
         $this->registerView($boards);
         $this->registerView((new RouterViewConfiguration('board'))->setKey('id')->setParent($boards));
 
+        $this->registerView(new RouterViewConfiguration('follow'));
+
         parent::__construct($app, $menu);
 
         $this->attachRule(new MenuRules($this));

@@ -45,8 +45,8 @@ In the settings of a board, choose what you use it for. The form then only shows
 | | Has |
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |
-| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics and photos |
-| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, topics and photos |
+| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos and mail about new notes |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, topics, photos and mail about new notes |
 | **Set up everything myself** | All functions |
 
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
@@ -126,6 +126,22 @@ In the settings of a board, for example for vacancies, you can also turn on:
 
 If you turn these off later, titles and longer texts that notes already have stay.
 
+## Mail about new notes
+
+Turn on **Mail about new notes** in the settings of a board. Members then have **Keep me informed** on the board, and choose:
+
+- at most one mail a day, or one a week;
+- one neighbourhood or topic, if the board has them.
+
+Nobody receives this mail without asking for it. It has the new notes of all boards that the member follows, with links and without names or phone numbers. If there is nothing new, there is no mail. A note that waited for approval counts from the moment it was approved.
+
+- Each mail has a link to stop, which also works without logging in. The page behind it has a button, because some mail programs open links by themselves.
+- A member who may no longer see a board receives nothing about it.
+- The scheduled task **CorkWall** sends the mails, once a day. The site must be able to send mail. If a mail fails, the task tries again the next day.
+- If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
+
+With **Only my notes**, next to the search field, members find their own notes on a busy board.
+
 ## Dashboard and statistics
 
 **Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
@@ -138,7 +154,7 @@ On a cork board and a board with its own style, notes take turns with seven shap
 
 ## Reports
 
-Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. With uddeIM 6 they get a notice with a link to the note.
+Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. They get a notice with a link to the note: in uddeIM 6, or else by mail.
 
 - A report never hides a note by itself, so members cannot use it to silence somebody.
 - A member can report a note once, and 10 notes in 24 hours. Moderators see who reported.
@@ -155,7 +171,7 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user, and the boards that the user follows. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 
@@ -169,7 +185,7 @@ With uddeIM 6, a note of another user has the link **Send a message**. The messa
 CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the options:
 
 - Authors hear that their note is approved, or that somebody else removed it.
-- Moderators hear that a note waits. There is at most one unread notice for each board.
+- Moderators hear that a note waits. There is at most one unread notice for each board. Without uddeIM, up to ten moderators get this notice and the one about a report by mail. As long as a note waits, there is at most one mail a day for each board.
 - Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 
 ## Community Builder

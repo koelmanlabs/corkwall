@@ -467,6 +467,7 @@ class NoteController extends BaseController
             'region' => Request::string($this->input->post, 'region'),
             'when'   => Request::string($this->input->post, 'when'),
             'place'  => Request::string($this->input->post, 'place'),
+            'mine'   => Request::int($this->input->post, 'mine'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';
