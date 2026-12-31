@@ -21,6 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
@@ -173,6 +174,8 @@ class HtmlView extends BaseHtmlView
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
         $assets->useStyle($isWall ? 'com_corkwall.shapes' : 'com_corkwall.messages')->useScript('com_corkwall.board');
         $document->addScriptOptions('com_corkwall', ['move' => Uri::base(true) . '/index.php?option=com_corkwall&task=note.move&format=json']);
+
+        Brand::useStyle();
 
         parent::display($tpl);
     }

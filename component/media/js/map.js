@@ -134,7 +134,7 @@ document.querySelectorAll('[data-corkwall-map]').forEach((root) => {
 
       const marker = addMarker(map, spot, pin);
       if (!notes) return;
-      if (isRounded) L.circle(spot, { radius: ROUNDED_METRES, weight: 1, color: '#a32a1d', interactive: false }).addTo(map);
+      if (isRounded) L.circle(spot, { radius: ROUNDED_METRES, weight: 1, color: getComputedStyle(document.documentElement).getPropertyValue('--corkwall-accent') || '#a32a1d', interactive: false }).addTo(map);
       marker.bindPopup(makePopup(notes), { offset: [0, -30], maxHeight: 200 });
       notes.forEach(({ id }) => found.set(id, marker));
     });

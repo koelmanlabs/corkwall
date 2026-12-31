@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 
 \defined('_JEXEC') or die;
@@ -53,6 +54,8 @@ class HtmlView extends BaseHtmlView
         // The address has a key, so it is not for other sites.
         $app->setHeader('Referrer-Policy', 'no-referrer', true);
         $app->setHeader('Cache-Control', 'private, no-store', true);
+
+        Brand::useStyle();
 
         parent::display($tpl);
     }

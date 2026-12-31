@@ -10,6 +10,7 @@ namespace KoelmanLabs\Module\Corkwall\Site\Dispatcher;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardsModel;
 
 \defined('_JEXEC') or die;
@@ -46,6 +47,7 @@ class Dispatcher extends AbstractModuleDispatcher
         $assets = $app->getDocument()->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
         $assets->useStyle('com_corkwall.board');
+        Brand::useStyle();
 
         return $data + [
             'boards'     => $boards,

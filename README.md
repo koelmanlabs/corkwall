@@ -47,6 +47,27 @@ A board has a maximum number of notes, and one for each member. New boards start
 - **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
 - Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
 
+## House style
+
+**Components > CorkWall > Options > House style** gives all boards the style of your organisation, without CSS: a logo and name above the board, two colors, a font, the corners, and contact details below the board. What you leave empty is not shown. Text on a color becomes white or black by itself. It is off by default.
+
+- The list of boards and the module have the same style. A board with the template **Own style** can take its colors from it too: **Colors of the board > From the house style**.
+- The header, menu and footer of your site belong to your Joomla template. Set their colors there.
+
+### Template overrides
+
+Copy a file to the folder `html` of your template and change the copy. An update of CorkWall does not touch it, so compare it with the new original after an update.
+
+| Original | Copy in `templates/<your template>/html/` |
+|---|---|
+| `components/com_corkwall/tmpl/board/` | `com_corkwall/board/` |
+| `components/com_corkwall/tmpl/boards/` | `com_corkwall/boards/` |
+| `components/com_corkwall/layouts/corkwall/header.php` | `layouts/com_corkwall/corkwall/header.php` |
+| `components/com_corkwall/layouts/corkwall/contact.php` | `layouts/com_corkwall/corkwall/contact.php` |
+| `modules/mod_corkwall/tmpl/default.php` | `mod_corkwall/default.php` |
+
+A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
+
 ## What a board is for
 
 In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.
