@@ -10,11 +10,12 @@ namespace KoelmanLabs\Module\Corkwall\Site\Dispatcher;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardsModel;
 
 \defined('_JEXEC') or die;
 
-/** The next activities on the boards that the visitor may see. */
+/** The next activities or the newest notes on the boards that the visitor may see. */
 class Dispatcher extends AbstractModuleDispatcher
 {
     private const MAX = 20;
@@ -38,16 +39,21 @@ class Dispatcher extends AbstractModuleDispatcher
             $boards = array_intersect_key($boards, [$chosen => true]);
         }
 
+        $newest = $data['params']->get('show', 'activities') === 'notes';
+        $count  = max(1, min(self::MAX, (int) $data['params']->get('count', 5)));
+
         // The day and time look the same as on the board.
         $app->getLanguage()->load('com_corkwall', JPATH_SITE . '/components/com_corkwall');
         $assets = $app->getDocument()->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
         $assets->useStyle('com_corkwall.board');
+        Brand::useStyle();
 
         return $data + [
             'boards'     => $boards,
             'showBoard'  => !$chosen,
-            'activities' => $model->getUpcoming($boards, max(1, min(self::MAX, (int) $data['params']->get('count', 5)))),
+            'newest'     => $newest,
+            'activities' => $newest ? $model->getNewest($boards, $count) : $model->getUpcoming($boards, $count),
         ];
     }
 }

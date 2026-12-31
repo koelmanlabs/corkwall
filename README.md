@@ -42,10 +42,31 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 **Load example** on the dashboard (**Components > CorkWall**) adds four boards with made-up notes: activities with a map, a cork board, requests, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
 
-- Visitors can see these boards if they have the address, or if your site shows the list of boards or the module with activities.
+- Visitors can see these boards if they have the address, or if your site shows the list of boards or the CorkWall module.
 - Activities, and requests with a date, take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
 - **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
 - Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
+
+## House style
+
+**Components > CorkWall > Options > House style** gives all boards the style of your organisation, without CSS: a logo and name above the board, two colors, a font, the corners, and contact details below the board. What you leave empty is not shown. Text on a color becomes white or black by itself. It is off by default.
+
+- The list of boards and the module have the same style. A board with the template **Own style** can take its colors from it too: **Colors of the board > From the house style**.
+- The header, menu and footer of your site belong to your Joomla template. Set their colors there.
+
+### Template overrides
+
+Copy a file to the folder `html` of your template and change the copy. An update of CorkWall does not touch it, so compare it with the new original after an update.
+
+| Original | Copy in `templates/<your template>/html/` |
+|---|---|
+| `components/com_corkwall/tmpl/board/` | `com_corkwall/board/` |
+| `components/com_corkwall/tmpl/boards/` | `com_corkwall/boards/` |
+| `components/com_corkwall/layouts/corkwall/header.php` | `layouts/com_corkwall/corkwall/header.php` |
+| `components/com_corkwall/layouts/corkwall/contact.php` | `layouts/com_corkwall/corkwall/contact.php` |
+| `modules/mod_corkwall/tmpl/default.php` | `mod_corkwall/default.php` |
+
+A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
 ## What a board is for
 
@@ -76,7 +97,7 @@ For a neighbourhood association, a club with departments or a group that organis
 - On a board with activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
-- **Module**: **CorkWall: next activities** shows the next activities, for example on the front page. Visitors only see activities on boards that they may see. After the installation, publish it under **Content > Site Modules**.
+- **Module**: **CorkWall: notes and activities** shows the next activities or, if you choose that under **Show**, the newest notes of one board or all boards, for example on the front page. It has no names of authors, and leaves out requests that are filled. Visitors only see what is on boards that they may see. After the installation, publish it under **Content > Site Modules**.
 - **Events of JEM**: with [JEM](https://www.joomlaeventmanager.net) (Joomla Event Manager), turn on **Show events of JEM** in the settings of a board with activities. The next six events of all categories, or of those you choose, are then above the activities, and also in the module.
   - A click opens the event in JEM. CorkWall does not copy or change anything in JEM.
   - Visitors only see events that they may see in JEM. Searching and the filter for days also apply to these events. With another filter they are hidden, because they do not have the neighbourhoods, topics and places of the board.

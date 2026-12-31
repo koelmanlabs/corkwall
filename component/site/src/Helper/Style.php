@@ -60,7 +60,7 @@ final class Style
             \in_array($pattern, self::PATTERNS, true) ? 'corkwall-pattern-' . $pattern : '',
             \in_array($font, self::FONTS, true) ? 'corkwall-font-' . $font : '',
             $this->params->get('frame', 1) ? '' : 'corkwall-frameless',
-            self::isDark($this->color('board_color', '#e8eef2')) ? 'corkwall-dark' : '',
+            self::isDark($this->boardColor()) ? 'corkwall-dark' : '',
             $this->isFixed() ? 'corkwall-fixed' : '',
             $this->isFixed() && self::isDark($this->color('paper_color', '#ffffff')) ? 'corkwall-dark-paper' : '',
         ]));
@@ -72,8 +72,8 @@ final class Style
             return '';
         }
 
-        return '--corkwall-board:' . $this->color('board_color', '#e8eef2')
-            . ';--corkwall-frame:' . $this->color('frame_color', '#4a6072')
+        return '--corkwall-board:' . $this->boardColor()
+            . ';--corkwall-frame:' . ($this->isBrand() ? Brand::mainColor() : $this->color('frame_color', '#4a6072'))
             . ';--corkwall-paper:' . $this->color('paper_color', '#ffffff') . ';';
     }
 
@@ -110,15 +110,31 @@ final class Style
         return $this->isCustom && $this->params->get('paper') === 'fixed';
     }
 
+    /** Without a house style, the colors of the board itself count. */
+    private function isBrand(): bool
+    {
+        return $this->params->get('colors') === 'brand' && Brand::isOn();
+    }
+
+    private function boardColor(): string
+    {
+        return $this->isBrand() ? Brand::softColor() : $this->color('board_color', '#e8eef2');
+    }
+
     private function color(string $name, string $default): string
     {
-        $color = (string) $this->params->get($name, $default);
+        return self::cleanColor($this->params->get($name), $default);
+    }
+
+    public static function cleanColor(mixed $color, string $default): string
+    {
+        $color = \is_string($color) ? $color : '';
 
         return preg_match('/\A#[0-9a-f]{6}\z/i', $color) ? $color : $default;
     }
 
     /** Whether white text reads better on this color than black text (contrast of WCAG). */
-    private static function isDark(string $color): bool
+    public static function isDark(string $color): bool
     {
         [$red, $green, $blue] = array_map(static function (string $hex): float {
             $part = hexdec($hex) / 255;
