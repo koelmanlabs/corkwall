@@ -47,7 +47,7 @@ class Dispatcher extends AbstractModuleDispatcher
         return $data + [
             'boards'     => $boards,
             'showBoard'  => !$chosen,
-            'activities' => $model->getActivities($boards, max(1, min(self::MAX, (int) $data['params']->get('count', 5)))),
+            'activities' => $model->getUpcoming($boards, max(1, min(self::MAX, (int) $data['params']->get('count', 5)))),
         ];
     }
 }

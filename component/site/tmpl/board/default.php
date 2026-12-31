@@ -114,6 +114,7 @@ if ($this->places) {
 	<?php endif; ?>
 
 	<?php echo $this->mapType ? $this->loadTemplate('map' . $this->mapType) : ''; ?>
+	<?php echo $this->jemEvents ? $this->loadTemplate('jem') : ''; ?>
 	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>

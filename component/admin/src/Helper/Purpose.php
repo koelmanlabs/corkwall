@@ -46,6 +46,7 @@ final class Purpose
 
     /** The same for the settings in params. The contact people stay: they may still see who wrote the notes that go through them. */
     private const PARAMS = [
+        'events'    => ['jem' => 0],
         'contact'   => ['contacts' => [Contact::NAME], 'respond' => 0, 'relay_notice' => 0],
         'vacancies' => ['fulfil' => 0, 'titles' => 0, 'max_text' => 500],
     ];

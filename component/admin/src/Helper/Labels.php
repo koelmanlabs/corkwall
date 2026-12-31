@@ -78,6 +78,14 @@ final class Labels
             . self::place($note, $placeUrl) . '</div></div>';
     }
 
+    /** The title of an event of JEM with its link, its last day if it takes longer, and if it is cancelled or postponed. */
+    public static function jemEvent(object $event): string
+    {
+        return '<a href="' . self::escape($event->url) . '">' . self::escape(self::summary($event)) . '</a>'
+            . ($event->status === '' ? '' : ' <strong class="corkwall-jem-status">' . Text::_($event->status) . '</strong>')
+            . ($event->last_date === '' ? '' : '<small>' . Text::sprintf('COM_CORKWALL_JEM_UNTIL', self::escape(HTMLHelper::_('date', $event->last_date, Text::_('DATE_FORMAT_LC3'), null))) . '</small>');
+    }
+
     private static function place(object $note, string $url): string
     {
         // A marker of the author does not need a name.

@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
@@ -76,6 +77,11 @@ class HtmlView extends BaseHtmlView
     /** What map.js puts on OpenStreetMap. */
     protected array $pins = [];
 
+    /** The next events of JEM, see Jem::getEvents(). */
+    protected array $jemEvents = [];
+
+    protected const MAX_JEM = 6;
+
     /** Periods to filter activities by, in days. */
     protected const PERIODS = ['7', '30'];
 
@@ -122,6 +128,8 @@ class HtmlView extends BaseHtmlView
 
         $this->numbers     = $this->places ? $model->countPlaces($this->board, $this->filters) : [];
         $this->notes       = $model->getNotes($this->board, $start, $this->filters);
+        // Events of JEM do not have the topics, regions and places of the board.
+        $this->jemEvents   = $start || array_diff_key($active, ['search' => '', 'when' => '']) ? [] : Jem::getEvents($this->board, self::MAX_JEM, $this->filters['search'], $this->filters['when']);
         $this->messageButton = new MessageButton($user, $this->board);
         $this->inColumns   = (bool) $active || ($this->board->events && $total > $limit);
         $this->canModerate = Permissions::moderate($user, $this->board);
