@@ -10,6 +10,7 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 \defined('_JEXEC') or die;
@@ -19,6 +20,9 @@ class BoardModel extends AdminModel
     public $typeAlias = 'com_corkwall.board';
 
     protected $text_prefix = 'COM_CORKWALL';
+
+    /** Settings that the form only has with JEM. */
+    private const JEM = ['jem', 'jem_categories'];
 
     public function getForm($data = [], $loadData = true)
     {
@@ -40,7 +44,23 @@ class BoardModel extends AdminModel
             $form->removeField('rules');
         }
 
+        if (!Jem::isInstalled()) {
+            foreach (self::JEM as $name) {
+                $form->removeField($name, 'params');
+            }
+        }
+
         return $form;
+    }
+
+    public function save($data)
+    {
+        // The board keeps its choices if JEM is off for a while.
+        if (!Jem::isInstalled() && !empty($data['id'])) {
+            $data['params'] = ($data['params'] ?? []) + array_intersect_key((array) $this->getItem((int) $data['id'])->params, array_flip(self::JEM));
+        }
+
+        return parent::save($data);
     }
 
     protected function loadFormData()

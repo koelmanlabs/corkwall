@@ -57,6 +57,12 @@ button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
 .corkwall-upcoming li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border-color, #d5d9dd); }
 .corkwall-upcoming a { overflow-wrap: anywhere; }
 .corkwall-upcoming small { display: block; }
+.corkwall-jem { margin-block: 1.5rem; }
+.corkwall-jem h2 { margin-bottom: .75rem; font-size: 1.25rem; }
+.corkwall-jem ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
+.corkwall-jem li { padding: .75rem; border: 1px solid var(--border-color, #d5d9dd); border-inline-start: 4px solid #a32a1d; border-radius: .25rem; overflow-wrap: anywhere; }
+.corkwall-jem small { display: block; }
+.corkwall-jem-status { color: #b3261e; }
 .corkwall-places li { margin-bottom: .5rem; }
 .corkwall-places input { display: inline-block; width: calc(100% - 4rem); margin-inline-end: .5rem; }
 @media (max-width: 40rem) { .corkwall-spot span { max-width: 5.5rem; font-size: .7rem; } }

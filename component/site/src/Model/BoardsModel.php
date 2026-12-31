@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseQuery;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 
 \defined('_JEXEC') or die;
 
@@ -63,6 +64,23 @@ class BoardsModel extends BaseDatabaseModel
             ->order($db->quoteName(['event_date', 'event_time', 'id']));
 
         return $db->setQuery($query, 0, $limit)->loadObjectList();
+    }
+
+    /** The next activities and events of JEM on these boards. An event of JEM has a url, and is there once. */
+    public function getUpcoming(array $boards, int $limit): array
+    {
+        $events = [];
+
+        foreach ($boards as $board) {
+            foreach (Jem::getEvents($board, $limit) as $event) {
+                $events[$event->id] = $event;
+            }
+        }
+
+        $all = [...$this->getActivities($boards, $limit), ...array_values($events)];
+        usort($all, static fn (object $a, object $b): int => [$a->event_date, $a->event_time] <=> [$b->event_date, $b->event_time]);
+
+        return \array_slice($all, 0, $limit);
     }
 
     /** What everybody who may see the board sees, so not the notes that wait for approval. */
