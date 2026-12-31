@@ -22,12 +22,15 @@ class pkg_corkwallInstallerScript extends InstallerScript
 
     protected $minimumJoomla = '5.4.0';
 
+    /** The plugin for Smart Search is not here: it has nothing to show before the administrator builds the index. */
+    private const ENABLE = ['system', 'task', 'privacy', 'quickicon', 'content'];
+
     /** The plugins that were not there yet. */
     private array $new = [];
 
     public function preflight($type, $parent)
     {
-        $this->new = array_diff(['system', 'task', 'privacy'], $type === 'install' ? [] : $this->getPlugins());
+        $this->new = array_diff(self::ENABLE, $type === 'install' ? [] : $this->getPlugins());
 
         return parent::preflight($type, $parent);
     }

@@ -6,12 +6,12 @@ version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' component/corkwall.xml)
 mkdir -p build
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp -R component module system task privacy cb package "$work"
-for part in component module system task privacy cb package; do cp LICENSE.txt "$work/$part/"; done
-sed -i "s/@VERSION@/$version/" "$work/module/mod_corkwall.xml" "$work/system/corkwall.xml" "$work/task/corkwall.xml" "$work/privacy/corkwall.xml" "$work/cb/cbcorkwall.xml" "$work/package/pkg_corkwall.xml"
+cp -R component module system task privacy quickicon finder content cb package "$work"
+for part in component module system task privacy quickicon finder content cb package; do cp LICENSE.txt "$work/$part/"; done
+sed -i "s/@VERSION@/$version/" "$work/module/mod_corkwall.xml" "$work/system/corkwall.xml" "$work/task/corkwall.xml" "$work/privacy/corkwall.xml" "$work/quickicon/corkwall.xml" "$work/finder/corkwall.xml" "$work/content/corkwall.xml" "$work/cb/cbcorkwall.xml" "$work/package/pkg_corkwall.xml"
 (cd "$work/component" && zip -qr ../package/com_corkwall.zip .)
 (cd "$work/module" && zip -qr ../package/mod_corkwall.zip .)
-for group in system task privacy; do (cd "$work/$group" && zip -qr "../package/plg_${group}_corkwall.zip" .); done
+for group in system task privacy quickicon finder content; do (cd "$work/$group" && zip -qr "../package/plg_${group}_corkwall.zip" .); done
 rm -f "build/pkg_corkwall-$version.zip"
 out="$PWD/build/pkg_corkwall-$version.zip"
 (cd "$work/package" && zip -qr "$out" .)

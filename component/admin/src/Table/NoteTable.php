@@ -18,6 +18,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
 
 \defined('_JEXEC') or die;
 
@@ -57,7 +58,25 @@ class NoteTable extends Table
             $this->posted = Factory::getDate()->toSql();
         }
 
-        return parent::store($updateNulls);
+        if (!parent::store($updateNulls)) {
+            return false;
+        }
+
+        Search::notesChanged([$this->id]);
+
+        return true;
+    }
+
+    /** Joomla changes the state from a list without store(). */
+    public function publish($pks = null, $state = 1, $userId = 0)
+    {
+        if (!parent::publish($pks, $state, $userId)) {
+            return false;
+        }
+
+        Search::notesChanged((array) ($pks ?? $this->id));
+
+        return true;
     }
 
     /** Changes when the author changes the note, so nobody approves something else than what the page showed. */
@@ -110,6 +129,7 @@ class NoteTable extends Table
         Photos::delete($photo);
         (new Reports($this->getDatabase()))->deleteForNote($id);
         (new Responses($this->getDatabase()))->deleteForNote($id);
+        Search::notesChanged([$id]);
 
         return true;
     }

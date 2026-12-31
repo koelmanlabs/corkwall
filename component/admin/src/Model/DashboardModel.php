@@ -9,7 +9,9 @@
 namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Demo;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 
 \defined('_JEXEC') or die;
 
@@ -19,6 +21,41 @@ class DashboardModel extends StatisticsModel
     public function getDemo(): Demo
     {
         return new Demo($this->getDatabase());
+    }
+
+    /**
+     * How many notes wait for approval and how many are reported, for each board that the user moderates and that has them.
+     * Null if the user moderates no board. This is on the home dashboard of Joomla, so it only counts what it needs.
+     *
+     * @return array{pending: array<int, int>, reported: array<int, int>}|null
+     */
+    public function getWaiting(): ?array
+    {
+        $db     = $this->getDatabase();
+        $user   = $this->getCurrentUser();
+        $boards = $db->setQuery(
+            $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_boards'))->whereIn($db->quoteName('state'), [0, 1])
+        )->loadColumn();
+        $boards = array_filter($boards, static fn ($id): bool => $user->authorise('core.edit.state', 'com_corkwall.board.' . (int) $id));
+
+        if (!$boards) {
+            return null;
+        }
+
+        $query = $db->getQuery(true)
+            ->select([$db->quoteName('board_id'), 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('board_id') . ' IN (' . implode(',', array_map('intval', $boards)) . ')')
+            ->group($db->quoteName('board_id'));
+        $pending  = (clone $query)->where($db->quoteName('state') . ' = 0');
+        $reported = (clone $query)->where($db->quoteName('state') . ' = 1')
+            ->where('(' . $db->quoteName('publish_down') . ' IS NULL OR ' . $db->quoteName('publish_down') . ' > ' . $db->quote(Factory::getDate()->toSql()) . ')')
+            ->where($db->quoteName('id') . ' IN (' . Reports::openNotes($db) . ')');
+
+        return array_map(
+            static fn ($counted): array => array_map('intval', $db->setQuery($counted)->loadAssocList('board_id', 'number')),
+            ['pending' => $pending, 'reported' => $reported]
+        );
     }
 
     /** True when the options ask to delete expired notes, but no scheduled task does it. */

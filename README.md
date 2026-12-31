@@ -199,6 +199,21 @@ With **Only my notes**, next to the search field, members find their own notes o
 
 Users only see figures of boards where they may approve notes. Days and hours are in the time zone of the user. Notes that are deleted do not count.
 
+The plugin **Quick Icon - CorkWall** also shows notes that wait and reported notes on the home dashboard of Joomla, under the notices about updates. The package turns it on.
+
+## Search
+
+The search field of a board looks on that board. To find notes with Smart Search of Joomla too:
+
+1. Turn on the plugin **Smart Search - CorkWall** under **System > Plugins**. It is off after the installation.
+2. Open **Components > Smart Search** and choose **Index**. After that, CorkWall keeps the index up to date.
+
+Visitors only find notes on boards that they may see. Also boards without a link on your site are then in the results. Names of authors and phone numbers are not in the index, and notes that wait, expired notes and requests that are filled are not in the results. Turn the plugin off to take all notes out of the index.
+
+## Notes in an article
+
+Type `{corkwall 3}` in an article for the newest notes of the board with ID 3, or `{corkwall 3,10}` for ten of them, 20 at most. A board with activities shows the next ones. The IDs are in the last column of **CorkWall > Boards**. It looks the same as the module, and visitors who may not see the board see nothing. The plugin **Content - CorkWall** does this. The package turns it on.
+
 ## Shapes of notes
 
 On a cork board and a board with its own style, notes take turns with seven shapes: torn edge, tape, curled corner, lined paper, tear-off strips, a sticky note, and plain. A note with a photo becomes a polaroid. Authors can choose the shape of their note. Turn that off with **Authors may choose the shape**: then the board decides for all notes, also those with a chosen shape. Choose one shape for all notes, or **Plain, with a pin**, in **Shape of the notes**. This is also how boards from before 1.4.0 get their old look back.

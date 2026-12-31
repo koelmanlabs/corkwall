@@ -61,6 +61,7 @@ button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
 .corkwall-upcoming li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border-color, #d5d9dd); }
 .corkwall-upcoming a { overflow-wrap: anywhere; }
 .corkwall-upcoming small { display: block; }
+.corkwall-in-article { margin-block: 1rem; }
 .corkwall-jem { margin-block: 1.5rem; }
 .corkwall-jem h2 { margin-bottom: .75rem; font-size: 1.25rem; }
 .corkwall-jem ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
