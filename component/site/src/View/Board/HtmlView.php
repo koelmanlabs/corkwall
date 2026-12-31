@@ -14,6 +14,9 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Jem;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
@@ -55,7 +58,13 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
-    /** What the visitor filters by: search, topic, region, when and place. An empty string is no filter. */
+    /** If the user can receive mail about new notes. */
+    protected bool $canFollow = false;
+
+    /** How the user follows this board, see Follows::get(), or null. */
+    protected ?object $follow = null;
+
+    /** What the visitor filters by: search, topic, region, when, place and mine. An empty string is no filter. */
     protected array $filters = [];
 
     /** Activities of the user that are over, see BoardModel::getPast(). */
@@ -75,6 +84,11 @@ class HtmlView extends BaseHtmlView
 
     /** What map.js puts on OpenStreetMap. */
     protected array $pins = [];
+
+    /** The next events of JEM, see Jem::getEvents(). */
+    protected array $jemEvents = [];
+
+    protected const MAX_JEM = 6;
 
     /** Periods to filter activities by, in days. */
     protected const PERIODS = ['7', '30'];
@@ -104,6 +118,7 @@ class HtmlView extends BaseHtmlView
             'region' => $this->board->getRegions() ? Request::string($input->get, 'region') : '',
             'place'  => isset($this->places[Request::string($input->get, 'place')]) ? Request::string($input->get, 'place') : '',
             'when'   => $this->board->events && \in_array($when, self::PERIODS, true) ? $when : '',
+            'mine'   => $user->id && Request::int($input->get, 'mine') === 1 ? '1' : '',
         ];
         $active = array_filter($this->filters, 'strlen');
 
@@ -122,10 +137,14 @@ class HtmlView extends BaseHtmlView
 
         $this->numbers     = $this->places ? $model->countPlaces($this->board, $this->filters) : [];
         $this->notes       = $model->getNotes($this->board, $start, $this->filters);
+        // Events of JEM do not have the topics, regions and places of the board.
+        $this->jemEvents   = $start || array_diff_key($active, ['search' => '', 'when' => '']) ? [] : Jem::getEvents($this->board, self::MAX_JEM, $this->filters['search'], $this->filters['when']);
         $this->messageButton = new MessageButton($user, $this->board);
         $this->inColumns   = (bool) $active || ($this->board->events && $total > $limit);
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
+        $this->canFollow   = Permissions::follow($user, $this->board);
+        $this->follow      = $this->canFollow ? (new Follows(Factory::getContainer()->get(DatabaseInterface::class)))->get((int) $this->board->id, (int) $user->id) : null;
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
         $this->edited      = $this->findOwn($model, Request::int($input->get, 'edit'), Permissions::edit(...));
         $this->repeated    = $this->edited || !$this->canCreate || $this->fullMessage ? null : $this->findOwn($model, Request::int($input->get, 'repeat'), Permissions::repeat(...));

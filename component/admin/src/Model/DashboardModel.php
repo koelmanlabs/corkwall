@@ -9,12 +9,18 @@
 namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Demo;
 
 \defined('_JEXEC') or die;
 
 /** The start page shows the statistics of the last 30 days, and what waits for the user. */
 class DashboardModel extends StatisticsModel
 {
+    public function getDemo(): Demo
+    {
+        return new Demo($this->getDatabase());
+    }
+
     /** True when the options ask to delete expired notes, but no scheduled task does it. */
     public function isCleanupStopped(): bool
     {

@@ -75,7 +75,7 @@ class BoardModel extends FormModel
     /**
      * One page of notes, the newest first. Activities are in the order in which they take place.
      *
-     * @param array $filters Any of search, topic, region, when and place, see HtmlView.
+     * @param array $filters Any of search, topic, region, when, place and mine, see HtmlView.
      */
     public function getNotes(object $board, int $start = 0, array $filters = []): array
     {
@@ -724,8 +724,8 @@ class BoardModel extends FormModel
     /** Moderators also see the notes that wait for approval, and authors their own. */
     private function visibleNotes(object $board, array $filters = []): DatabaseQuery
     {
-        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place]
-            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => ''];
+        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place, 'mine' => $mine]
+            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => '', 'mine' => ''];
 
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
@@ -740,6 +740,12 @@ class BoardModel extends FormModel
             } else {
                 $query->where($db->quoteName('a.state') . ' = 1');
             }
+        }
+
+        if ($mine !== '') {
+            // Notes of guests have user ID 0, and are nobody's.
+            $author = (int) $user->id ?: -1;
+            $query->where($db->quoteName('a.created_by') . ' = :mine')->bind(':mine', $author, ParameterType::INTEGER);
         }
 
         if ($search !== '') {

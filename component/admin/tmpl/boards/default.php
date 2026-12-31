@@ -51,6 +51,9 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<?php else : ?>
 								<?php echo $this->escape($item->title); ?>
 							<?php endif; ?>
+							<?php if ($item->demo) : ?>
+								<span class="badge bg-secondary"><?php echo Text::_('COM_CORKWALL_DEMO_BADGE'); ?></span>
+							<?php endif; ?>
 						</th>
 						<td>
 							<a href="<?php echo Route::_('index.php?option=com_corkwall&view=notes&filter[board_id]=' . (int) $item->id . '&filter[state]='); ?>"><?php echo (int) $item->notes; ?></a>

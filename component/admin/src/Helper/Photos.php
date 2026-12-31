@@ -55,7 +55,18 @@ final class Photos
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_PHOTO_SAVE'));
         }
 
-        $image = self::read($upload['tmp_name']);
+        return self::store($upload['tmp_name']);
+    }
+
+    /** Stores a copy of an image that comes with CorkWall and returns its name. */
+    public static function copy(string $file): string
+    {
+        return self::store($file);
+    }
+
+    private static function store(string $file): string
+    {
+        $image = self::read($file);
         $name  = bin2hex(random_bytes(16));
 
         try {

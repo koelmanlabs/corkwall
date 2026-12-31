@@ -21,6 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
@@ -316,6 +317,7 @@ class BoardTable extends Table
             ->where($db->quoteName('board_id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
+        (new Follows($db))->deleteForBoard($id);
         array_map(Photos::delete(...), $photos);
 
         return true;

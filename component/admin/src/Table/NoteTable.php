@@ -44,6 +44,16 @@ class NoteTable extends Table
         $this->setColumnAlias('published', 'state');
     }
 
+    /** Remembers when the note first came on the board, for the mail to members who follow it. */
+    public function store($updateNulls = false)
+    {
+        if ((int) $this->state === 1 && !$this->posted) {
+            $this->posted = Factory::getDate()->toSql();
+        }
+
+        return parent::store($updateNulls);
+    }
+
     /** Changes when the author changes the note, so nobody approves something else than what the page showed. */
     public static function getVersion(object $note): string
     {

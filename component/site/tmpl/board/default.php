@@ -84,6 +84,8 @@ if ($this->places) {
 		<p id="corkwall-form"><a href="<?php echo $this->escape($this->getLoginUrl()); ?>" rel="nofollow"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_LOGIN_HINT')); ?></a></p>
 	<?php endif; ?>
 
+	<?php echo $this->canFollow ? $this->loadTemplate('follow') : ''; ?>
+
 	<?php if ($filter || $select || $this->pagination->pagesTotal > 1) : ?>
 		<form action="<?php echo $this->action; ?>" method="get" class="corkwall-search" role="search">
 			<?php if (!\Joomla\CMS\Factory::getApplication()->get('sef')) : ?>
@@ -105,6 +107,9 @@ if ($this->places) {
 					</select>
 				</div>
 			<?php endforeach; ?>
+			<?php if (!$this->getCurrentUser()->guest) : ?>
+				<label class="corkwall-mine"><input type="checkbox" name="mine" value="1" class="form-check-input"<?php echo $this->filters['mine'] ? ' checked' : ''; ?>> <?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MINE')); ?></label>
+			<?php endif; ?>
 			<button type="submit" class="btn btn-secondary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 			<?php if ($filter) : ?>
 				<a href="<?php echo $this->action; ?>"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_SHOW_ALL')); ?></a>
@@ -114,6 +119,7 @@ if ($this->places) {
 	<?php endif; ?>
 
 	<?php echo $this->mapType ? $this->loadTemplate('map' . $this->mapType) : ''; ?>
+	<?php echo $this->jemEvents ? $this->loadTemplate('jem') : ''; ?>
 	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>

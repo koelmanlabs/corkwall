@@ -38,6 +38,15 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## Example: community centre
+
+**Load example** on the dashboard (**Components > CorkWall**) adds three boards with made-up notes: activities with a map, a cork board, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
+
+- Visitors can see these boards if they have the address, or if your site shows the list of boards or the module with activities.
+- The activities take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
+- **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
+- Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
+
 ## What a board is for
 
 In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.
@@ -45,8 +54,8 @@ In the settings of a board, choose what you use it for. The form then only shows
 | | Has |
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |
-| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics and photos |
-| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, topics and photos |
+| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos and mail about new notes |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, topics, photos and mail about new notes |
 | **Set up everything myself** | All functions |
 
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
@@ -67,6 +76,10 @@ For a neighbourhood association, a club with departments or a group that organis
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
 - **Module**: **CorkWall: next activities** shows the next activities, for example on the front page. Visitors only see activities on boards that they may see. After the installation, publish it under **Content > Site Modules**.
+- **Events of JEM**: with [JEM](https://www.joomlaeventmanager.net) (Joomla Event Manager), turn on **Show events of JEM** in the settings of a board with activities. The next six events of all categories, or of those you choose, are then above the activities, and also in the module.
+  - A click opens the event in JEM. CorkWall does not copy or change anything in JEM.
+  - Visitors only see events that they may see in JEM. Searching and the filter for days also apply to these events. With another filter they are hidden, because they do not have the neighbourhoods, topics and places of the board.
+  - Without JEM, the setting is not there. Tested with JEM 5.0.2 on Joomla 6 and JEM 4.5.0 on Joomla 5.4. JEM needs MySQL or MariaDB.
 - **Map**: choose for each board, also without activities: no map, your own picture, or OpenStreetMap. Pin places such as the community centre, and authors choose one of them. The map shows how many notes each place has, and a click on a pin shows them.
   - **Your own picture** stays on your site. Make sure that you may use it.
   - **OpenStreetMap** can also let authors place a marker themselves: exactly, or rounded to about 100 metres, so it does not point to one house. The exact place is then not stored.
@@ -126,6 +139,22 @@ In the settings of a board, for example for vacancies, you can also turn on:
 
 If you turn these off later, titles and longer texts that notes already have stay.
 
+## Mail about new notes
+
+Turn on **Mail about new notes** in the settings of a board. Members then have **Keep me informed** on the board, and choose:
+
+- at most one mail a day, or one a week;
+- one neighbourhood or topic, if the board has them.
+
+Nobody receives this mail without asking for it. It has the new notes of all boards that the member follows, with links and without names or phone numbers. Events of JEM and the notes of the example are not in it. If there is nothing new, there is no mail. A note that waited for approval counts from the moment it was approved.
+
+- Each mail has a link to stop, which also works without logging in. The page behind it has a button, because some mail programs open links by themselves.
+- A member who may no longer see a board receives nothing about it.
+- The scheduled task **CorkWall** sends the mails, once a day. The site must be able to send mail. If a mail fails, the task tries again the next day.
+- If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
+
+With **Only my notes**, next to the search field, members find their own notes on a busy board.
+
 ## Dashboard and statistics
 
 **Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
@@ -138,7 +167,7 @@ On a cork board and a board with its own style, notes take turns with seven shap
 
 ## Reports
 
-Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. With uddeIM 6 they get a notice with a link to the note.
+Members can report a note of somebody else, with a reason if they want. Moderators find the reported notes in the administrator, under **CorkWall > Reports**. On the board they see the reports on the note itself, so a moderator without access to the administrator can remove or keep it there. They get a notice with a link to the note: in uddeIM 6, or else by mail.
 
 - A report never hides a note by itself, so members cannot use it to silence somebody.
 - A member can report a note once, and 10 notes in 24 hours. Moderators see who reported.
@@ -155,7 +184,7 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user, and the boards that the user follows. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 
@@ -169,7 +198,7 @@ With uddeIM 6, a note of another user has the link **Send a message**. The messa
 CorkWall also puts notices in the inbox of uddeIM. Turn each one off in the options:
 
 - Authors hear that their note is approved, or that somebody else removed it.
-- Moderators hear that a note waits. There is at most one unread notice for each board.
+- Moderators hear that a note waits. There is at most one unread notice for each board. Without uddeIM, up to ten moderators get this notice and the one about a report by mail. As long as a note waits, there is at most one mail a day for each board.
 - Authors hear that their note expires within two days. They can then renew it. The scheduled task **CorkWall** does this once a day. If you run the tasks from the command line, set `$live_site` in `configuration.php`, with a slash at the end.
 
 ## Community Builder

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
   `access` int unsigned NOT NULL DEFAULT 1,
   `state` tinyint NOT NULL DEFAULT 1,
   `created` datetime NOT NULL,
+  `demo` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_state` (`state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
@@ -55,6 +56,8 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `publish_down` datetime,
   `state` tinyint NOT NULL DEFAULT 1,
   `fulfilled` tinyint NOT NULL DEFAULT 0,
+  `posted` datetime,
+  `demo` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_board_state` (`board_id`, `state`),
   KEY `idx_created_by` (`created_by`)
@@ -76,4 +79,16 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_responses` (
   `created` datetime NOT NULL,
   PRIMARY KEY (`note_id`, `user_id`),
   KEY `idx_user_created` (`user_id`, `created`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__corkwall_follows` (
+  `board_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `days` smallint unsigned NOT NULL DEFAULT 7,
+  `topic` varchar(100) NOT NULL DEFAULT '',
+  `region` varchar(100) NOT NULL DEFAULT '',
+  `since` datetime NOT NULL,
+  `tried` datetime NOT NULL,
+  PRIMARY KEY (`board_id`, `user_id`),
+  KEY `idx_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

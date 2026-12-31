@@ -22,13 +22,16 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 
 \defined('_JEXEC') or die;
 
-/** Notices in the inbox of uddeIM. Without uddeIM, or with the option off, nothing happens. */
+/** Notices in the inbox of uddeIM. Without uddeIM, only moderators and contact people hear something, by mail. */
 final class Notices
 {
     private const SENDER = 'CorkWall';
 
     /** A board where so many users may approve notes does not need to tell all of them. */
     private const MAX_MODERATORS = 100;
+
+    /** Mails go one by one while the author waits for the page. */
+    private const MAX_MAILS = 10;
 
     /** Notes of one author in 24 hours that a contact person hears about. */
     private const MAX_RELAYED = 10;
@@ -160,7 +163,7 @@ final class Notices
                 $language->_('COM_CORKWALL_NOTICE_WAITING'),
                 Uddeim::plain($board->title),
                 $this->link($note)
-            ), $this->stillWaits(...));
+            ), $this->stillWaits(...), fn () => $this->mailModerators($board, $note, 'WAITING', $this->countWaiting(...)));
         }
     }
 
@@ -173,7 +176,7 @@ final class Notices
                 Uddeim::plain($name),
                 Uddeim::plain($board->title),
                 $this->link($note)
-            ), $this->stillReported(...));
+            ), $this->stillReported(...), fn () => $this->mailModerators($board, $note, 'REPORTED', $this->countReported(...)));
         }
     }
 
@@ -187,11 +190,13 @@ final class Notices
         }
     }
 
-    private function tellModerators(object $board, callable $write, \Closure $isUseful): void
+    private function tellModerators(object $board, callable $write, \Closure $isUseful, \Closure $mail): void
     {
         $api = Uddeim::getApi();
 
         if (!$api) {
+            $mail();
+
             return;
         }
 
@@ -208,6 +213,60 @@ final class Notices
                 $api->sendNotices($userIds, self::SENDER, (string) $text, 0, 0, $once, $isUseful);
             }
         });
+    }
+
+    /**
+     * Without uddeIM, moderators get a mail. There is no second one if another note came in the last day that they did not look at yet.
+     *
+     * @param \Closure $count Counts the notes on a board that need a moderator, and came since a date.
+     */
+    private function mailModerators(object $board, object $note, string $key, \Closure $count): void
+    {
+        if ($count((int) $board->id, (int) $note->id, Factory::getDate('-1 day')->toSql())) {
+            return;
+        }
+
+        $userId = (int) Factory::getApplication()->getIdentity()?->id;
+        $title  = Mailer::line($board->title);
+
+        foreach (\array_slice(array_filter($this->getModerators($board), static fn (User $user): bool => $user->email && (int) $user->id !== $userId), 0, self::MAX_MAILS) as $user) {
+            $language = $this->getLanguage($user);
+            Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_' . $key . '_SUBJECT'), $title), implode("\n\n", [
+                \sprintf($language->_('COM_CORKWALL_MAIL_' . $key), Mailer::line(Uddeim::noteTitle($note)), $title),
+                Uri::root() . Uddeim::getNoteLink($note),
+                $language->_('COM_CORKWALL_MAIL_MODERATOR_HINT'),
+            ]));
+        }
+    }
+
+    /** Other notes on this board that wait for approval. */
+    private function countWaiting(int $boardId, int $noteId, string $since): int
+    {
+        $query = $this->db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__corkwall_notes'))
+            ->where($this->db->quoteName('board_id') . ' = ' . $boardId)
+            ->where($this->db->quoteName('id') . ' <> ' . $noteId)
+            ->where($this->db->quoteName('state') . ' = 0')
+            ->where($this->db->quoteName('created') . ' > :since')
+            ->bind(':since', $since);
+
+        return (int) $this->db->setQuery($query)->loadResult();
+    }
+
+    /** Open reports on this board, without the one that is being told about. */
+    private function countReported(int $boardId, int $noteId, string $since): int
+    {
+        $query = $this->db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__corkwall_reports', 'r'))
+            ->join('INNER', $this->db->quoteName('#__corkwall_notes', 'a'), $this->db->quoteName('a.id') . ' = ' . $this->db->quoteName('r.note_id'))
+            ->where($this->db->quoteName('a.board_id') . ' = ' . $boardId)
+            ->where($this->db->quoteName('r.handled') . ' = 0')
+            ->where($this->db->quoteName('r.created') . ' > :since')
+            ->bind(':since', $since);
+
+        return max(0, (int) $this->db->setQuery($query)->loadResult() - 1);
     }
 
     /** Tells an author that a note disappears soon. The same notice is never sent twice, because uddeIM compares the text. */

@@ -61,6 +61,9 @@
 .cw-choice > div { flex: 0 1 16rem; min-width: 0; }
 .cw-choice label { margin-bottom: .3rem; font-weight: 500; }
 
+.cw-demo { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .7rem 0 0; padding: 0; list-style: none; }
+.cw-demo a { color: var(--cw-accent); }
+
 .cw-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: .75rem; }
 .cw-pages a { display: flex; gap: 1rem; align-items: center; padding: .95rem 1.1rem; text-decoration: none; }
 .cw-pages a:hover { border-color: color-mix(in srgb, var(--body-color) 40%, transparent); background: var(--cw-soft); }

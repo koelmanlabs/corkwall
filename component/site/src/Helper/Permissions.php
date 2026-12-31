@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
@@ -95,6 +96,12 @@ final class Permissions
             && self::view($user, $board)
             && !self::owns($user, $note)
             && !\in_array(Responses::receiverId($board, $note), [0, (int) $user->id], true);
+    }
+
+    /** Members receive mail about new notes, if the board offers that. */
+    public static function follow(User $user, object $board): bool
+    {
+        return $user->id > 0 && Follows::isOn($board) && self::view($user, $board);
     }
 
     /** Members tell the moderators about a note of somebody else. Moderators act themselves. */
