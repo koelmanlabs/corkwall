@@ -75,6 +75,10 @@ class HtmlView extends BoardView
         $assets->useStyle($this->board->isWall() ? 'com_corkwall.shapes' : 'com_corkwall.messages')->useScript('com_corkwall.board');
         Brand::useStyle();
 
+        if ($this->note) {
+            $assets->useStyle('com_corkwall.print');
+        }
+
         BaseHtmlView::display('note');
     }
 

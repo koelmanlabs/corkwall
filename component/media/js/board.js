@@ -258,12 +258,29 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
           await navigator.share({ title, url });
         } else {
           await navigator.clipboard.writeText(url);
-          share.nextElementSibling.textContent = done;
+          root.querySelector('[data-corkwall-shared]').textContent = done;
         }
       } catch {
         // The visitor closed the menu.
       }
     });
+  }
+
+  const print = root.querySelector('[data-corkwall-print]');
+  if (print) {
+    print.hidden = false;
+    print.addEventListener('click', () => window.print());
+  }
+
+  // Back to the board with the filter that the visitor came with. The server only knows the page of the note without one.
+  const back = root.querySelector('.corkwall-back a');
+  if (back && document.referrer) {
+    const from = new URL(document.referrer);
+    const to = new URL(back.href);
+    // Without search engine friendly addresses, all pages have the same path.
+    const isBoard = from.origin === to.origin && from.pathname === to.pathname && ['view', 'id'].every((name) => !to.searchParams.has(name) || from.searchParams.get(name) === to.searchParams.get(name));
+
+    if (isBoard && ['search', 'topic', 'region', 'place', 'when', 'mine'].some((name) => from.searchParams.get(name))) back.href = from.href.split('#')[0] + to.hash;
   }
 
   // Somebody who follows a link to a note wants to read it.

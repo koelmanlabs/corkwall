@@ -132,7 +132,7 @@ final class Photos
         $url = Uri::root(true) . '/' . self::FOLDER . '/' . $note->photo;
         $alt = htmlspecialchars(Text::sprintf('COM_CORKWALL_PHOTO_ALT', Uddeim::noteTitle($note)), ENT_QUOTES, 'UTF-8');
 
-        return '<a class="corkwall-picture" href="' . $url . '.jpg" target="_blank"><img src="' . $url . ($isLarge ? '' : '_s') . '.jpg" alt="' . $alt . '" loading="lazy" draggable="false"></a>';
+        return '<a class="corkwall-picture" href="' . $url . '.jpg" target="_blank"><img src="' . $url . ($isLarge ? '' : '_s') . '.jpg" alt="' . $alt . '"' . ($isLarge ? '' : ' loading="lazy"') . ' draggable="false"></a>';
     }
 
     private static function isName(?string $name): bool

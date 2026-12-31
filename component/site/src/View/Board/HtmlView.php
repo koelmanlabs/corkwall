@@ -129,7 +129,9 @@ class HtmlView extends BaseHtmlView
         $total = $model->countNotes($this->board, $this->filters);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
-        $start = max(0, Request::int($input->get, 'start', $this->findTarget($model, Request::int($input->get, 'noteid'))));
+        // Joomla only says start in search engine friendly addresses, and limitstart in others.
+        $name  = $input->get->exists('start') ? 'start' : 'limitstart';
+        $start = max(0, Request::int($input->get, $name, $this->findTarget($model, Request::int($input->get, 'noteid'))));
         $start = min($start, max(0, $total - 1));
         $start -= $start % $limit;
 

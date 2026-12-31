@@ -227,7 +227,7 @@ Turn on **Open notes under the mouse** in the settings of the board to open a no
 
 ## The page of a note
 
-Each note has its own page, with an address to share. It shows the whole note, the whole photo and a **Share** button. The mails of CorkWall, Smart Search, the module and the articles link to this page. The page follows the rules of the board: who may not see the note on the board, does not see it there either. A note that has expired, waits for approval or is gone gives "not found", except to those who may still see it. The address has only the number of the note, not its title.
+Each note has its own page, with an address to share. It shows the whole note, the whole photo and a **Share** button and a **Print** button. On paper there is only the note, with the header, contact details and address, without the menus of the site. This is `print.css`, which a template can replace. The mails of CorkWall, Smart Search, the module and the articles link to this page. The page follows the rules of the board: who may not see the note on the board, does not see it there either. A note that has expired, waits for approval or is gone gives "not found", except to those who may still see it. The address has only the number of the note, not its title.
 
 ## Featured notes
 
