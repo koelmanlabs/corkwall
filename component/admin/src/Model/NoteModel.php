@@ -15,6 +15,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
@@ -52,7 +53,7 @@ class NoteModel extends AdminModel
         $hasPin  = false;
 
         // For a new note the board is not known yet.
-        if ($target && $board->load($target)) {
+        if ($target && $board->open($target)) {
             foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time'], $board->usesPlace() ? [] : ['place']) as $field) {
                 $form->removeField($field);
             }
@@ -147,7 +148,7 @@ class NoteModel extends AdminModel
         $to    = (int) ($data['board_id'] ?? $from);
         $board = $this->getTable('Board');
 
-        if (!$board->load($to)) {
+        if (!$board->open($to)) {
             $this->setError(Text::_('COM_CORKWALL_ERROR_BOARD_NOT_FOUND'));
 
             return null;
@@ -178,6 +179,11 @@ class NoteModel extends AdminModel
         $place          = $data['place'] ?? $current->place;
         $marker         = $data['marker'] ?? $current->marker;
         $data['marker'] = \is_string($place) && \is_string($marker) && !isset($board->getPlaces()[$place]) ? $board->cleanMarker($marker) : '';
+
+        // The marker comes back when the board has a map again.
+        if ($to === $from && !Purpose::has($board, 'map')) {
+            unset($data['marker']);
+        }
 
         // Another board has other contact people.
         if (!\is_string($data['relay'] ?? $current->relay) || !isset(Contact::relays($board)[$data['relay'] ?? $current->relay])) {
@@ -251,7 +257,7 @@ class NoteModel extends AdminModel
             $note  = $this->getTable();
             $board = $this->getTable('Board');
 
-            if ($note->load($id) && $board->load($note->board_id)) {
+            if ($note->load($id) && $board->open((int) $note->board_id)) {
                 $removed[] = [$board, $note];
             }
         }
@@ -289,7 +295,7 @@ class NoteModel extends AdminModel
             $note  = $this->getTable();
             $board = $this->getTable('Board');
 
-            if ($note->load($id) && (int) $note->state === -2 && $board->load($note->board_id)) {
+            if ($note->load($id) && (int) $note->state === -2 && $board->open((int) $note->board_id)) {
                 $removed[] = [$board, $note];
             }
         }
@@ -319,7 +325,7 @@ class NoteModel extends AdminModel
             $note  = $this->getTable();
             $board = $this->getTable('Board');
 
-            if (!$note->load($id) || (int) $note->state !== 1 || !$board->load($note->board_id)) {
+            if (!$note->load($id) || (int) $note->state !== 1 || !$board->open((int) $note->board_id)) {
                 continue;
             }
 

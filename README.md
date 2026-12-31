@@ -38,6 +38,21 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## What a board is for
+
+In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.
+
+| | Has |
+|---|---|
+| **Simple noticeboard** | Only notes. The default for a new board. |
+| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics and photos |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, topics and photos |
+| **Set up everything myself** | All functions |
+
+- Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
+- You can choose something else later. Notes and settings are kept. What does not belong to your choice is off on the board, and comes back if you change it again.
+- Anonymous notes always stay anonymous. On a simple board and a board for a neighbourhood, new notes are not anonymous.
+
 ## Moving notes
 
 Drag a note with the mouse, or move it with a finger on its pin or tape. With the keyboard, select the pin and use the arrow keys. On a narrow screen a board starts in columns, where notes stay in place. Tap **Show in columns** to turn that off first.

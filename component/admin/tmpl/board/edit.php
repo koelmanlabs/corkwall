@@ -8,11 +8,13 @@
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 /** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Board\HtmlView $this */
 
-$assets = $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
+$assets = $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate')->useScript('com_corkwall.purpose')->useStyle('com_corkwall.admin');
 
 // After removing a saved row, Joomla can give a new row the name of another one, which is then lost. See lastRowIndex in joomla-field-subform.js.
 $assets->addInlineScript(
@@ -24,7 +26,13 @@ $assets->addInlineScript(
 <form action="<?php echo Route::_('index.php?option=com_corkwall&layout=edit&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="board-form" class="form-validate">
 	<div class="row main-card p-4">
 		<div class="col-lg-7"><?php echo $this->form->renderFieldset('details'); ?></div>
-		<div class="col-lg-5"><?php echo $this->form->renderFieldset('settings'); ?></div>
+		<div class="col-lg-5">
+			<?php echo $this->form->renderFieldset('settings'); ?>
+			<details class="corkwall-limits"<?php echo $this->form->getValue('purpose', 'params') === Purpose::ALL ? ' open' : ''; ?>>
+				<summary><?php echo Text::_('COM_CORKWALL_FIELDSET_LIMITS'); ?></summary>
+				<?php echo $this->form->renderFieldset('limits'); ?>
+			</details>
+		</div>
 	</div>
 	<?php if ($this->form->getField('rules')) : ?>
 		<div class="main-card p-4 mt-3"><?php echo $this->form->getInput('rules'); ?></div>

@@ -134,7 +134,7 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
 
             if (!isset($boards[$id])) {
                 $boards[$id] = $factory->createTable('Board', 'Administrator');
-                $boards[$id]->load($id);
+                $boards[$id]->open($id);
             }
 
             $told += (int) $notices->expires($api, $boards[$id], $note);

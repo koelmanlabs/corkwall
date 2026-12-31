@@ -5,23 +5,32 @@
 		<!-- The permissions field finds the saved rules with this. -->
 		<field name="asset_id" type="hidden" filter="unset" />
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
+		<!-- What each purpose has is also in Helper/Purpose.php. -->
+		<fields name="params">
+			<field name="purpose" type="radio" class="corkwall-purpose" label="COM_CORKWALL_FIELD_PURPOSE" description="COM_CORKWALL_FIELD_PURPOSE_DESC" default="simple" validate="options">
+				<option value="simple">COM_CORKWALL_PURPOSE_SIMPLE</option>
+				<option value="area">COM_CORKWALL_PURPOSE_AREA</option>
+				<option value="bank">COM_CORKWALL_PURPOSE_BANK</option>
+				<option value="all">COM_CORKWALL_PURPOSE_ALL</option>
+			</field>
+		</fields>
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
-		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
-		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" rows="4" filter="string" />
-		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" maxlength="50" filter="string" />
-		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" default="0" filter="integer">
+		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" showon="params.purpose!:simple" rows="4" filter="string" />
+		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" showon="params.purpose:area,all" rows="4" filter="string" />
+		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" showon="params.purpose:area,all" maxlength="50" filter="string" />
+		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" showon="params.purpose:area,all" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
-		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" validate="options">
+		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" showon="params.purpose:area,all" validate="options">
 			<option value="">COM_CORKWALL_MAP_TYPE_NONE</option>
 			<option value="image">COM_CORKWALL_MAP_TYPE_IMAGE</option>
 			<option value="osm">COM_CORKWALL_MAP_TYPE_OSM</option>
 		</field>
-		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image" />
-		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image" />
-		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm" />
-		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm" validate="options">
+		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image[AND]params.purpose:area,all" />
+		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image[AND]params.purpose:area,all" />
+		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm[AND]params.purpose:area,all" />
+		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm[AND]params.purpose:area,all" validate="options">
 			<option value="0">COM_CORKWALL_OWN_MARKER_NO</option>
 			<option value="1">COM_CORKWALL_OWN_MARKER_ROUNDED</option>
 			<option value="2">COM_CORKWALL_OWN_MARKER_EXACT</option>
@@ -96,25 +105,25 @@
 			<option value="1">JYES</option>
 		</field>
 		<fields name="params">
-			<field name="contacts" type="checkboxes" label="COM_CORKWALL_FIELD_CONTACTS" description="COM_CORKWALL_FIELD_CONTACTS_DESC" checked="name" validate="options">
+			<field name="contacts" type="checkboxes" label="COM_CORKWALL_FIELD_CONTACTS" description="COM_CORKWALL_FIELD_CONTACTS_DESC" checked="name" validate="options" showon="purpose:bank,all">
 				<option value="name">COM_CORKWALL_CONTACT_NAME</option>
 				<option value="anonymous">COM_CORKWALL_CONTACT_ANONYMOUS</option>
 				<option value="relay">COM_CORKWALL_CONTACT_RELAY</option>
 				<option value="phone">COM_CORKWALL_CONTACT_PHONE</option>
 			</field>
-			<field name="relays" type="subform" multiple="true" layout="joomla.form.field.subform.repeatable" label="COM_CORKWALL_FIELD_RELAYS" description="COM_CORKWALL_FIELD_RELAYS_DESC" max="50" showon="contacts:relay">
+			<field name="relays" type="subform" multiple="true" layout="joomla.form.field.subform.repeatable" label="COM_CORKWALL_FIELD_RELAYS" description="COM_CORKWALL_FIELD_RELAYS_DESC" max="50" showon="contacts:relay[AND]purpose:bank,all">
 				<form>
 					<field name="id" type="hidden" filter="cmd" />
 					<field name="name" type="text" label="COM_CORKWALL_FIELD_CONTACT_NAME" description="COM_CORKWALL_FIELD_CONTACT_NAME_DESC" maxlength="60" filter="string" />
 					<field name="user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" />
 				</form>
 			</field>
-			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" default="0" filter="integer">
+			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" showon="purpose:bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
 		</fields>
-		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" default="0" filter="integer">
+		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" showon="params.purpose!:simple" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
@@ -123,6 +132,8 @@
 			<option value="1">JYES</option>
 		</field>
 		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
+	</fieldset>
+	<fieldset name="limits">
 		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
 		<field name="max_notes" type="number" label="COM_CORKWALL_FIELD_MAX_NOTES" description="COM_CORKWALL_FIELD_MAX_NOTES_DESC" default="1000" min="1" max="10000" filter="uint" validate="number" />
 		<field name="max_per_user" type="number" label="COM_CORKWALL_FIELD_MAX_PER_USER" description="COM_CORKWALL_FIELD_MAX_PER_USER_DESC" default="25" min="0" max="10000" filter="uint" validate="number" />
