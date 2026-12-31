@@ -22,3 +22,10 @@
 .corkwall-initial { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #dbe4f0; color: #1c3557; font-weight: 700; }
 .corkwall-message .corkwall-text { flex: 1; margin: 0; overflow-wrap: anywhere; }
 .corkwall-message .corkwall-picture { width: 100%; }
+
+.corkwall-message.is-featured { border-color: #d9a400; box-shadow: 0 0 0 2px #f7c325; }
+.corkwall-message.corkwall-single { max-width: 44rem; padding: 1.5rem; }
+.corkwall-single .corkwall-title { font-size: 1.6rem; }
+.corkwall-single .corkwall-text { font-size: 1.1rem; }
+.corkwall-single .corkwall-picture img { max-height: 32rem; object-fit: contain; }
+.corkwall-single .corkwall-meta { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: .75rem 0 0; font-size: .875rem; }

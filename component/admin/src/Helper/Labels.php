@@ -92,6 +92,12 @@ final class Labels
         return $rows === '' ? '' : '<dl class="corkwall-details">' . $rows . '</dl>';
     }
 
+    /** The page of one note, not made ready for the menu of the site yet. The board is for the router. */
+    public static function pageLink(object $note): string
+    {
+        return 'index.php?option=com_corkwall&view=note&id=' . (int) $note->id . '&board_id=' . (int) $note->board_id;
+    }
+
     /** A note in a few words, as plain text. */
     public static function summary(object $note, int $length = 80): string
     {

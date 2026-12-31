@@ -10,6 +10,7 @@
     { "name": "com_corkwall.shapes", "type": "style", "uri": "com_corkwall/shapes.css", "dependencies": ["com_corkwall.cork"] },
     { "name": "com_corkwall.brand", "type": "style", "uri": "com_corkwall/brand.css", "dependencies": ["com_corkwall.board"] },
     { "name": "com_corkwall.messages", "type": "style", "uri": "com_corkwall/messages.css", "dependencies": ["com_corkwall.board"] },
+    { "name": "com_corkwall.print", "type": "style", "uri": "com_corkwall/print.css", "attributes": { "media": "print" } },
     { "name": "com_corkwall.board", "type": "script", "uri": "com_corkwall/board.js", "dependencies": ["core"], "attributes": { "type": "module" } },
     { "name": "com_corkwall.purpose", "type": "script", "uri": "com_corkwall/purpose.js", "dependencies": ["core"], "attributes": { "type": "module" } },
     { "name": "com_corkwall.leaflet", "type": "style", "uri": "media/com_corkwall/leaflet/leaflet.css", "version": "1.9.4" },

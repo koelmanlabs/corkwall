@@ -91,7 +91,7 @@ final class Notices
         Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_RELAY_SUBJECT'), $title), implode("\n\n", [
             \sprintf($language->_('COM_CORKWALL_MAIL_RELAY'), $title, Mailer::line($board->title)),
             $language->_('COM_CORKWALL_MAIL_RELAY_NAME'),
-            Uri::root() . Uddeim::getNoteLink($note),
+            Uri::root() . Labels::pageLink($note),
         ]));
     }
 
@@ -233,7 +233,7 @@ final class Notices
             $language = $this->getLanguage($user);
             Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_' . $key . '_SUBJECT'), $title), implode("\n\n", [
                 \sprintf($language->_('COM_CORKWALL_MAIL_' . $key), Mailer::line(Uddeim::noteTitle($note)), $title),
-                Uri::root() . Uddeim::getNoteLink($note),
+                Uri::root() . Labels::pageLink($note),
                 $language->_('COM_CORKWALL_MAIL_MODERATOR_HINT'),
             ]));
         }

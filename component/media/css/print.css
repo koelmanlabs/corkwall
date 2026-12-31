@@ -1,0 +1,27 @@
+/* The page of one note on paper: only the note, with the name and address of the organisation. Loaded with media="print". */
+@page { margin: 15mm; }
+/* Everything of the site and the template that does not hold the note. */
+body :not(:has(.corkwall-single)):not(.com-corkwall *) { display: none !important; }
+html, body, body :has(.corkwall-single) { display: block !important; float: none !important; position: static !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.com-corkwall { color: #000; }
+/* What only works on a screen. */
+.com-corkwall :is(form, button, details, .corkwall-back, .corkwall-share, .corkwall-write, .corkwall-report, .corkwall-pin, .corkwall-featured) { display: none !important; }
+.com-corkwall .corkwall-single, .com-corkwall .corkwall-single > .corkwall-note { position: static !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; outline: 0 !important; background: none !important; box-shadow: none !important; filter: none !important; transform: none !important; }
+.com-corkwall .corkwall-single::before, .com-corkwall .corkwall-single::after, .com-corkwall .corkwall-single > .corkwall-note::before, .com-corkwall .corkwall-single > .corkwall-note::after { content: none !important; }
+.com-corkwall .corkwall-single * { color: #000; }
+.com-corkwall a, .com-corkwall .corkwall-single a { color: #000; text-decoration: none; }
+.corkwall-single .corkwall-picture { width: auto !important; margin-bottom: 8mm; break-inside: avoid; }
+.corkwall-single .corkwall-picture img { width: auto; max-width: 100%; height: auto; max-height: 110mm; }
+.corkwall-single .corkwall-title { margin-bottom: 4mm; font-size: 28pt; break-after: avoid; }
+.corkwall-single :is(.corkwall-topic, .corkwall-region) { border: 1px solid #000; font-size: 11pt; }
+.corkwall-single :is(.corkwall-event, .corkwall-details, .corkwall-contact, .corkwall-status) { font-size: 14pt; }
+.corkwall-single :is(.corkwall-labels, .corkwall-event, .corkwall-details) { margin-block: 4mm; }
+.corkwall-single .corkwall-fulfilled { padding: 0; }
+/* Browsers leave out backgrounds, so the month cannot be white. */
+.corkwall-single .corkwall-day { width: 16mm; border-color: #000; }
+.corkwall-single .corkwall-day span { border-bottom: 1px solid #000; background: none; font-size: 11pt; }
+.corkwall-single .corkwall-day b { font-size: 20pt; }
+.com-corkwall .corkwall-single .corkwall-text { max-height: none; margin: 4mm 0 8mm; padding: 0; overflow: visible; background: none; font-size: 15pt; line-height: 1.5; orphans: 3; widows: 3; }
+.corkwall-single .corkwall-meta { font-size: 11pt; }
+.com-corkwall .corkwall-address { display: block !important; margin: 8mm 0 0; padding-top: 3mm; border-top: 1px solid #000; font-size: 10pt; overflow-wrap: anywhere; }
+.com-corkwall .corkwall-organisation { margin-top: 8mm; padding: 0; background: none; font-size: 11pt; break-inside: avoid; }

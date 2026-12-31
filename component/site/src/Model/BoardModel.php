@@ -76,7 +76,7 @@ class BoardModel extends FormModel
     /**
      * One page of notes, the newest first. Activities are in the order in which they take place.
      *
-     * @param array $filters Any of search, topic, region, when, place and mine, see HtmlView.
+     * @param array $filters Any of search, topic, region, when, place and mine, see HtmlView, and note: the ID of one note.
      */
     public function getNotes(object $board, int $start = 0, array $filters = []): array
     {
@@ -141,12 +141,19 @@ class BoardModel extends FormModel
             $note->canEdit   = Permissions::edit($user, $board, $note);
             $note->canRepeat = Permissions::repeat($user, $board, $note);
             $note->canFulfil = Permissions::fulfil($user, $board, $note);
+            $note->canFeature = Permissions::feature($user, $board, $note);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);
         }
 
         return $notes;
+    }
+
+    /** One note with everything that a page shows of it, or null if the current user cannot see it on the board. */
+    public function getVisibleNote(object $board, int $id): ?object
+    {
+        return $id > 0 ? $this->getNotes($board, 0, ['note' => $id])[0] ?? null : null;
     }
 
     public function countNotes(object $board, array $filters = []): int
@@ -213,12 +220,7 @@ class BoardModel extends FormModel
     /** If the current user can see this note on the board. */
     public function isVisible(object $board, object $note): bool
     {
-        $id    = (int) $note->id;
-        $query = $this->visibleNotes($board)->select('COUNT(*)')
-            ->where($this->getDatabase()->quoteName('a.id') . ' = :note')
-            ->bind(':note', $id, ParameterType::INTEGER);
-
-        return (bool) $this->getDatabase()->setQuery($query)->loadResult();
+        return $this->countNotes($board, ['note' => (int) $note->id]) > 0;
     }
 
     /** Where the page with this note starts. */
@@ -759,8 +761,8 @@ class BoardModel extends FormModel
     /** Moderators also see the notes that wait for approval, and authors their own. */
     private function visibleNotes(object $board, array $filters = []): DatabaseQuery
     {
-        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place, 'mine' => $mine]
-            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => '', 'mine' => ''];
+        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place, 'mine' => $mine, 'note' => $note]
+            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => '', 'mine' => '', 'note' => 0];
 
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
@@ -775,6 +777,10 @@ class BoardModel extends FormModel
             } else {
                 $query->where($db->quoteName('a.state') . ' = 1');
             }
+        }
+
+        if ($note) {
+            $query->where($db->quoteName('a.id') . ' = :note')->bind(':note', $note, ParameterType::INTEGER);
         }
 
         if ($mine !== '') {

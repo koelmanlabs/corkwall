@@ -156,6 +156,7 @@ class NoteTable extends Table
 
         $this->title        = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', mb_scrub((string) $this->title, 'UTF-8'))), 0, self::MAX_TITLE);
         $this->fulfilled    = (int) $this->fulfilled === 1 ? 1 : 0;
+        $this->featured     = (int) $this->featured === 1 ? 1 : 0;
         $this->topic        = trim((string) $this->topic);
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
         $this->moment       = mb_substr(trim((string) $this->moment), 0, self::MAX_MOMENT);

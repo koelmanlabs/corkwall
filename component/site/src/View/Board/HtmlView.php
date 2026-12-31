@@ -59,6 +59,9 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
+    /** If this is the page of one note, see View/Note. */
+    protected bool $isSingle = false;
+
     /** If the user can receive mail about new notes. */
     protected bool $canFollow = false;
 
@@ -126,7 +129,9 @@ class HtmlView extends BaseHtmlView
         $total = $model->countNotes($this->board, $this->filters);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
-        $start = max(0, Request::int($input->get, 'start', $this->findTarget($model, Request::int($input->get, 'noteid'))));
+        // Joomla only says start in search engine friendly addresses, and limitstart in others.
+        $name  = $input->get->exists('start') ? 'start' : 'limitstart';
+        $start = max(0, Request::int($input->get, $name, $this->findTarget($model, Request::int($input->get, 'noteid'))));
         $start = min($start, max(0, $total - 1));
         $start -= $start % $limit;
 
@@ -213,7 +218,7 @@ class HtmlView extends BaseHtmlView
         return Route::_('index.php?option=com_users&view=login&return=' . urlencode(base64_encode(Uri::getInstance()->toString() . '#corkwall-form')), false);
     }
 
-    private function getNoteUrl(int $id): string
+    protected function getNoteUrl(int $id): string
     {
         return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
     }

@@ -112,8 +112,18 @@ final class Photos
         }
     }
 
-    /** The small photo with a link to the large one, or nothing. */
-    public static function render(object $note): string
+    /** Where the large photo of a note is on this site, or nothing. */
+    public static function getPath(object $note): string
+    {
+        return self::isName($note->photo ?? null) ? self::FOLDER . '/' . $note->photo . '.jpg' : '';
+    }
+
+    /**
+     * The photo with a link to the large one, or nothing.
+     *
+     * @param bool $isLarge If the page shows the large photo itself, instead of the small one.
+     */
+    public static function render(object $note, bool $isLarge = false): string
     {
         if (!self::isName($note->photo ?? null)) {
             return '';
@@ -122,7 +132,7 @@ final class Photos
         $url = Uri::root(true) . '/' . self::FOLDER . '/' . $note->photo;
         $alt = htmlspecialchars(Text::sprintf('COM_CORKWALL_PHOTO_ALT', Uddeim::noteTitle($note)), ENT_QUOTES, 'UTF-8');
 
-        return '<a class="corkwall-picture" href="' . $url . '.jpg" target="_blank"><img src="' . $url . '_s.jpg" alt="' . $alt . '" loading="lazy" draggable="false"></a>';
+        return '<a class="corkwall-picture" href="' . $url . '.jpg" target="_blank"><img src="' . $url . ($isLarge ? '' : '_s') . '.jpg" alt="' . $alt . '"' . ($isLarge ? '' : ' loading="lazy"') . ' draggable="false"></a>';
     }
 
     private static function isName(?string $name): bool

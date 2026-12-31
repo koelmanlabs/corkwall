@@ -68,6 +68,10 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
+			<field name="hover" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_HOVER" description="COM_CORKWALL_FIELD_HOVER_DESC" default="0" showon=".layout:cork,custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
 			<field name="colors" type="list" label="COM_CORKWALL_BRAND_COLORS" description="COM_CORKWALL_BRAND_COLORS_DESC" default="own" showon=".layout:custom" validate="options">
 				<option value="own">COM_CORKWALL_BRAND_COLORS_OWN</option>
 				<option value="brand">COM_CORKWALL_BRAND_COLORS_BRAND</option>

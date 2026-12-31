@@ -22,7 +22,6 @@
   clip-path: polygon(0 0, 100% 0, 97% 17%, 100% 33%, 97% 50%, 100% 67%, 97% 83%, 100% 100%, 0 100%, 3% 83%, 0 67%, 3% 50%, 0 33%, 3% 17%);
 }
 .corkwall-shape-tape { padding-top: 1.35rem; }
-.is-columns .corkwall-shape-tape span.corkwall-pin, .is-columns .corkwall-shape-polaroid span.corkwall-pin { display: block; }
 
 .corkwall-shape-fold { --fold: 1.7rem; padding-bottom: 1.9rem; }
 .corkwall-shape-fold::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%); }
@@ -40,10 +39,10 @@
 .corkwall-shape-polaroid { padding: .6rem .6rem .6rem; }
 .corkwall-shape-polaroid::before { background: linear-gradient(160deg, #fff, #f6f3ec); }
 .corkwall-shape-polaroid .corkwall-pin { background-color: color-mix(in srgb, var(--paper) 88%, transparent); }
-.corkwall-shape-polaroid .corkwall-picture img { height: 6.5rem; border-radius: 0; box-shadow: inset 0 0 .2rem #000; }
+.corkwall-shape-polaroid:not(.is-open) .corkwall-picture img { height: 6.5rem; border-radius: 0; box-shadow: inset 0 0 .2rem #000; }
 
 .corkwall-shape-strips { padding-bottom: 2.6rem; }
-:not(.is-columns) > .corkwall-wall > .corkwall-shape-strips .corkwall-text { max-height: 6rem; }
+.corkwall-shape-strips { --lines: 4; }
 .corkwall-shape-strips::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 84% 100%, 84% calc(100% - 1.9rem), 82% calc(100% - 2rem), 77% calc(100% - 1.75rem), 72% calc(100% - 2rem), 67% calc(100% - 1.8rem), 67% 100%, 0 100%); }
 .corkwall-shape-strips::after {
   content: ""; position: absolute; inset: auto 0 0; height: 2rem; pointer-events: none;

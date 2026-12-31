@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `publish_down` datetime,
   `state` tinyint NOT NULL DEFAULT 1,
   `fulfilled` tinyint NOT NULL DEFAULT 0,
+  `featured` tinyint NOT NULL DEFAULT 0,
   `posted` datetime,
   `demo` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),

@@ -196,7 +196,7 @@ final class Follows
             $text[] = $titles[$i] . "\n" . str_repeat('-', min(60, mb_strlen($titles[$i])));
 
             foreach ($notes as $note) {
-                $text[] = $this->describe($note, $board, $language) . "\n" . Uri::root() . Uddeim::getNoteLink($note);
+                $text[] = $this->describe($note, $board, $language) . "\n" . Uri::root() . Labels::pageLink($note);
             }
 
             if ($total > \count($notes)) {
