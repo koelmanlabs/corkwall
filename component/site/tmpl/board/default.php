@@ -51,6 +51,18 @@ if ($this->places) {
 	<?php if ($this->form) : ?>
 		<details class="corkwall-new" id="corkwall-form"<?php echo $this->form->getValue('text') ? ' open' : ''; ?>>
 			<summary class="btn btn-primary"><?php echo Text::_($this->edited ? 'COM_CORKWALL_EDIT_NOTE' : 'COM_CORKWALL_NEW_NOTE'); ?></summary>
+			<?php if ($this->repeated) : ?>
+				<p class="form-text"><?php echo Text::_('COM_CORKWALL_REPEAT_HINT'); ?></p>
+			<?php elseif ($this->past) : ?>
+				<details class="corkwall-past">
+					<summary><?php echo Text::_('COM_CORKWALL_PAST'); ?></summary>
+					<ul>
+						<?php foreach ($this->past as $note) : ?>
+							<li><a href="<?php echo $this->escape($this->getRepeatUrl((int) $note->id)); ?>"><?php echo $this->escape(Labels::summary($note)); ?></a> (<?php echo HTMLHelper::_('date', $note->event_date, Text::_('DATE_FORMAT_LC4'), null); ?>)</li>
+						<?php endforeach; ?>
+					</ul>
+				</details>
+			<?php endif; ?>
 			<form action="<?php echo $this->action; ?>" method="post" enctype="multipart/form-data" class="form-validate">
 				<?php echo $this->form->renderFieldset('note'); ?>
 				<button type="submit" class="btn btn-primary"><?php echo Text::_($this->edited ? 'JSAVE' : 'COM_CORKWALL_POST_NOTE'); ?></button>

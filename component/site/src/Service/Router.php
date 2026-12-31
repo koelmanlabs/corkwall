@@ -17,12 +17,14 @@ use Joomla\CMS\Menu\AbstractMenu;
 
 \defined('_JEXEC') or die;
 
-/** Every link to a board goes to its menu item, so visitors keep the menu, breadcrumbs and modules of that page. */
+/** Every link to a board goes to its menu item, or else to the one of the list of boards, so visitors keep the menu, breadcrumbs and modules of that page. */
 class Router extends RouterView
 {
     public function __construct(SiteApplication $app, AbstractMenu $menu)
     {
-        $this->registerView((new RouterViewConfiguration('board'))->setKey('id'));
+        $boards = new RouterViewConfiguration('boards');
+        $this->registerView($boards);
+        $this->registerView((new RouterViewConfiguration('board'))->setKey('id')->setParent($boards));
 
         parent::__construct($app, $menu);
 

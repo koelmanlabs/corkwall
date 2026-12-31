@@ -20,7 +20,7 @@ Tested on Joomla 5.4.12 and 6.2.2, with MySQL 8.0, MariaDB 10.11 and PostgreSQL 
 
 1. Install the package.
 2. Make a board: **Components > CorkWall > Boards > New**.
-3. Make a menu item of the type **CorkWall > Board**.
+3. Make a menu item of the type **CorkWall > Board**. For more boards, one item of the type **CorkWall > List of boards** is enough: it shows the boards that the visitor may see.
 
 After a new installation, registered users may post notes and delete their own. Change this in the options, or for each board in its permissions. If guests may post, set a captcha in the options or in the Global Configuration of Joomla.
 
@@ -63,6 +63,9 @@ For a neighbourhood association, a club with departments or a group that organis
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
 - **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
+- **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
+- **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
+- **Module**: **CorkWall: next activities** shows the next activities, for example on the front page. Visitors only see activities on boards that they may see. After the installation, publish it under **Content > Site Modules**.
 - **Map**: choose for each board, also without activities: no map, your own picture, or OpenStreetMap. Pin places such as the community centre, and authors choose one of them. The map shows how many notes each place has, and a click on a pin shows them.
   - **Your own picture** stays on your site. Make sure that you may use it.
   - **OpenStreetMap** can also let authors place a marker themselves: exactly, or rounded to about 100 metres, so it does not point to one house. The exact place is then not stored.

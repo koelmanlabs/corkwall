@@ -67,6 +67,18 @@ final class Permissions
             && self::create($user, $board);
     }
 
+    /** Authors put an activity on the board again with another day, also when it is over. */
+    public static function repeat(User $user, object $board, object $note): bool
+    {
+        return (int) $board->events === 1
+            && $note->event_date
+            && self::owns($user, $note)
+            && (int) $note->state >= 0
+            && self::create($user, $board)
+            // The form would offer the name instead of the way that hid it.
+            && (!Contact::isHidden($note) || \in_array($note->contact, Contact::choices($board, $user), true));
+    }
+
     /** Says that nobody has to respond any more, or takes that back. */
     public static function fulfil(User $user, object $board, object $note): bool
     {
