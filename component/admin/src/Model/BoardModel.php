@@ -9,6 +9,7 @@
 namespace KoelmanLabs\Component\Corkwall\Administrator\Model;
 
 use Joomla\CMS\MVC\Model\AdminModel;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 
 \defined('_JEXEC') or die;
 
@@ -45,7 +46,16 @@ class BoardModel extends AdminModel
     {
         $data = \Joomla\CMS\Factory::getApplication()->getUserState('com_corkwall.edit.board.data', []);
 
-        return $data ?: $this->getItem();
+        if ($data) {
+            return $data;
+        }
+
+        $item   = $this->getItem();
+        $relays = Contact::relays($item);
+
+        $item->params['relays'] = array_map(static fn ($id, array $relay): array => ['id' => (string) $id] + $relay, array_keys($relays), $relays);
+
+        return $item;
     }
 
     protected function canDelete($record)

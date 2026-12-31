@@ -49,15 +49,19 @@ if ($this->places) {
 	<?php endif; ?>
 
 	<?php if ($this->form) : ?>
-		<details class="corkwall-new"<?php echo $this->form->getValue('text') ? ' open' : ''; ?>>
-			<summary class="btn btn-primary"><?php echo Text::_('COM_CORKWALL_NEW_NOTE'); ?></summary>
+		<details class="corkwall-new" id="corkwall-form"<?php echo $this->form->getValue('text') ? ' open' : ''; ?>>
+			<summary class="btn btn-primary"><?php echo Text::_($this->edited ? 'COM_CORKWALL_EDIT_NOTE' : 'COM_CORKWALL_NEW_NOTE'); ?></summary>
 			<form action="<?php echo $this->action; ?>" method="post" enctype="multipart/form-data" class="form-validate">
 				<?php echo $this->form->renderFieldset('note'); ?>
-				<button type="submit" class="btn btn-primary"><?php echo Text::_('COM_CORKWALL_POST_NOTE'); ?></button>
-				<?php if ($this->board->approval && !$this->canModerate) : ?>
-					<p class="form-text"><?php echo Text::_('COM_CORKWALL_APPROVAL_HINT'); ?></p>
+				<button type="submit" class="btn btn-primary"><?php echo Text::_($this->edited ? 'JSAVE' : 'COM_CORKWALL_POST_NOTE'); ?></button>
+				<?php if ($this->edited) : ?>
+					<a class="btn btn-secondary" href="<?php echo $this->action; ?>"><?php echo Text::_('JCANCEL'); ?></a>
+					<input type="hidden" name="id" value="<?php echo (int) $this->edited->id; ?>">
 				<?php endif; ?>
-				<input type="hidden" name="task" value="note.add">
+				<?php if ($this->board->approval && !$this->canModerate) : ?>
+					<p class="form-text"><?php echo Text::_($this->edited ? 'COM_CORKWALL_EDIT_APPROVAL_HINT' : 'COM_CORKWALL_APPROVAL_HINT'); ?></p>
+				<?php endif; ?>
+				<input type="hidden" name="task" value="<?php echo $this->edited ? 'note.save' : 'note.add'; ?>">
 				<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 				<?php echo $token; ?>
 			</form>

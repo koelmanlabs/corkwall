@@ -95,6 +95,42 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<fields name="params">
+			<field name="contacts" type="checkboxes" label="COM_CORKWALL_FIELD_CONTACTS" description="COM_CORKWALL_FIELD_CONTACTS_DESC" checked="name" validate="options">
+				<option value="name">COM_CORKWALL_CONTACT_NAME</option>
+				<option value="anonymous">COM_CORKWALL_CONTACT_ANONYMOUS</option>
+				<option value="relay">COM_CORKWALL_CONTACT_RELAY</option>
+				<option value="phone">COM_CORKWALL_CONTACT_PHONE</option>
+			</field>
+			<field name="relays" type="subform" multiple="true" layout="joomla.form.field.subform.repeatable" label="COM_CORKWALL_FIELD_RELAYS" description="COM_CORKWALL_FIELD_RELAYS_DESC" max="50" showon="contacts:relay">
+				<form>
+					<field name="id" type="hidden" filter="cmd" />
+					<field name="name" type="text" label="COM_CORKWALL_FIELD_CONTACT_NAME" description="COM_CORKWALL_FIELD_CONTACT_NAME_DESC" maxlength="60" filter="string" />
+					<field name="user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" />
+				</form>
+			</field>
+			<field name="relay_notice" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RELAY_NOTICE" description="COM_CORKWALL_FIELD_RELAY_NOTICE_DESC" default="1" filter="integer" showon="contacts:relay">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="fulfil" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FULFIL" description="COM_CORKWALL_FIELD_FULFIL_DESC" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="max_text" type="list" label="COM_CORKWALL_FIELD_MAX_TEXT" default="500" filter="integer" validate="options">
+				<option value="500">500</option>
+				<option value="1000">1000</option>
+				<option value="2000">2000</option>
+			</field>
+		</fields>
 		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>

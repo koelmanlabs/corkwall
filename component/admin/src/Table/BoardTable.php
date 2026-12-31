@@ -19,6 +19,8 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
+use Joomla\Registry\Registry;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 \defined('_JEXEC') or die;
@@ -218,6 +220,8 @@ class BoardTable extends Table
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_TITLE'));
         }
 
+        $this->checkRelays();
+
         if (!$this->created) {
             $this->created = Factory::getDate()->toSql();
         }
@@ -245,6 +249,22 @@ class BoardTable extends Table
         return parent::check();
     }
 
+    /** Gives new contact people an ID. */
+    private function checkRelays(): void
+    {
+        $params = new Registry($this->params);
+        $relays = Contact::relays($this);
+
+        if (!$relays && \in_array(Contact::RELAY, (array) $params->get('contacts', []), true)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_CONTACT_NAME'));
+        }
+
+        $params->set('relays', array_map(static fn ($id, array $relay): array => ['id' => (string) $id] + $relay, array_keys($relays), $relays));
+        $params->remove('contact_name');
+        $params->remove('contact_user');
+        $this->params = $params->toString();
+    }
+
     /** The notes of a board go with it. */
     public function delete($pk = null)
     {
@@ -264,6 +284,7 @@ class BoardTable extends Table
 
         $notes = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_notes'))->where($db->quoteName('board_id') . ' = ' . $id);
         $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_reports'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
+        $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_responses'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
 
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__corkwall_notes'))

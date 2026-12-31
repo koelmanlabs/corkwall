@@ -33,6 +33,7 @@ CREATE INDEX "#__corkwall_boards_idx_state" ON "#__corkwall_boards" ("state");
 CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "id" serial NOT NULL,
   "board_id" bigint NOT NULL,
+  "title" varchar(100) DEFAULT '' NOT NULL,
   "text" text NOT NULL,
   "topic" varchar(100) DEFAULT '' NOT NULL,
   "region" varchar(100) DEFAULT '' NOT NULL,
@@ -45,11 +46,15 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "pos_x" smallint DEFAULT 0 NOT NULL,
   "pos_y" smallint DEFAULT 0 NOT NULL,
   "author_name" varchar(100) DEFAULT '' NOT NULL,
+  "contact" varchar(20) DEFAULT 'name' NOT NULL,
+  "relay" varchar(20) DEFAULT '' NOT NULL,
+  "phone" varchar(30) DEFAULT '' NOT NULL,
   "photo" varchar(32) DEFAULT '' NOT NULL,
   "created" timestamp without time zone NOT NULL,
   "created_by" bigint DEFAULT 0 NOT NULL,
   "publish_down" timestamp without time zone,
   "state" smallint DEFAULT 1 NOT NULL,
+  "fulfilled" smallint DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")
 );
 CREATE INDEX "#__corkwall_notes_idx_board_state" ON "#__corkwall_notes" ("board_id", "state");
@@ -64,3 +69,11 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_reports" (
   PRIMARY KEY ("note_id", "user_id")
 );
 CREATE INDEX "#__corkwall_reports_idx_user_created" ON "#__corkwall_reports" ("user_id", "created");
+
+CREATE TABLE IF NOT EXISTS "#__corkwall_responses" (
+  "note_id" bigint NOT NULL,
+  "user_id" bigint NOT NULL,
+  "created" timestamp without time zone NOT NULL,
+  PRIMARY KEY ("note_id", "user_id")
+);
+CREATE INDEX "#__corkwall_responses_idx_user_created" ON "#__corkwall_responses" ("user_id", "created");

@@ -50,7 +50,13 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             $reports->addItem($this->createItemFromArray($report, $report['note_id']));
         }
 
-        $event->addResult([$domain, $reports]);
+        $responses = $this->createDomain('corkwall_responses', 'corkwall_responses_data');
+
+        foreach ($this->getResponses((int) $user->id) as $response) {
+            $responses->addItem($this->createItemFromArray($response, $response['note_id']));
+        }
+
+        $event->addResult([$domain, $reports, $responses]);
     }
 
     /** Deletes the notes, their photos, and the reports that the user made. */
@@ -69,11 +75,25 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['a.id', 'b.title', 'a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.photo', 'a.created', 'a.publish_down', 'a.state'], [null, 'board', null, null, null, null, null, null, null, null, null, null, null, null, null]))
+            ->select($db->quoteName(['a.id', 'b.title', 'a.title', 'a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.contact', 'a.phone', 'a.photo', 'a.created', 'a.publish_down', 'a.state', 'a.fulfilled'], [null, 'board', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('LEFT', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
             ->where($db->quoteName('a.created_by') . ' = :user')
             ->order($db->quoteName('a.id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The notes that the user responded to. CorkWall does not store the messages. */
+    private function getResponses(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['note_id', 'created']))
+            ->from($db->quoteName('#__corkwall_responses'))
+            ->where($db->quoteName('user_id') . ' = :user')
+            ->order($db->quoteName('note_id'))
             ->bind(':user', $userId, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadAssocList();

@@ -20,7 +20,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 <?php else : ?>
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>
-			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
 				<div class="corkwall-message-head">
 					<?php if ($note->author) : ?>
 						<?php if ($note->avatar) : ?>
@@ -29,6 +29,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 						<span class="corkwall-initial" aria-hidden="true"><?php echo $this->escape(mb_strtoupper(mb_substr($note->author, 0, 1))); ?></span>
 						<?php endif; ?>
 						<strong><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?></strong>
+						<?php if ($note->isHidden && $note->showAuthor) : ?><small><?php echo Text::_('COM_CORKWALL_HIDDEN'); ?></small><?php endif; ?>
 					<?php endif; ?>
 					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
 				</div>
@@ -37,8 +38,9 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php endif; ?>
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
-				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('text'); ?>
+				<?php echo $this->loadTemplate('contact'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>
 		<?php endforeach; ?>

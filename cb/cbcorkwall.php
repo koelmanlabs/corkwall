@@ -76,9 +76,10 @@ class getCorkwallTab extends cbTabHandler
                 . ($note->state ? '' : '<strong class="corkwall-status">' . Text::_('COM_CORKWALL_STATE_PENDING') . '</strong>')
                 . Labels::render($note, $note)
                 . Photos::render($note)
+                . ($note->title === '' ? '' : '<h3 class="corkwall-title">' . $escape($note->title) . '</h3>')
                 . '<p class="corkwall-text">' . nl2br($escape($note->text)) . '</p>'
                 . '<p class="corkwall-write"><a href="' . Route::_(Uddeim::getNoteLink($note)) . '">' . Text::_('COM_CORKWALL_SHOW_ON_BOARD')
-                . '<span class="visually-hidden">: ' . $escape(Uddeim::title($note->text)) . '</span></a></p></li>';
+                . '<span class="visually-hidden">: ' . $escape(Uddeim::noteTitle($note)) . '</span></a></p></li>';
         }
 
         return $html . '</ul>';

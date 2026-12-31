@@ -13,8 +13,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
 \defined('_JEXEC') or die;
 
@@ -23,7 +25,12 @@ class NoteTable extends Table
     /** Largest value of a position: the right or lower edge of the wall. */
     public const MAX_POSITION = 1000;
 
-    public const MAX_LENGTH = 500;
+    public const MAX_LENGTH = 2000;
+
+    public const MAX_TITLE = 100;
+
+    /** What the author decides about, without the photo. */
+    public const CONTENT = ['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'color', 'shape', 'author_name', 'contact', 'relay', 'phone'];
 
     /** Characters in the name of a place. */
     public const MAX_PLACE = 60;
@@ -35,6 +42,12 @@ class NoteTable extends Table
         parent::__construct('#__corkwall_notes', 'id', $db, $dispatcher);
 
         $this->setColumnAlias('published', 'state');
+    }
+
+    /** Changes when the author changes the note, so nobody approves something else than what the page showed. */
+    public static function getVersion(object $note): string
+    {
+        return md5(json_encode(array_map(static fn (string $field): string => (string) $note->$field, [...self::CONTENT, 'photo'])));
     }
 
     /** Puts a note that waited on the board. Its lifetime starts now. */
@@ -80,6 +93,7 @@ class NoteTable extends Table
 
         Photos::delete($photo);
         (new Reports($this->getDatabase()))->deleteForNote($id);
+        (new Responses($this->getDatabase()))->deleteForNote($id);
 
         return true;
     }
@@ -87,7 +101,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name'] as $field) {
+        foreach (['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name', 'contact', 'relay', 'phone'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -104,12 +118,15 @@ class NoteTable extends Table
             throw new \UnexpectedValueException(Text::sprintf('COM_CORKWALL_ERROR_TEXT_LENGTH', self::MAX_LENGTH));
         }
 
+        $this->title        = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', mb_scrub((string) $this->title, 'UTF-8'))), 0, self::MAX_TITLE);
+        $this->fulfilled    = (int) $this->fulfilled === 1 ? 1 : 0;
         $this->topic        = trim((string) $this->topic);
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
         $this->place        = mb_substr(trim((string) $this->place), 0, self::MAX_PLACE);
         // The board decides which markers are possible, see BoardTable::cleanMarker().
         $this->marker       = mb_substr((string) $this->marker, 0, 30);
         $this->checkEvent();
+        $this->checkContact();
         $this->pos_x        = max(0, min(self::MAX_POSITION, (int) $this->pos_x));
         $this->pos_y        = max(0, min(self::MAX_POSITION, (int) $this->pos_y));
         $this->created_by   = (int) $this->created_by;
@@ -118,6 +135,30 @@ class NoteTable extends Table
         $this->created      = $this->created ?: Factory::getDate()->toSql();
 
         return parent::check();
+    }
+
+    /** A phone number is only stored for a note that shows it. */
+    private function checkContact(): void
+    {
+        $this->contact = (string) $this->contact ?: Contact::NAME;
+
+        // The name of an author never appears by mistake.
+        if (!\in_array($this->contact, Contact::ALL, true)) {
+            $this->contact = Contact::ANONYMOUS;
+        }
+
+        $this->relay = $this->contact === Contact::RELAY ? mb_substr((string) $this->relay, 0, 20) : '';
+
+        // A marker can point to a home, and so to the author.
+        if (Contact::isHidden($this)) {
+            $this->marker = '';
+        }
+
+        $this->phone = $this->contact === Contact::PHONE ? trim(preg_replace('/\s+/u', ' ', (string) $this->phone)) : '';
+
+        if ($this->contact === Contact::PHONE && (!preg_match('#\A\+?[0-9 ()/.-]{6,29}\z#', $this->phone) || preg_match_all('/\d/', $this->phone) < 6)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_PHONE'));
+        }
     }
 
     /** The day and time are those on the clock at the place itself, so they have no time zone. */

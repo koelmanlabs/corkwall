@@ -12,6 +12,8 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
@@ -26,7 +28,7 @@ class NoteModel extends AdminModel
     protected $text_prefix = 'COM_CORKWALL';
 
     /** Only a user who may approve notes on the board decides about these. */
-    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name'];
+    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name', 'contact', 'relay', 'phone'];
 
     public function getForm($data = [], $loadData = true)
     {
@@ -54,6 +56,18 @@ class NoteModel extends AdminModel
         if ($target && $board->load($target)) {
             foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time'], $board->usesPlace() ? [] : ['place']) as $field) {
                 $form->removeField($field);
+            }
+
+            // A note with another choice keeps the fields, also if the board no longer offers it.
+            if (Contact::offered($board) === [Contact::NAME] && \in_array((string) $current->contact, ['', Contact::NAME], true)) {
+                array_map([$form, 'removeField'], ['contact', 'relay', 'phone']);
+            } else {
+                Contact::addRelays($form, $board);
+                $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
+            }
+
+            if (!Extras::hasTitles($board) && (string) $current->title === '') {
+                $form->removeField('title');
             }
 
             $hasPin = MarkerField::prepare($form, $board);
@@ -127,8 +141,24 @@ class NoteModel extends AdminModel
         // A date that the administrator chose in the form stays.
         $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
         $this->tellRemoved($shown);
+        $this->tellRelay((int) $this->getState($this->getName() . '.id'), $current);
 
         return true;
+    }
+
+    /** A contact person hears about a note that is new to them. approve() already told about a note that waited. */
+    private function tellRelay(int $id, NoteTable $before): void
+    {
+        $note  = $this->getTable();
+        $board = $this->getTable('Board');
+
+        if (!$note->load($id) || (int) $note->state !== 1 || !$board->load($note->board_id)) {
+            return;
+        }
+
+        if (!$before->id || ((int) $before->state === 1 && [$before->relay, (int) $before->board_id] !== [$note->relay, (int) $note->board_id])) {
+            (new Notices($this->getDatabase()))->relayed($board, $note);
+        }
     }
 
     /** The data that the current user may store, or null. The form can be changed in the browser. */
@@ -169,6 +199,11 @@ class NoteModel extends AdminModel
         $place          = $data['place'] ?? $current->place;
         $marker         = $data['marker'] ?? $current->marker;
         $data['marker'] = \is_string($place) && \is_string($marker) && !isset($board->getPlaces()[$place]) ? $board->cleanMarker($marker) : '';
+
+        // Another board has other contact people.
+        if (!\is_string($data['relay'] ?? $current->relay) || !isset(Contact::relays($board)[$data['relay'] ?? $current->relay])) {
+            $data['relay'] = '';
+        }
 
         return $this->followEvent($data, $current, $board);
     }

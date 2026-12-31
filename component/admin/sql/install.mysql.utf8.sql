@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
 CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `board_id` int unsigned NOT NULL,
+  `title` varchar(100) NOT NULL DEFAULT '',
   `text` text NOT NULL,
   `topic` varchar(100) NOT NULL DEFAULT '',
   `region` varchar(100) NOT NULL DEFAULT '',
@@ -45,11 +46,15 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `pos_x` smallint unsigned NOT NULL DEFAULT 0,
   `pos_y` smallint unsigned NOT NULL DEFAULT 0,
   `author_name` varchar(100) NOT NULL DEFAULT '',
+  `contact` varchar(20) NOT NULL DEFAULT 'name',
+  `relay` varchar(20) NOT NULL DEFAULT '',
+  `phone` varchar(30) NOT NULL DEFAULT '',
   `photo` varchar(32) NOT NULL DEFAULT '',
   `created` datetime NOT NULL,
   `created_by` int unsigned NOT NULL DEFAULT 0,
   `publish_down` datetime,
   `state` tinyint NOT NULL DEFAULT 1,
+  `fulfilled` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_board_state` (`board_id`, `state`),
   KEY `idx_created_by` (`created_by`)
@@ -61,6 +66,14 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_reports` (
   `reason` varchar(200) NOT NULL DEFAULT '',
   `created` datetime NOT NULL,
   `handled` tinyint NOT NULL DEFAULT 0,
+  PRIMARY KEY (`note_id`, `user_id`),
+  KEY `idx_user_created` (`user_id`, `created`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__corkwall_responses` (
+  `note_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `created` datetime NOT NULL,
   PRIMARY KEY (`note_id`, `user_id`),
   KEY `idx_user_created` (`user_id`, `created`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

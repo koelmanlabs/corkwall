@@ -60,6 +60,53 @@ A name and a neighbourhood together tell roughly where somebody lives. Preferabl
 
 For a board for one group, make a user group and an access level in Joomla, and choose that level in the settings of the board.
 
+## How to reach an author
+
+In the settings of a board, choose what authors can select for each note under **Contact: what authors can choose**. New and existing boards only have the first one, until you change it. With one way, it applies to all new notes.
+
+- **With the name**: as before, with the link **Send a message** if uddeIM is there.
+- **Anonymous**: readers see no name, photo, profile or uddeIM link. With **I am interested**, see below, they can still respond.
+- **Anonymous, through a contact person**: the note also says whom to ask, such as the community centre or a volunteer coordinator. You add one or more contact people for each board; with more than one, the author chooses. Also choose the account of a contact person: this user then sees who wrote the notes that go through them, and with uddeIM 6 receives the messages of readers.
+- **With a phone number**: users who are logged in see the number. Guests and search engines do not.
+
+Who sees what:
+
+- Moderators, users of the administrator who may see the notes, and the authors themselves always see the name. The form tells authors that moderators see it.
+- An anonymous note stays anonymous if you turn this choice off later. A phone number is no longer shown then.
+- An anonymous note has no marker of the author on the map, because that could point to a home. It can have a place that the administrator pinned.
+- Anonymous notes are not in the Community Builder profile of the author, except for the author.
+- A contact person only sees the names on their own notes. If you remove somebody, those notes stay anonymous and no longer say whom to ask.
+- Guests can only choose their name or anonymous.
+- A phone number stays in the database with an expired note until the note is deleted, see **Delete expired notes after (days)**.
+
+### I am interested
+
+Turn on **Button I am interested** in the settings of a board to let members respond without uddeIM. Their message goes by mail to the contact person or the author, with their name and email address.
+
+- An anonymous author receives the mail too. The sender does not see who that is. An answer to that mail goes to the address of the site, so an automatic reply does not tell it either. The mail explains this.
+- Only users who are logged in can respond, once to each note and to 10 notes in 24 hours.
+- CorkWall remembers who responded to which note, but does not store the message.
+- The site must be able to send mail. Test this in the Global Configuration of Joomla.
+- A note with the link **Send a message** of uddeIM does not have this button.
+
+### Notice for the contact person
+
+A contact person with an account hears when a note that goes through them is on the board: in uddeIM 6, or else by mail. After 10 notes of one author in 24 hours, these notices stop. Turn them off for each board with **Tell the contact person**.
+
+CorkWall cannot hide what authors write in the text or show in a photo.
+
+## Changing notes, titles and longer texts
+
+Authors who are logged in can change their own notes, as long as they may post on the board. On a board with approval, a changed note waits for approval again. If the author changes a note while a moderator is reading it, the button **Approve** on the board asks the moderator to look again. The list of notes in the administrator does not check this.
+
+In the settings of a board, for example for vacancies, you can also turn on:
+
+- **Button Mark as filled**: the note stays on the board with the word Filled, but nobody can respond to it any more. The author or a moderator can open it again.
+- **Notes with a title**: authors enter a title of at most 100 characters.
+- **Longest text**: 500, 1000 or 2000 characters. Of a long message, readers first see the start.
+
+If you turn these off later, titles and longer texts that notes already have stay.
+
 ## Dashboard and statistics
 
 **Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
@@ -96,7 +143,7 @@ The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (
 With uddeIM 6, a note of another user has the link **Send a message**. The message starts with a link back to the note. If the chat window of uddeIM is on, the link opens the chat.
 
 - Turn the button off in the options of CorkWall.
-- Boards that hide the author have no button.
+- Notes without the name of the author have no button, unless a contact person with an account answers for the author.
 - The plugin **System - CorkWall** makes the link to the note. The package turns it on.
 - The chat window only appears if uddeIM allows it: **Integration > Other extensions may read messages**.
 

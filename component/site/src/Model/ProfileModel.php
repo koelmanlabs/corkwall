@@ -11,13 +11,14 @@ namespace KoelmanLabs\Component\Corkwall\Site\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 
 \defined('_JEXEC') or die;
 
 /** The notes of one user, for a profile page. */
 class ProfileModel extends BaseDatabaseModel
 {
-    /** Only from boards that the current user may see. A board that hides its authors is only in the profile of the author. */
+    /** Only from boards that the current user may see. Notes that hide their author are only in the profile for the author. */
     public function getNotes(int $authorId, int $limit): array
     {
         $db    = $this->getDatabase();
@@ -40,7 +41,8 @@ class ProfileModel extends BaseDatabaseModel
         if ($authorId === (int) $user->id) {
             $query->where($db->quoteName('a.state') . ' IN (0, 1)');
         } else {
-            $query->where($db->quoteName('a.state') . ' = 1')->where($db->quoteName('b.show_author') . ' = 1');
+            $query->where($db->quoteName('a.state') . ' = 1')->where($db->quoteName('b.show_author') . ' = 1')
+                ->whereIn($db->quoteName('a.contact'), [Contact::NAME, Contact::PHONE], ParameterType::STRING);
         }
 
         return $db->setQuery($query, 0, max(1, $limit))->loadObjectList();
