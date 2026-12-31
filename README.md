@@ -38,6 +38,15 @@ Notes show the real name of the author. Choose the user name in the options if y
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
+## Example: community centre
+
+**Load example** on the dashboard (**Components > CorkWall**) adds three boards with made-up notes: activities with a map, a cork board, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
+
+- Visitors can see these boards if they have the address, or if your site shows the list of boards or the module with activities.
+- The activities take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
+- **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
+- Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
+
 ## What a board is for
 
 In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.

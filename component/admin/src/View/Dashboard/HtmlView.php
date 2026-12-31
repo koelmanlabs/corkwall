@@ -12,6 +12,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Demo;
 
 \defined('_JEXEC') or die;
 
@@ -34,6 +35,14 @@ class HtmlView extends BaseHtmlView
     /** @var array<int, array{icon: string, title: string, text: string, link: string}> */
     protected $pages = [];
 
+    /** If the user may load and remove the example. */
+    protected $canDemo = false;
+
+    protected $hasDemo = false;
+
+    /** @var object[] The boards of the example that visitors can open */
+    protected $demoBoards = [];
+
     public function display($tpl = null): void
     {
         $model  = $this->getModel();
@@ -49,6 +58,14 @@ class HtmlView extends BaseHtmlView
 
         $this->addTasks($boards);
         $this->addPages();
+
+        $this->canDemo = Demo::isAllowed($this->getCurrentUser());
+
+        if ($this->canDemo) {
+            $demo             = $model->getDemo();
+            $this->hasDemo    = $demo->isLoaded();
+            $this->demoBoards = $demo->getBoards();
+        }
 
         $this->getDocument()->getWebAssetManager()->useStyle('com_corkwall.admin');
         ToolbarHelper::title('CorkWall: ' . Text::_('COM_CORKWALL_MENU_DASHBOARD'), 'thumbtack');

@@ -90,6 +90,32 @@ foreach ($this->days as $date => $number) {
 		</section>
 	<?php endif; ?>
 
+	<?php if ($this->canDemo) : ?>
+		<section class="cw-card" aria-labelledby="cw-demo">
+			<h2 id="cw-demo"><?php echo Text::_('COM_CORKWALL_DEMO'); ?></h2>
+			<p class="cw-note"><?php echo Text::_($this->hasDemo ? 'COM_CORKWALL_DEMO_LOADED_DESC' : 'COM_CORKWALL_DEMO_DESC'); ?></p>
+			<?php if ($this->demoBoards) : ?>
+				<ul class="cw-demo">
+					<?php foreach ($this->demoBoards as $board) : ?>
+						<li><a href="<?php echo Route::link('site', 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id); ?>" target="_blank"><?php echo $this->escape($board->title); ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<form action="<?php echo Route::_('index.php?option=com_corkwall'); ?>" method="post">
+				<?php if ($this->hasDemo) : ?>
+					<details class="cw-table">
+						<summary><?php echo Text::_('COM_CORKWALL_DEMO_REMOVE'); ?></summary>
+						<p><?php echo Text::_('COM_CORKWALL_DEMO_REMOVE_DESC'); ?></p>
+						<button type="submit" class="btn btn-danger" name="task" value="demo.remove"><?php echo Text::_('COM_CORKWALL_DEMO_REMOVE'); ?></button>
+					</details>
+				<?php else : ?>
+					<button type="submit" class="btn btn-secondary mt-3" name="task" value="demo.load"><?php echo Text::_('COM_CORKWALL_DEMO_LOAD'); ?></button>
+				<?php endif; ?>
+				<?php echo HTMLHelper::_('form.token'); ?>
+			</form>
+		</section>
+	<?php endif; ?>
+
 	<nav class="cw-pages" aria-label="CorkWall">
 		<?php foreach ($this->pages as $page) : ?>
 			<a class="cw-card" href="<?php echo Route::_($page['link']); ?>">
