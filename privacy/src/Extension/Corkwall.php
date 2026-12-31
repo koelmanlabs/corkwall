@@ -62,10 +62,22 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             $follows->addItem($this->createItemFromArray($follow, $follow['board_id']));
         }
 
-        $event->addResult([$domain, $reports, $responses, $follows]);
+        $private = $this->createDomain('corkwall_private', 'corkwall_private_data');
+
+        foreach ($this->getPrivate((int) $user->id) as $details) {
+            $private->addItem($this->createItemFromArray($details, $details['note_id']));
+        }
+
+        $access = $this->createDomain('corkwall_access', 'corkwall_access_data');
+
+        foreach ($this->getAccess((int) $user->id) as $request) {
+            $access->addItem($this->createItemFromArray($request, $request['note_id']));
+        }
+
+        $event->addResult([$domain, $reports, $responses, $follows, $private, $access]);
     }
 
-    /** Deletes the notes, their photos, the reports that the user made, and the boards that the user follows. */
+    /** Deletes the notes, their photos, the reports and requests that the user made, and the boards that the user follows. */
     public function onPrivacyRemoveData(RemoveDataEvent $event): void
     {
         $user = $event->getUser();
@@ -98,6 +110,35 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
         $query = $db->getQuery(true)
             ->select($db->quoteName(['note_id', 'created']))
             ->from($db->quoteName('#__corkwall_responses'))
+            ->where($db->quoteName('user_id') . ' = :user')
+            ->order($db->quoteName('note_id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The private details on the notes of the user, without the password: that is only there as a hash. */
+    private function getPrivate(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['p.note_id', 'p.details']))
+            ->from($db->quoteName('#__corkwall_private', 'p'))
+            ->join('INNER', $db->quoteName('#__corkwall_notes', 'a'), $db->quoteName('a.id') . ' = ' . $db->quoteName('p.note_id'))
+            ->where($db->quoteName('a.created_by') . ' = :user')
+            ->order($db->quoteName('p.note_id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The requests of the user to see private details. Requests about the notes of the user belong to other members, so they are not in here. */
+    private function getAccess(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['note_id', 'state', 'by_password', 'message', 'created']))
+            ->from($db->quoteName('#__corkwall_access'))
             ->where($db->quoteName('user_id') . ' = :user')
             ->order($db->quoteName('note_id'))
             ->bind(':user', $userId, ParameterType::INTEGER);

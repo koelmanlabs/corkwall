@@ -28,6 +28,10 @@ final class MailTexts
         'middle'    => ['you', 'user', 'email', 'title', 'board', 'site'],
         // Without the name of the receiver, who could otherwise pass it on by accident.
         'anonymous' => ['user', 'email', 'title', 'board', 'site'],
+        // For the contact person or the author, so also without the name of the receiver.
+        'access'    => ['user', 'title', 'board', 'site'],
+        // The author can be anonymous, so there is no word for who gave the access.
+        'granted'   => ['you', 'title', 'board', 'site'],
         'relay'     => ['you', 'title', 'board', 'site'],
         'follow'    => ['you', 'board', 'site'],
         'waiting'   => ['you', 'title', 'board', 'site'],

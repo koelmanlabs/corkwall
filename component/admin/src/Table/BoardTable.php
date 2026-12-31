@@ -24,6 +24,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
 
@@ -331,6 +332,7 @@ class BoardTable extends Table
         $notes = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_notes'))->where($db->quoteName('board_id') . ' = ' . $id);
         $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_reports'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
         $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_responses'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
+        (new PrivateInfo($db))->deleteForNotes((string) $notes);
 
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__corkwall_notes'))

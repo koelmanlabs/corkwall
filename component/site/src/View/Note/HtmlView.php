@@ -62,6 +62,7 @@ class HtmlView extends BoardView
         $this->places        = $this->board->getPlaces();
         $this->mapType       = $this->board->getMapType();
         $this->note          = $model->getVisibleNote($this->board, $id);
+        $this->private       = $this->note?->hasPrivate ? $model->getPrivate($this->note) : $this->private;
         $this->pagination    = new Pagination(0, 0, 1);
         $this->messageButton = new MessageButton($user, $this->board);
         $this->canModerate   = Permissions::moderate($user, $this->board);

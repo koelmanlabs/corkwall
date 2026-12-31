@@ -14,6 +14,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
 \defined('_JEXEC') or die;
@@ -102,6 +103,50 @@ final class Permissions
             && self::view($user, $board)
             && !self::owns($user, $note)
             && !\in_array(Responses::receiverId($board, $note), [0, (int) $user->id], true);
+    }
+
+    /** Only authors with an account, because somebody has to answer the requests. */
+    public static function addPrivate(User $user, object $board): bool
+    {
+        return $user->id > 0 && PrivateInfo::isOn($board) && self::create($user, $board);
+    }
+
+    /** The author, or the contact person whom the author chose, decides who sees the private details. Moderators do not. */
+    public static function decidePrivate(User $user, object $board, object $note): bool
+    {
+        return PrivateInfo::isOn($board)
+            && self::view($user, $board)
+            && (self::owns($user, $note) || ($user->id > 0 && (Contact::relayOf($board, $note)['user'] ?? 0) === (int) $user->id));
+    }
+
+    /** @param ?int $state The state of the request of this user, or null without one, see PrivateInfo::states(). */
+    public static function readPrivate(User $user, object $board, object $note, ?int $state): bool
+    {
+        return self::decidePrivate($user, $board, $note)
+            || ($user->id > 0 && $state === PrivateInfo::GRANTED && PrivateInfo::isOn($board) && self::view($user, $board));
+    }
+
+    /** Members ask once for each note. */
+    public static function askPrivate(User $user, object $board, object $note, ?int $state): bool
+    {
+        return $user->id > 0
+            && $state === null
+            && PrivateInfo::isOn($board)
+            && !Extras::isFulfilled($board, $note)
+            && (int) $note->state === 1
+            && self::view($user, $board)
+            && !self::decidePrivate($user, $board, $note);
+    }
+
+    /** With a password, a member does not have to wait for an answer. It does not help somebody who was refused. */
+    public static function unlockPrivate(User $user, object $board, object $note, ?int $state): bool
+    {
+        return $user->id > 0
+            && \in_array($state, [null, PrivateInfo::ASKED], true)
+            && PrivateInfo::hasPasswords($board)
+            && (int) $note->state === 1
+            && self::view($user, $board)
+            && !self::decidePrivate($user, $board, $note);
     }
 
     /** Members receive mail about new notes, if the board offers that. */

@@ -42,6 +42,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php echo $this->loadTemplate('title'); ?>
 				<?php echo $this->loadTemplate('text'); ?>
 				<?php echo $this->loadTemplate('contact'); ?>
+				<?php echo $this->loadTemplate('private'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>
 		<?php endforeach; ?>

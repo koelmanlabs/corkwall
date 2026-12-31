@@ -21,6 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\PrivateInfo;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
@@ -109,6 +110,11 @@ class BoardModel extends FormModel
 
         $numbers  = Responses::isOn($board) && Extras::hasDetails($board) ? (new Responses($this->getDatabase()))->count($ids) : [];
 
+        $private   = new PrivateInfo($this->getDatabase());
+        $passwords = PrivateInfo::isOn($board) ? $private->find($ids) : [];
+        $access    = $private->states(array_keys($passwords), (int) $user->id);
+        $asked     = $private->countAsked(array_keys($passwords));
+
         foreach ($notes as $note) {
             $note->responses  = $numbers[(int) $note->id] ?? 0;
             $note->reports    = $open[(int) $note->id] ?? [];
@@ -136,6 +142,7 @@ class BoardModel extends FormModel
             // The query already knows if the account of the author is active.
             $note->canRespond = !$note->isAnswered && Permissions::respond($user, $board, $note)
                 && ($note->contact === Contact::RELAY ? (bool) Responses::receiver($board, $note) : (bool) $note->user_active);
+            $this->addPrivateFlags($board, $note, $passwords[$note->id] ?? null, $access[$note->id] ?? null, $asked[$note->id] ?? 0);
             $note->version   = NoteTable::getVersion($note);
             $note->canEdit   = Permissions::edit($user, $board, $note);
             $note->canRepeat = Permissions::repeat($user, $board, $note);
@@ -147,6 +154,36 @@ class BoardModel extends FormModel
         }
 
         return $notes;
+    }
+
+    /**
+     * What the current user can do with the private details. The details are not here, so no page or template shows them by accident.
+     *
+     * @param ?string $hash  The hash of the password, an empty string without one, or null if the note has no private details.
+     * @param ?int    $state See PrivateInfo::states().
+     */
+    private function addPrivateFlags(object $board, object $note, ?string $hash, ?int $state, int $asked): void
+    {
+        $user                   = $this->getCurrentUser();
+        $has                    = $hash !== null;
+        $note->hasPrivate       = $has;
+        $note->privateState     = $state;
+        $note->canDecidePrivate = $has && Permissions::decidePrivate($user, $board, $note);
+        $note->canReadPrivate   = $has && Permissions::readPrivate($user, $board, $note, $state);
+        $note->canAskPrivate    = $has && Permissions::askPrivate($user, $board, $note, $state) && PrivateInfo::receiver($board, $note);
+        $note->canUnlockPrivate = $has && $hash !== '' && Permissions::unlockPrivate($user, $board, $note, $state);
+        $note->privateRequests  = $note->canDecidePrivate ? $asked : 0;
+    }
+
+    /** The private details of a note from getVisibleNote(), and who asked for them. Each is only there for who may see it. */
+    public function getPrivate(object $note): array
+    {
+        $private = new PrivateInfo($this->getDatabase());
+
+        return [
+            'text'   => $note->canReadPrivate ? $private->text((int) $note->id) : '',
+            'people' => $note->canDecidePrivate ? $private->people((int) $note->id) : [],
+        ];
     }
 
     /** One note with everything that a page shows of it, or null if the current user cannot see it on the board. */
@@ -274,6 +311,7 @@ class BoardModel extends FormModel
     {
         $user    = $this->getCurrentUser();
         $visible = !$board->approval || Permissions::moderate($user, $board);
+        $private = Permissions::addPrivate($user, $board) ? (new PrivateInfo($this->getDatabase()))->prepare($data) : null;
         $table   = $this->getMVCFactory()->createTable('Note', 'Administrator');
         $db      = $this->getDatabase();
         $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
@@ -336,6 +374,11 @@ class BoardModel extends FormModel
 
                 [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
                 $table->store();
+
+                if ($private) {
+                    (new PrivateInfo($db))->save((int) $table->id, $private);
+                }
+
                 $db->transactionCommit();
                 Search::release();
             } catch (\Throwable $e) {
@@ -368,6 +411,8 @@ class BoardModel extends FormModel
     {
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
+        // Moderators do not see these, so a change does not have to be approved.
+        $private = Permissions::addPrivate($user, $board) ? (new PrivateInfo($db))->prepare($data, (int) $note->id) : null;
         $photo = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
 
         try {
@@ -405,6 +450,11 @@ class BoardModel extends FormModel
                 }
 
                 $note->store(true);
+
+                if ($private) {
+                    (new PrivateInfo($db))->save((int) $note->id, $private);
+                }
+
                 $db->transactionCommit();
                 Search::release();
             } catch (\Throwable $e) {
@@ -628,6 +678,7 @@ class BoardModel extends FormModel
         }
 
         $this->prepareContact($form, $board);
+        $this->preparePrivate($form, $board);
 
         foreach ($topics as $topic) {
             $form->getField('topic')->addOption($topic, ['value' => $topic]);
@@ -698,6 +749,37 @@ class BoardModel extends FormModel
         }
     }
 
+    private function preparePrivate(Form $form, object $board): void
+    {
+        $user = $this->getCurrentUser();
+
+        if (!Permissions::addPrivate($user, $board)) {
+            array_map([$form, 'removeField'], ['private', 'private_password', 'remove_private_password']);
+
+            return;
+        }
+
+        $form->setFieldAttribute('private', 'maxlength', (string) PrivateInfo::MAX_LENGTH);
+
+        if (array_intersect(Contact::choices($board, $user), [Contact::ANONYMOUS, Contact::RELAY]) || ($this->edited && Contact::isHidden($this->edited))) {
+            $form->setFieldAttribute('private', 'description', 'COM_CORKWALL_FIELD_PRIVATE_ANONYMOUS_DESC');
+        }
+
+        $id  = (int) $this->edited?->id;
+        $has = $id && ((new PrivateInfo($this->getDatabase()))->find([$id])[$id] ?? '') !== '';
+
+        if (!$has) {
+            $form->removeField('remove_private_password');
+        } else {
+            $form->setFieldAttribute('private_password', 'label', 'COM_CORKWALL_FIELD_PRIVATE_PASSWORD_NEW');
+            $form->setFieldAttribute('private_password', 'description', 'COM_CORKWALL_FIELD_PRIVATE_PASSWORD_NEW_DESC');
+        }
+
+        if (!PrivateInfo::hasPasswords($board)) {
+            $form->removeField('private_password');
+        }
+    }
+
     public function getForm($data = [], $loadData = true)
     {
         $form = $this->loadForm('com_corkwall.sitenote', 'note', ['control' => 'jform', 'load_data' => $loadData]);
@@ -742,8 +824,11 @@ class BoardModel extends FormModel
 
         $values = ['region' => $source->region === '' ? '*' : $source->region] + $source->getProperties();
 
+        // Only the author gets this form. The password is not readable, so it is not here.
+        $private = ['private' => (new PrivateInfo($this->getDatabase()))->text((int) $source->id)];
+
         // The author chooses another day, and the photo again.
-        return $id ? $values : ['event_date' => ''] + array_intersect_key($values, array_flip(NoteTable::CONTENT));
+        return $private + ($id ? $values : ['event_date' => ''] + array_intersect_key($values, array_flip(NoteTable::CONTENT)));
     }
 
     /** The notes that share a page with the next note. */
