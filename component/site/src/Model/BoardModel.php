@@ -178,7 +178,9 @@ class BoardModel extends FormModel
         // A moderator with a report to handle, who has no access as a member.
         $note->isPrivateReview  = $has && !$note->canReadPrivate && Permissions::reviewPrivate($user, $board, (bool) $note->reports);
         $note->canReadPrivate   = $note->canReadPrivate || $note->isPrivateReview;
-        $note->canAskPrivate    = $has && !$note->isPrivateReview && Permissions::askPrivate($user, $board, $note, $state) && PrivateInfo::receiver($board, $note);
+        // An author with an active account can always answer. The query already knows that, so this saves loading the user for each note.
+        $note->canAskPrivate    = $has && !$note->isPrivateReview && Permissions::askPrivate($user, $board, $note, $state)
+            && (!empty($note->user_active) || PrivateInfo::receiver($board, $note));
         $note->canUnlockPrivate = $has && !$note->isPrivateReview && $hash !== '' && Permissions::unlockPrivate($user, $board, $note, $state);
         $note->privateRequests  = $note->canDecidePrivate ? $asked : 0;
     }
