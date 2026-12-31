@@ -77,6 +77,9 @@ final class Demo
 
     private ?Language $texts = null;
 
+    /** How many notes the current board has. */
+    private int $slot = 0;
+
     public function __construct(private DatabaseInterface $db)
     {
     }
@@ -309,6 +312,7 @@ final class Demo
         ]);
         $board->check();
         $board->store();
+        $this->slot = 0;
 
         return $board;
     }
@@ -327,7 +331,11 @@ final class Demo
             'posted'   => $created,
             'state'    => 1,
             'demo'     => 1,
+            // Next to each other, if the administrator makes it a cork board: four in each of the six rows of a page.
+            'pos_x'    => intdiv(1000 * ($this->slot % 4), 3),
+            'pos_y'    => 200 * intdiv($this->slot, 4),
         ]);
+        $this->slot++;
 
         try {
             $note->check();
