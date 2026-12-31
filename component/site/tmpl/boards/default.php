@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @package    CorkWall
+ * @copyright  (C) 2026 Koelmanlabs
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+
+/** @var \KoelmanLabs\Component\Corkwall\Site\View\Boards\HtmlView $this */
+?>
+<div class="com-corkwall">
+	<h1><?php echo $this->escape($this->heading); ?></h1>
+	<?php if (!$this->boards) : ?>
+		<p class="alert alert-info"><?php echo Text::_('COM_CORKWALL_NO_BOARDS'); ?></p>
+	<?php else : ?>
+		<ul class="corkwall-messages">
+			<?php foreach ($this->boards as $id => $board) : ?>
+				<li class="corkwall-message">
+					<h2 class="corkwall-title"><a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $id); ?>"><?php echo $this->escape($board->title); ?></a></h2>
+					<?php if ($board->description) : ?>
+						<p class="corkwall-text"><?php echo nl2br($this->escape($board->description)); ?></p>
+					<?php endif; ?>
+					<p class="corkwall-number"><?php echo Text::plural($board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $this->numbers[$id] ?? 0); ?></p>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+</div>

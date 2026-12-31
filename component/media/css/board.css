@@ -45,6 +45,13 @@ button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
 .corkwall-osm .leaflet-popup-content ul { margin: 0; padding-inline-start: 1rem; }
 .corkwall-ask { margin-block: 1rem; padding: 1.5rem; border-radius: .5rem; background: #e9eef2; color: #222; text-align: center; }
 #corkwall-map { scroll-margin-top: 5rem; }
+.corkwall-past { margin-block: .5rem 1rem; }
+.corkwall-past > summary { display: list-item; list-style: revert; cursor: pointer; }
+.corkwall-number { margin: .5rem 0 0; font-size: .85rem; }
+.corkwall-upcoming { margin: 0; padding: 0; list-style: none; }
+.corkwall-upcoming li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border-color, #d5d9dd); }
+.corkwall-upcoming a { overflow-wrap: anywhere; }
+.corkwall-upcoming small { display: block; }
 .corkwall-places li { margin-bottom: .5rem; }
 .corkwall-places input { display: inline-block; width: calc(100% - 4rem); margin-inline-end: .5rem; }
 @media (max-width: 40rem) { .corkwall-spot span { max-width: 5.5rem; font-size: .7rem; } }

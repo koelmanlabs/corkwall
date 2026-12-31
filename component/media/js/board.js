@@ -128,6 +128,12 @@ const shrink = async (input) => {
 document.querySelectorAll('[data-corkwall]').forEach((root) => {
   const wall = root.querySelector('.corkwall-wall');
   const toggle = root.querySelector('[data-corkwall-columns]');
+  const form = root.querySelector('details#corkwall-form');
+
+  // Links to the form open it, also after logging in.
+  const openForm = () => { if (form && window.location.hash === '#corkwall-form') form.open = true; };
+  openForm();
+  window.addEventListener('hashchange', openForm);
 
   root.querySelectorAll('[data-movable]').forEach((note) => makeMovable(root, wall, note));
 

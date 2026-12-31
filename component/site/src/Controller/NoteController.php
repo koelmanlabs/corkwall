@@ -15,10 +15,12 @@ use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Calendar;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
@@ -322,6 +324,28 @@ class NoteController extends BaseController
         $this->back($board, 'COM_CORKWALL_REPORT_HANDLED');
     }
 
+    /** Visitors save an activity in their own calendar. */
+    public function calendar(): void
+    {
+        $model = $this->board();
+        $note  = $model->getNote(Request::int($this->input->get, 'id'));
+        $board = $model->getBoard((int) $note->board_id);
+
+        if (!(int) $board->events || !$note->event_date || !$model->isVisible($board, $note)) {
+            throw new \RuntimeException(Text::_(Labels::key($board, 'COM_CORKWALL_ERROR_NOTE_NOT_FOUND')), 404);
+        }
+
+        $url = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $board->id . '&noteid=' . (int) $note->id, false, Route::TLS_IGNORE, true) . '#note-' . (int) $note->id;
+
+        $this->app->setHeader('Content-Type', 'text/calendar; charset=utf-8', true);
+        $this->app->setHeader('Content-Disposition', 'attachment; filename="corkwall-' . (int) $note->id . '.ics"', true);
+        $this->app->setHeader('X-Robots-Tag', 'noindex', true);
+        $this->app->setHeader('Cache-Control', 'private, no-store', true);
+        $this->app->sendHeaders();
+        echo Calendar::make($note, $url, $this->app->get('offset', 'UTC'));
+        $this->app->close();
+    }
+
     /** Called by the script of the board after a note was moved. */
     public function move(): void
     {
@@ -446,6 +470,6 @@ class NoteController extends BaseController
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';
-        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_($message) : null, $type);
+        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_(Labels::key($board, $message)) : null, $type);
     }
 }

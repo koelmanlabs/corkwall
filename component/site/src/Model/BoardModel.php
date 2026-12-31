@@ -37,8 +37,13 @@ class BoardModel extends FormModel
 
     private const MAX_MARKERS = 500;
 
+    private const MAX_PAST = 5;
+
     /** The note that the form changes, or null for a new note. */
     private ?NoteTable $edited = null;
+
+    /** The activity that a new note starts with, or null. */
+    private ?NoteTable $repeated = null;
 
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
@@ -130,6 +135,7 @@ class BoardModel extends FormModel
                 && ($note->contact === Contact::RELAY ? (bool) Responses::receiver($board, $note) : (bool) $note->user_active);
             $note->version   = NoteTable::getVersion($note);
             $note->canEdit   = Permissions::edit($user, $board, $note);
+            $note->canRepeat = Permissions::repeat($user, $board, $note);
             $note->canFulfil = Permissions::fulfil($user, $board, $note);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
@@ -167,6 +173,37 @@ class BoardModel extends FormModel
             ->order($this->getOrder($board));
 
         return $db->setQuery($query, 0, self::MAX_MARKERS)->loadObjectList();
+    }
+
+    /** The last activities of the current user that are over, to put on the board again. */
+    public function getPast(object $board): array
+    {
+        $userId = (int) $this->getCurrentUser()->id;
+
+        if (!$userId || !(int) $board->events) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $id    = (int) $board->id;
+        $now   = Factory::getDate()->toSql();
+        $query = $db->getQuery(true)
+            ->select('*')
+            ->from($db->quoteName('#__corkwall_notes'))
+            ->where($db->quoteName('board_id') . ' = :board')
+            ->where($db->quoteName('created_by') . ' = :user')
+            ->where($db->quoteName('state') . ' >= 0')
+            ->where($db->quoteName('event_date') . ' IS NOT NULL')
+            ->where($db->quoteName('publish_down') . ' <= :now')
+            ->order([$db->quoteName('event_date') . ' DESC', $db->quoteName('id') . ' DESC'])
+            ->bind(':board', $id, ParameterType::INTEGER)
+            ->bind(':user', $userId, ParameterType::INTEGER)
+            ->bind(':now', $now);
+
+        return array_filter(
+            $db->setQuery($query, 0, self::MAX_PAST)->loadObjectList(),
+            fn (object $note): bool => Permissions::repeat($this->getCurrentUser(), $board, $note)
+        );
     }
 
     /** If the current user can see this note on the board. */
@@ -285,7 +322,7 @@ class BoardModel extends FormModel
                 $full = $this->getFullMessage($board);
 
                 if ($full) {
-                    throw new \UnexpectedValueException(Text::_($full));
+                    throw new \UnexpectedValueException(Text::_(Labels::key($board, $full)));
                 }
 
                 [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
@@ -330,7 +367,7 @@ class BoardModel extends FormModel
 
                 // Somebody else can have changed, approved or deleted the note since.
                 if (!$note->load((int) $note->id) || !Permissions::edit($user, $board, $note)) {
-                    throw new \UnexpectedValueException(Text::_('COM_CORKWALL_NOTE_GONE'));
+                    throw new \UnexpectedValueException(Text::_(Labels::key($board, 'COM_CORKWALL_NOTE_GONE')));
                 }
 
                 $before = clone $note;
@@ -483,11 +520,16 @@ class BoardModel extends FormModel
         return false;
     }
 
-    /** The form for a new note on a board, or to change a note. */
-    public function getNoteForm(object $board, bool $loadData = true, ?NoteTable $note = null)
+    /**
+     * The form for a new note on a board, or to change a note.
+     *
+     * @param ?NoteTable $repeated An activity that the new note starts with.
+     */
+    public function getNoteForm(object $board, bool $loadData = true, ?NoteTable $note = null, ?NoteTable $repeated = null)
     {
-        $this->edited = $note;
-        $form         = $this->getForm([], $loadData);
+        $this->edited   = $note;
+        $this->repeated = $repeated;
+        $form           = $this->getForm([], $loadData);
         $form->setFieldAttribute('text', 'maxlength', (string) Extras::maxLength($board, $note));
 
         if (!Extras::hasTitles($board)) {
@@ -593,10 +635,10 @@ class BoardModel extends FormModel
         }
 
         if (array_intersect($choices, [Contact::ANONYMOUS, Contact::RELAY])) {
-            $help = Text::_(\in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC');
+            $help = Text::_(Labels::key($board, \in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC'));
 
             if ($form->getField('marker')) {
-                $help .= ' ' . Text::_('COM_CORKWALL_FIELD_CONTACT_MARKER_DESC');
+                $help .= ' ' . Text::_(Labels::key($board, 'COM_CORKWALL_FIELD_CONTACT_MARKER_DESC'));
                 $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
             }
 
@@ -612,6 +654,8 @@ class BoardModel extends FormModel
         } else {
             $form->removeField('relay');
         }
+
+        $form->setFieldAttribute('phone', 'description', Labels::key($board, 'COM_CORKWALL_FIELD_PHONE_DESC'));
 
         if (!\in_array(Contact::PHONE, $choices, true)) {
             $form->removeField('phone');
@@ -654,7 +698,16 @@ class BoardModel extends FormModel
             return $data;
         }
 
-        return $id ? ['region' => $this->edited->region === '' ? '*' : $this->edited->region] + $this->edited->getProperties() : [];
+        $source = $this->edited ?? $this->repeated;
+
+        if (!$source) {
+            return [];
+        }
+
+        $values = ['region' => $source->region === '' ? '*' : $source->region] + $source->getProperties();
+
+        // The author chooses another day, and the photo again.
+        return $id ? $values : ['event_date' => ''] + array_intersect_key($values, array_flip(NoteTable::CONTENT));
     }
 
     /** The notes that share a page with the next note. */

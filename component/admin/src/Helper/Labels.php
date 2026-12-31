@@ -29,6 +29,15 @@ final class Labels
     }
 
     /**
+     * The language key for this board: a board with activities does not talk about notes. A text without its own
+     * version for activities stays as it is.
+     */
+    public static function key(object $board, string $key): string
+    {
+        return (int) $board->events === 1 && Factory::getApplication()->getLanguage()->hasKey($key . '_EVENT') ? $key . '_EVENT' : $key;
+    }
+
+    /**
      * @param object $board    The board, or a row with its columns regions, region_label and events.
      * @param string $placeUrl Where the place is on the map, or nothing.
      */
@@ -48,7 +57,14 @@ final class Labels
             . ((int) $board->events === 1 && $note->event_date ? self::event($note, $placeUrl) : self::place($note, $placeUrl));
     }
 
-    private static function event(object $note, string $placeUrl): string
+    /** A note in a few words, as plain text. */
+    public static function summary(object $note, int $length = 80): string
+    {
+        return mb_strimwidth($note->title !== '' ? $note->title : (string) strtok($note->text, "\n"), 0, $length, '…');
+    }
+
+    /** The day, time and place of an activity. */
+    public static function event(object $note, string $placeUrl = ''): string
     {
         $moment = trim($note->event_date . ' ' . $note->event_time);
         // Without a time zone, so it is the same for every visitor.

@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
@@ -56,6 +57,12 @@ class HtmlView extends BaseHtmlView
 
     /** What the visitor filters by: search, topic, region, when and place. An empty string is no filter. */
     protected array $filters = [];
+
+    /** Activities of the user that are over, see BoardModel::getPast(). */
+    protected array $past = [];
+
+    /** The activity that a new note starts with, or null. */
+    protected ?NoteTable $repeated = null;
 
     /** The places on the map, see BoardTable::getPlaces(). */
     protected array $places = [];
@@ -120,8 +127,10 @@ class HtmlView extends BaseHtmlView
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
-        $this->edited      = $this->findEdited($model, Request::int($input->get, 'edit'));
-        $this->form        = $this->edited || ($this->canCreate && !$this->fullMessage) ? $model->getNoteForm($this->board, true, $this->edited) : null;
+        $this->edited      = $this->findOwn($model, Request::int($input->get, 'edit'), Permissions::edit(...));
+        $this->repeated    = $this->edited || !$this->canCreate || $this->fullMessage ? null : $this->findOwn($model, Request::int($input->get, 'repeat'), Permissions::repeat(...));
+        $this->form        = $this->edited || ($this->canCreate && !$this->fullMessage) ? $model->getNoteForm($this->board, true, $this->edited, $this->repeated) : null;
+        $this->past        = $this->form && !$this->edited ? $model->getPast($this->board) : [];
         $this->action      = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id);
 
         $app->setUserState('com_corkwall.note.data', null);
@@ -130,6 +139,10 @@ class HtmlView extends BaseHtmlView
         $menu     = $app->getMenu()->getActive();
         $isMenu   = $menu && $menu->component === 'com_corkwall' && (int) ($menu->query['id'] ?? 0) === (int) $this->board->id;
         $this->setDocumentTitle($isMenu ? $menu->getParams()->get('page_title', $menu->title) : $this->board->title);
+
+        if ($menu && $menu->component === 'com_corkwall' && ($menu->query['view'] ?? '') === 'boards') {
+            $app->getPathway()->addItem($this->board->title);
+        }
 
         if ($this->mapType === 'osm') {
             Tiles::useAssets();
@@ -167,6 +180,17 @@ class HtmlView extends BaseHtmlView
         return $url === '' && $this->board->cleanMarker($note->marker) !== '' ? $this->getNoteUrl((int) $note->id) . '#corkwall-map' : $url;
     }
 
+    protected function getRepeatUrl(int $id): string
+    {
+        return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&repeat=' . $id, false) . '#corkwall-form';
+    }
+
+    /** Logging in brings the visitor back to this page, with the form open, see board.js. */
+    protected function getLoginUrl(): string
+    {
+        return Route::_('index.php?option=com_users&view=login&return=' . urlencode(base64_encode(Uri::getInstance()->toString() . '#corkwall-form')), false);
+    }
+
     private function getNoteUrl(int $id): string
     {
         return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
@@ -196,7 +220,7 @@ class HtmlView extends BaseHtmlView
             $marker = $this->board->cleanMarker($note->marker);
 
             if ($marker !== '') {
-                $groups[$marker][] = ['id' => (int) $note->id, 'text' => mb_strimwidth($note->title !== '' ? $note->title : $note->text, 0, 80, '…'), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
+                $groups[$marker][] = ['id' => (int) $note->id, 'text' => Labels::summary($note), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
             }
         }
 
@@ -218,7 +242,8 @@ class HtmlView extends BaseHtmlView
         return Text::plural($this->board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
     }
 
-    private function findEdited(BoardModel $model, int $id): ?NoteTable
+    /** The note that the user wants to change or repeat, if that is allowed. */
+    private function findOwn(BoardModel $model, int $id, callable $isAllowed): ?NoteTable
     {
         if (!$id) {
             return null;
@@ -230,11 +255,11 @@ class HtmlView extends BaseHtmlView
             $note = null;
         }
 
-        if ($note && (int) $note->board_id === (int) $this->board->id && Permissions::edit($this->getCurrentUser(), $this->board, $note)) {
+        if ($note && (int) $note->board_id === (int) $this->board->id && $isAllowed($this->getCurrentUser(), $this->board, $note)) {
             return $note;
         }
 
-        Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+        Factory::getApplication()->enqueueMessage(Text::_(Labels::key($this->board, 'COM_CORKWALL_NOTE_GONE')), 'info');
 
         return null;
     }
@@ -254,7 +279,7 @@ class HtmlView extends BaseHtmlView
         }
 
         if (!$note || (int) $note->board_id !== (int) $this->board->id || !$model->isVisible($this->board, $note)) {
-            Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+            Factory::getApplication()->enqueueMessage(Text::_(Labels::key($this->board, 'COM_CORKWALL_NOTE_GONE')), 'info');
 
             return 0;
         }

@@ -11,6 +11,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
@@ -23,6 +24,9 @@ foreach ($this->filters as $name => $value) {
 	$filters .= '<input type="hidden" name="' . $name . '" value="' . $this->escape($value) . '">';
 }
 ?>
+<?php if ($this->board->events && $this->note->event_date) : ?>
+	<p class="corkwall-write"><a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.calendar&id=' . (int) $this->note->id); ?>" rel="nofollow"><?php echo Text::_('COM_CORKWALL_CALENDAR'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
+<?php endif; ?>
 <?php if ($message !== null) : ?>
 	<p class="corkwall-write"><a <?php echo $message; ?>><?php echo Text::_('COM_CORKWALL_WRITE'); ?><span class="visually-hidden"> <?php echo Text::sprintf('COM_CORKWALL_WRITE_TO', $this->escape($this->note->showAuthor ? $this->note->author : $this->note->relayName)); ?></span></a></p>
 <?php elseif ($this->note->isAnswered) : ?>
@@ -43,7 +47,7 @@ foreach ($this->filters as $name => $value) {
 		</form>
 	</details>
 <?php endif; ?>
-<?php if ($this->note->canDelete || $this->note->canRenew || $this->note->canEdit || $this->note->canFulfil || (!$this->note->state && $this->canModerate)) : ?>
+<?php if ($this->note->canDelete || $this->note->canRenew || $this->note->canEdit || $this->note->canRepeat || $this->note->canFulfil || (!$this->note->state && $this->canModerate)) : ?>
 	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions">
 		<?php if (!$this->note->state && $this->canModerate) : ?>
 			<button type="submit" name="task" value="note.approve"><?php echo Text::_('COM_CORKWALL_APPROVE'); ?></button>
@@ -59,8 +63,11 @@ foreach ($this->filters as $name => $value) {
 		<?php if ($this->note->canEdit) : ?>
 			<a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&edit=' . (int) $this->note->id); ?>#corkwall-form"><?php echo Text::_('COM_CORKWALL_EDIT'); ?></a>
 		<?php endif; ?>
+		<?php if ($this->note->canRepeat) : ?>
+			<a href="<?php echo $this->escape($this->getRepeatUrl((int) $this->note->id)); ?>"><?php echo Text::_('COM_CORKWALL_REPEAT'); ?></a>
+		<?php endif; ?>
 		<?php if ($this->note->canDelete) : ?>
-			<button type="submit" name="task" value="note.delete" data-corkwall-confirm="<?php echo Text::_('COM_CORKWALL_CONFIRM_DELETE'); ?>"><?php echo Text::_('JACTION_DELETE'); ?></button>
+			<button type="submit" name="task" value="note.delete" data-corkwall-confirm="<?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_CONFIRM_DELETE')); ?>"><?php echo Text::_('JACTION_DELETE'); ?></button>
 		<?php endif; ?>
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
@@ -77,7 +84,7 @@ foreach ($this->filters as $name => $value) {
 				<li><?php echo $this->escape($report->name . ($report->reason === '' ? '' : ': ' . $report->reason)); ?></li>
 			<?php endforeach; ?>
 		</ul>
-		<button type="submit" name="task" value="note.handle"><?php echo Text::_('COM_CORKWALL_REPORT_HANDLE'); ?></button>
+		<button type="submit" name="task" value="note.handle"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORT_HANDLE')); ?></button>
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
@@ -86,7 +93,7 @@ foreach ($this->filters as $name => $value) {
 	</form>
 <?php endif; ?>
 <?php if ($this->note->isReported) : ?>
-	<p class="corkwall-report"><?php echo Text::_('COM_CORKWALL_REPORTED'); ?></p>
+	<p class="corkwall-report"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORTED')); ?></p>
 <?php elseif ($this->note->canReport) : ?>
 	<details class="corkwall-report">
 		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>
