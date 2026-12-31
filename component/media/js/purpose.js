@@ -30,7 +30,22 @@ const setBank = (ways, on, max) => {
 	switches.forEach((name) => choose(name, on));
 	fields(length).forEach((field) => { field.value = max; });
 };
+// Requests: the kinds of them are the topics. A request without a day would stay for ever.
+const requestSwitches = [...switches, '[params][details]'];
+const kinds = Joomla.getOptions('com_corkwall.kinds', '');
+const requestsAre = (topics, on, days) => text('[topics]').replaceAll('\r', '') === topics && requestSwitches.every((name) => chosen(name) === on) && text('[lifetime]') === days;
+const setRequests = (topics, on, days) => {
+	requestSwitches.forEach((name) => choose(name, on));
+	fields('[topics]').forEach((field) => { field.value = topics; });
+	fields('[lifetime]').forEach((field) => { field.value = days; });
+};
 const presets = {
+	requests: {
+		isUnused: () => requestsAre('', '0', '0'),
+		isUntouched: () => requestsAre(kinds, '1', '60'),
+		on: () => setRequests(kinds, '1', '60'),
+		off: () => setRequests('', '0', '0'),
+	},
 	area: {
 		isUnused: () => text('[regions]') === '' && text('[map_type]') === '' && chosen('[events]') === '0',
 		isUntouched: () => text('[regions]') === '' && text('[map_type]') === '',

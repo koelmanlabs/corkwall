@@ -15,6 +15,7 @@ use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
@@ -331,7 +332,7 @@ class NoteController extends BaseController
         $note  = $model->getNote(Request::int($this->input->get, 'id'));
         $board = $model->getBoard((int) $note->board_id);
 
-        if (!(int) $board->events || !$note->event_date || !$model->isVisible($board, $note)) {
+        if (!$note->event_date || !Extras::hasDays($board) || !$model->isVisible($board, $note)) {
             throw new \RuntimeException(Text::_(Labels::key($board, 'COM_CORKWALL_ERROR_NOTE_NOT_FOUND')), 404);
         }
 

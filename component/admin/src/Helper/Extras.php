@@ -31,6 +31,18 @@ final class Extras
         return max(\in_array($length, self::LENGTHS, true) ? $length : self::LENGTHS[0], mb_strlen((string) ($note->text ?? '')));
     }
 
+    /** If authors can say when, where and how many people they look for. */
+    public static function hasDetails(object $board): bool
+    {
+        return (bool) self::params($board)->get('details', 0);
+    }
+
+    /** If notes on this board can have a day, after which they disappear. For an activity it is required. */
+    public static function hasDays(object $board): bool
+    {
+        return (int) $board->events === 1 || self::hasDetails($board);
+    }
+
     public static function canFulfil(object $board): bool
     {
         return (bool) self::params($board)->get('fulfil', 0);

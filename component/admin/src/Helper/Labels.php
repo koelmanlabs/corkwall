@@ -29,16 +29,22 @@ final class Labels
     }
 
     /**
-     * The language key for this board: a board with activities does not talk about notes. A text without its own
-     * version for activities stays as it is.
+     * The language key for this board: a board with activities or requests does not talk about notes. A text without
+     * its own version for them stays as it is.
      */
     public static function key(object $board, string $key): string
     {
-        return (int) $board->events === 1 && Factory::getApplication()->getLanguage()->hasKey($key . '_EVENT') ? $key . '_EVENT' : $key;
+        $own = $key . match (true) {
+            (int) $board->events === 1                 => '_EVENT',
+            Purpose::of($board) === Purpose::REQUESTS => '_REQUEST',
+            default                                    => '',
+        };
+
+        return Factory::getApplication()->getLanguage()->hasKey($own) ? $own : $key;
     }
 
     /**
-     * @param object $board    The board, or a row with its columns regions, region_label and events.
+     * @param object $board    The board, or a row with its columns regions, region_label, events and params.
      * @param string $placeUrl Where the place is on the map, or nothing.
      */
     public static function render(object $note, object $board, string $placeUrl = ''): string
@@ -53,8 +59,37 @@ final class Labels
             $labels .= '<span class="corkwall-topic">' . self::escape($note->topic) . '</span>';
         }
 
-        return ($labels === '' ? '' : '<div class="corkwall-labels">' . $labels . '</div>')
-            . ((int) $board->events === 1 && $note->event_date ? self::event($note, $placeUrl) : self::place($note, $placeUrl));
+        $labels = $labels === '' ? '' : '<div class="corkwall-labels">' . $labels . '</div>';
+        $event  = $note->event_date && Extras::hasDays($board) ? self::event($note, $placeUrl) : '';
+
+        if (Extras::hasDetails($board)) {
+            return $labels . $event . self::details($note, $event === '' ? self::place($note, $placeUrl) : '');
+        }
+
+        return $labels . ($event === '' ? self::place($note, $placeUrl) : $event);
+    }
+
+    /**
+     * When, where and how many people, as far as the author said so.
+     *
+     * @param string $place The place as HTML, or nothing.
+     */
+    private static function details(object $note, string $place): string
+    {
+        $people = (int) $note->people ? Text::plural('COM_CORKWALL_N_PEOPLE', (int) $note->people) : '';
+
+        // Only the board counts these, see BoardModel.
+        if ($people !== '' && ($note->responses ?? 0)) {
+            $people .= ' (' . Text::plural('COM_CORKWALL_N_RESPONSES', $note->responses) . ')';
+        }
+
+        $rows = '';
+
+        foreach (['COM_CORKWALL_WHEN' => self::escape($note->moment), 'COM_CORKWALL_WHERE' => $place, 'COM_CORKWALL_PEOPLE' => $people] as $label => $value) {
+            $rows .= $value === '' ? '' : '<div><dt>' . Text::_($label) . '</dt> <dd>' . $value . '</dd></div>';
+        }
+
+        return $rows === '' ? '' : '<dl class="corkwall-details">' . $rows . '</dl>';
     }
 
     /** A note in a few words, as plain text. */

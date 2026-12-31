@@ -103,3 +103,7 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .corkwall-note .corkwall-actions button, .corkwall-note .corkwall-actions a { padding: .1rem 0; font-size: .75rem; }
 .corkwall-note .corkwall-actions a { color: inherit; }
 .corkwall-note .corkwall-meta small { font-size: inherit; }
+/* A note is narrow, so the words flow around the label. */
+.corkwall-note .corkwall-details div { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.corkwall-note .corkwall-details :is(dt, dd), .corkwall-note .corkwall-details .corkwall-place { display: inline; }
+.is-columns .corkwall-note .corkwall-details div { display: block; }

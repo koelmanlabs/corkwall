@@ -17,6 +17,7 @@ use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
@@ -147,6 +148,11 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
             if (!isset($boards[$id])) {
                 $boards[$id] = $factory->createTable('Board', 'Administrator');
                 $boards[$id]->open($id);
+            }
+
+            // Nor can a request that has a day.
+            if ($note->event_date && Extras::hasDays($boards[$id])) {
+                continue;
             }
 
             $told += (int) $notices->expires($api, $boards[$id], $note);

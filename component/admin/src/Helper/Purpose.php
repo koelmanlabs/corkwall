@@ -25,14 +25,18 @@ final class Purpose
 
     public const BANK = 'bank';
 
+    /** Small requests between members: who joins, who helps, who has something to lend. */
+    public const REQUESTS = 'requests';
+
     /** Also for boards from before 1.8.0, which do not have a purpose. */
     public const ALL = 'all';
 
     /** What these purposes have. ALL has everything. */
     private const FEATURES = [
-        self::SIMPLE => [],
-        self::AREA   => ['topics', 'photos', 'regions', 'events', 'map', 'follow'],
-        self::BANK   => ['topics', 'photos', 'contact', 'vacancies', 'follow'],
+        self::SIMPLE   => [],
+        self::AREA     => ['topics', 'photos', 'regions', 'events', 'map', 'follow'],
+        self::REQUESTS => ['topics', 'photos', 'respond', 'vacancies', 'details', 'follow'],
+        self::BANK     => ['topics', 'photos', 'contact', 'respond', 'vacancies', 'length', 'details', 'follow'],
     ];
 
     /** The columns of a feature, and their values when it is off. */
@@ -47,8 +51,11 @@ final class Purpose
     /** The same for the settings in params. The contact people stay: they may still see who wrote the notes that go through them. */
     private const PARAMS = [
         'events'    => ['jem' => 0],
-        'contact'   => ['contacts' => [Contact::NAME], 'respond' => 0, 'relay_notice' => 0],
-        'vacancies' => ['fulfil' => 0, 'titles' => 0, 'max_text' => 500],
+        'contact'   => ['contacts' => [Contact::NAME], 'relay_notice' => 0],
+        'respond'   => ['respond' => 0],
+        'vacancies' => ['fulfil' => 0, 'titles' => 0],
+        'length'    => ['max_text' => 500],
+        'details'   => ['details' => 0],
         'follow'    => ['follow' => 0],
     ];
 

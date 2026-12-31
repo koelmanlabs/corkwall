@@ -107,7 +107,10 @@ class BoardModel extends FormModel
 
         $answered = Responses::isOn($board) ? (new Responses($this->getDatabase()))->getAnswered($ids, (int) $user->id) : [];
 
+        $numbers  = Responses::isOn($board) && Extras::hasDetails($board) ? (new Responses($this->getDatabase()))->count($ids) : [];
+
         foreach ($notes as $note) {
+            $note->responses  = $numbers[(int) $note->id] ?? 0;
             $note->reports    = $open[(int) $note->id] ?? [];
             $note->isReported = \in_array((int) $note->id, $reported, true);
             $note->canReport  = !$note->isReported && Permissions::report($user, $board, $note);
@@ -277,6 +280,8 @@ class BoardModel extends FormModel
             'region'       => ($data['region'] ?? '*') === '*' ? '' : $data['region'],
             'event_date'   => $data['event_date'] ?? null,
             'event_time'   => $data['event_time'] ?? '',
+            'moment'       => $data['moment'] ?? '',
+            'people'       => $data['people'] ?? 0,
             'place'        => $data['place'] ?? '',
             // A place that the administrator pinned has its own marker.
             'marker'       => isset($board->getPlaces()[$data['place'] ?? '']) ? '' : $board->cleanMarker($data['marker'] ?? ''),
@@ -580,13 +585,15 @@ class BoardModel extends FormModel
             $form->removeField('region');
         }
 
-        if ((int) $board->events) {
+        if (Extras::hasDays($board)) {
             [$first, $last] = self::getDays();
             $form->setFieldAttribute('event_date', 'min', $first);
             $form->setFieldAttribute('event_date', 'max', $last);
         } else {
             array_map([$form, 'removeField'], ['event_date', 'event_time']);
         }
+
+        $this->prepareDetails($form, $board);
 
         $places    = $board->getPlaces();
         $ownMarker = MarkerField::prepare($form, $board);
@@ -618,6 +625,26 @@ class BoardModel extends FormModel
         }
 
         return $form;
+    }
+
+    /** A request can have a day, or say in words when it is, or neither. An activity always has a day. */
+    private function prepareDetails(Form $form, object $board): void
+    {
+        $isRequest = Extras::hasDetails($board) && !(int) $board->events;
+
+        if ($isRequest) {
+            $form->setFieldAttribute('event_date', 'required', 'false');
+            $form->setFieldAttribute('event_date', 'label', 'COM_CORKWALL_FIELD_DAY');
+            $form->setFieldAttribute('event_date', 'description', 'COM_CORKWALL_FIELD_DAY_DESC');
+        } else {
+            $form->removeField('moment');
+        }
+
+        if (!Extras::hasDetails($board)) {
+            $form->removeField('people');
+        } elseif (!(int) $form->getValue('people')) {
+            $form->setValue('people', null, '');
+        }
     }
 
     /** The ways to be reached that the author can choose. With one way there is no choice, but the author has to know about it. */
@@ -750,8 +777,8 @@ class BoardModel extends FormModel
 
         if ($search !== '') {
             $like = '%' . addcslashes(mb_strtolower($search), '\\%_') . '%';
-            $query->where('(LOWER(' . $db->quoteName('a.text') . ') LIKE :search OR LOWER(' . $db->quoteName('a.place') . ') LIKE :place OR LOWER(' . $db->quoteName('a.title') . ') LIKE :title)')
-                ->bind([':search', ':place', ':title'], $like);
+            $query->where('(LOWER(' . $db->quoteName('a.text') . ') LIKE :search OR LOWER(' . $db->quoteName('a.place') . ') LIKE :place OR LOWER(' . $db->quoteName('a.title') . ') LIKE :title OR LOWER(' . $db->quoteName('a.moment') . ') LIKE :moment)')
+                ->bind([':search', ':place', ':title', ':moment'], $like);
         }
 
         if ($topic !== '') {

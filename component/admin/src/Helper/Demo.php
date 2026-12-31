@@ -56,12 +56,21 @@ final class Demo
     ];
 
     /** Text => topic, author, contact, fulfilled. The oldest first. */
-    private const REQUESTS = [
+    private const VACANCIES = [
         'DRIVER'   => ['ONCE', 'Karim', Contact::NAME, 1],
         'LANGUAGE' => ['WEEKLY', 'Samira', Contact::RELAY, 0],
         'GARDEN'   => ['ONCE', 'Tess', Contact::NAME, 0],
         'BUDDY'    => ['WEEKLY', 'Mr. Jansen', Contact::RELAY, 0],
         'HOST'     => ['WEEKLY', 'Anna', Contact::NAME, 0],
+    ];
+
+    /** Text => topic, author, days from now or null, time, words for when, place, people, fulfilled. The oldest first. */
+    private const REQUESTS = [
+        'SOFA'      => ['JOBS', 'Sam', null, '', '', '', 2, 1],
+        'LADDER'    => ['BORROW', 'Karim', null, '', '', '', 0, 0],
+        'HEDGE'     => ['JOBS', 'Johanna', null, '', 'HEDGE_WHEN', '', 1, 0],
+        'BADMINTON' => ['SPORTS', 'Tess', null, '', 'BADMINTON_WHEN', 'FIELD', 3, 0],
+        'CURRY'     => ['COOKING', 'Fatima', 8, '18:00', '', 'KITCHEN', 4, 0],
     ];
 
     private const RELAY = 'desk';
@@ -115,7 +124,8 @@ final class Demo
         try {
             $this->addActivities($activities);
             $this->addNotes($this->addNoticeboard());
-            $this->addRequests($this->addVolunteerBoard());
+            $this->addRequests($this->addRequestBoard());
+            $this->addVacancies($this->addVolunteerBoard());
         } catch (\Throwable $e) {
             $this->remove();
 
@@ -191,6 +201,17 @@ final class Demo
         ], ['purpose' => Purpose::AREA]);
     }
 
+    private function addRequestBoard(): BoardTable
+    {
+        return $this->addBoard('REQUESTS', ['topics' => $this->lines(['COOKING', 'SPORTS', 'JOBS', 'BORROW'])], [
+            'purpose' => Purpose::REQUESTS,
+            'details' => 1,
+            'respond' => 1,
+            'titles'  => 1,
+            'fulfil'  => 1,
+        ]);
+    }
+
     private function addVolunteerBoard(): BoardTable
     {
         return $this->addBoard('VOLUNTEERS', ['topics' => $this->lines(['ONCE', 'WEEKLY'])], [
@@ -240,9 +261,29 @@ final class Demo
 
     private function addRequests(BoardTable $board): void
     {
-        $age = 2 * \count(self::REQUESTS);
+        $today = Factory::getDate('now', Factory::getApplication()->get('offset', 'UTC'));
+        $age   = \count(self::REQUESTS);
 
-        foreach (self::REQUESTS as $key => [$topic, $author, $contact, $fulfilled]) {
+        foreach (self::REQUESTS as $key => [$topic, $author, $days, $time, $moment, $place, $people, $fulfilled]) {
+            $this->addNote($board, $key, $age--, [
+                'title'       => $this->text($key . '_TITLE'),
+                'topic'       => $this->text($topic),
+                'author_name' => $author,
+                'event_date'  => $days === null ? null : (clone $today)->modify('+' . $days . ' days')->format('Y-m-d', true),
+                'event_time'  => $time,
+                'moment'      => $moment === '' ? '' : $this->text($moment),
+                'place'       => $place === '' ? '' : $this->text($place),
+                'people'      => $people,
+                'fulfilled'   => $fulfilled,
+            ]);
+        }
+    }
+
+    private function addVacancies(BoardTable $board): void
+    {
+        $age = 2 * \count(self::VACANCIES);
+
+        foreach (self::VACANCIES as $key => [$topic, $author, $contact, $fulfilled]) {
             $this->addNote($board, $key, $age, [
                 'title'       => $this->text($key . '_TITLE'),
                 'topic'       => $this->text($topic),

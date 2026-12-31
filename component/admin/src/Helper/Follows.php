@@ -215,7 +215,7 @@ final class Follows
     /** A note in one line. No names or phone numbers: a mail stays when the note is gone. */
     private function describe(object $note, object $board, Language $language): string
     {
-        $day = (int) $board->events === 1 && $note->event_date
+        $day = $note->event_date && Extras::hasDays($board)
             ? Factory::getDate($note->event_date)->format($language->_('DATE_FORMAT_LC4')) . ($note->event_time === '' ? '' : ' ' . $note->event_time) . ': ' : '';
 
         return '* ' . $day . Mailer::line(Uddeim::noteTitle($note));
