@@ -15,6 +15,7 @@ use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
@@ -331,7 +332,7 @@ class NoteController extends BaseController
         $board = $model->getBoard((int) $note->board_id);
 
         if (!(int) $board->events || !$note->event_date || !$model->isVisible($board, $note)) {
-            throw new \RuntimeException(Text::_('COM_CORKWALL_ERROR_NOTE_NOT_FOUND'), 404);
+            throw new \RuntimeException(Text::_(Labels::key($board, 'COM_CORKWALL_ERROR_NOTE_NOT_FOUND')), 404);
         }
 
         $url = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $board->id . '&noteid=' . (int) $note->id, false, Route::TLS_IGNORE, true) . '#note-' . (int) $note->id;
@@ -469,6 +470,6 @@ class NoteController extends BaseController
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';
-        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_($message) : null, $type);
+        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_(Labels::key($board, $message)) : null, $type);
     }
 }

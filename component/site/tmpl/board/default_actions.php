@@ -67,7 +67,7 @@ foreach ($this->filters as $name => $value) {
 			<a href="<?php echo $this->escape($this->getRepeatUrl((int) $this->note->id)); ?>"><?php echo Text::_('COM_CORKWALL_REPEAT'); ?></a>
 		<?php endif; ?>
 		<?php if ($this->note->canDelete) : ?>
-			<button type="submit" name="task" value="note.delete" data-corkwall-confirm="<?php echo Text::_('COM_CORKWALL_CONFIRM_DELETE'); ?>"><?php echo Text::_('JACTION_DELETE'); ?></button>
+			<button type="submit" name="task" value="note.delete" data-corkwall-confirm="<?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_CONFIRM_DELETE')); ?>"><?php echo Text::_('JACTION_DELETE'); ?></button>
 		<?php endif; ?>
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
@@ -84,7 +84,7 @@ foreach ($this->filters as $name => $value) {
 				<li><?php echo $this->escape($report->name . ($report->reason === '' ? '' : ': ' . $report->reason)); ?></li>
 			<?php endforeach; ?>
 		</ul>
-		<button type="submit" name="task" value="note.handle"><?php echo Text::_('COM_CORKWALL_REPORT_HANDLE'); ?></button>
+		<button type="submit" name="task" value="note.handle"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORT_HANDLE')); ?></button>
 		<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
 		<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
 		<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
@@ -93,7 +93,7 @@ foreach ($this->filters as $name => $value) {
 	</form>
 <?php endif; ?>
 <?php if ($this->note->isReported) : ?>
-	<p class="corkwall-report"><?php echo Text::_('COM_CORKWALL_REPORTED'); ?></p>
+	<p class="corkwall-report"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORTED')); ?></p>
 <?php elseif ($this->note->canReport) : ?>
 	<details class="corkwall-report">
 		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>

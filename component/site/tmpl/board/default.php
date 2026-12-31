@@ -50,7 +50,7 @@ if ($this->places) {
 
 	<?php if ($this->form) : ?>
 		<details class="corkwall-new" id="corkwall-form"<?php echo $this->form->getValue('text') ? ' open' : ''; ?>>
-			<summary class="btn btn-primary"><?php echo Text::_($this->edited ? 'COM_CORKWALL_EDIT_NOTE' : 'COM_CORKWALL_NEW_NOTE'); ?></summary>
+			<summary class="btn btn-primary"><?php echo Text::_(Labels::key($this->board, $this->edited ? 'COM_CORKWALL_EDIT_NOTE' : 'COM_CORKWALL_NEW_NOTE')); ?></summary>
 			<?php if ($this->repeated) : ?>
 				<p class="form-text"><?php echo Text::_('COM_CORKWALL_REPEAT_HINT'); ?></p>
 			<?php elseif ($this->past) : ?>
@@ -71,7 +71,7 @@ if ($this->places) {
 					<input type="hidden" name="id" value="<?php echo (int) $this->edited->id; ?>">
 				<?php endif; ?>
 				<?php if ($this->board->approval && !$this->canModerate) : ?>
-					<p class="form-text"><?php echo Text::_($this->edited ? 'COM_CORKWALL_EDIT_APPROVAL_HINT' : 'COM_CORKWALL_APPROVAL_HINT'); ?></p>
+					<p class="form-text"><?php echo Text::_(Labels::key($this->board, $this->edited ? 'COM_CORKWALL_EDIT_APPROVAL_HINT' : 'COM_CORKWALL_APPROVAL_HINT')); ?></p>
 				<?php endif; ?>
 				<input type="hidden" name="task" value="<?php echo $this->edited ? 'note.save' : 'note.add'; ?>">
 				<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
@@ -79,9 +79,9 @@ if ($this->places) {
 			</form>
 		</details>
 	<?php elseif ($this->fullMessage) : ?>
-		<p class="alert alert-info"><?php echo Text::_($this->fullMessage); ?></p>
+		<p class="alert alert-info"><?php echo Text::_(Labels::key($this->board, $this->fullMessage)); ?></p>
 	<?php elseif ($this->getCurrentUser()->guest) : ?>
-		<p><?php echo Text::_('COM_CORKWALL_LOGIN_HINT'); ?></p>
+		<p id="corkwall-form"><a href="<?php echo $this->escape($this->getLoginUrl()); ?>" rel="nofollow"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_LOGIN_HINT')); ?></a></p>
 	<?php endif; ?>
 
 	<?php if ($filter || $select || $this->pagination->pagesTotal > 1) : ?>
@@ -107,8 +107,8 @@ if ($this->places) {
 			<?php endforeach; ?>
 			<button type="submit" class="btn btn-secondary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 			<?php if ($filter) : ?>
-				<a href="<?php echo $this->action; ?>"><?php echo Text::_('COM_CORKWALL_SHOW_ALL'); ?></a>
-				<p role="status"><?php echo Text::plural('COM_CORKWALL_N_FOUND', (int) $this->pagination->total); ?></p>
+				<a href="<?php echo $this->action; ?>"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_SHOW_ALL')); ?></a>
+				<p role="status"><?php echo Text::plural(Labels::key($this->board, 'COM_CORKWALL_N_FOUND'), (int) $this->pagination->total); ?></p>
 			<?php endif; ?>
 		</form>
 	<?php endif; ?>

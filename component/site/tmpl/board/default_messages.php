@@ -16,7 +16,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
 <?php if (!$this->notes) : ?>
-	<p class="alert alert-info"><?php echo Text::_(implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></p>
+	<p class="alert alert-info"><?php echo Text::_(Labels::key($this->board, implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND')); ?></p>
 <?php else : ?>
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>

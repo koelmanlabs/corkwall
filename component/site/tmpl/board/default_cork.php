@@ -22,7 +22,7 @@ $full   = Placement::wallHeight((int) $this->board->per_page, $this->board->uses
 $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $this->board->usesPlace());
 ?>
 <?php if (!$this->notes) : ?>
-	<p class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?> corkwall-empty" style="<?php echo $this->escape($style->wallStyle()); ?>"><span><?php echo Text::_(implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></span></p>
+	<p class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?> corkwall-empty" style="<?php echo $this->escape($style->wallStyle()); ?>"><span><?php echo Text::_(Labels::key($this->board, implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND')); ?></span></p>
 <?php else : ?>
 	<?php if (!$this->inColumns) : ?>
 	<p><button type="button" class="btn btn-secondary btn-sm" data-corkwall-columns aria-pressed="false" hidden><?php echo Text::_('COM_CORKWALL_SHOW_COLUMNS'); ?></button></p>
@@ -33,7 +33,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 				style="--x:<?php echo (int) $note->pos_x; ?>;--y:<?php echo (int) $note->pos_y; ?>;--tilt:<?php echo $style->tilt($note); ?>deg"
 				data-id="<?php echo (int) $note->id; ?>" data-x="<?php echo (int) $note->pos_x; ?>" data-y="<?php echo (int) $note->pos_y; ?>"<?php echo $note->canMove && !$this->inColumns ? ' data-movable' : ''; ?>>
 				<?php if ($note->canMove && !$this->inColumns) : ?>
-					<button type="button" class="corkwall-pin" data-corkwall-move title="<?php echo Text::_('COM_CORKWALL_MOVE_HINT'); ?>"><span class="visually-hidden"><?php echo Text::_('COM_CORKWALL_MOVE_HINT'); ?></span></button>
+					<button type="button" class="corkwall-pin" data-corkwall-move title="<?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MOVE_HINT')); ?>"><span class="visually-hidden"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MOVE_HINT')); ?></span></button>
 				<?php else : ?>
 					<span class="corkwall-pin" aria-hidden="true"></span>
 				<?php endif; ?>
@@ -56,4 +56,4 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 		<?php endforeach; ?>
 	</ul>
 <?php endif; ?>
-<p class="visually-hidden" role="status" data-corkwall-status data-saved="<?php echo Text::_('COM_CORKWALL_MOVED'); ?>" data-failed="<?php echo Text::_('COM_CORKWALL_ERROR_MOVE'); ?>"></p>
+<p class="visually-hidden" role="status" data-corkwall-status data-saved="<?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MOVED')); ?>" data-failed="<?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_ERROR_MOVE')); ?>"></p>

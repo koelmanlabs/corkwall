@@ -185,6 +185,12 @@ class HtmlView extends BaseHtmlView
         return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&repeat=' . $id, false) . '#corkwall-form';
     }
 
+    /** Logging in brings the visitor back to this page, with the form open, see board.js. */
+    protected function getLoginUrl(): string
+    {
+        return Route::_('index.php?option=com_users&view=login&return=' . urlencode(base64_encode(Uri::getInstance()->toString() . '#corkwall-form')), false);
+    }
+
     private function getNoteUrl(int $id): string
     {
         return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
@@ -253,7 +259,7 @@ class HtmlView extends BaseHtmlView
             return $note;
         }
 
-        Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+        Factory::getApplication()->enqueueMessage(Text::_(Labels::key($this->board, 'COM_CORKWALL_NOTE_GONE')), 'info');
 
         return null;
     }
@@ -273,7 +279,7 @@ class HtmlView extends BaseHtmlView
         }
 
         if (!$note || (int) $note->board_id !== (int) $this->board->id || !$model->isVisible($this->board, $note)) {
-            Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+            Factory::getApplication()->enqueueMessage(Text::_(Labels::key($this->board, 'COM_CORKWALL_NOTE_GONE')), 'info');
 
             return 0;
         }

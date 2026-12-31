@@ -322,7 +322,7 @@ class BoardModel extends FormModel
                 $full = $this->getFullMessage($board);
 
                 if ($full) {
-                    throw new \UnexpectedValueException(Text::_($full));
+                    throw new \UnexpectedValueException(Text::_(Labels::key($board, $full)));
                 }
 
                 [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
@@ -367,7 +367,7 @@ class BoardModel extends FormModel
 
                 // Somebody else can have changed, approved or deleted the note since.
                 if (!$note->load((int) $note->id) || !Permissions::edit($user, $board, $note)) {
-                    throw new \UnexpectedValueException(Text::_('COM_CORKWALL_NOTE_GONE'));
+                    throw new \UnexpectedValueException(Text::_(Labels::key($board, 'COM_CORKWALL_NOTE_GONE')));
                 }
 
                 $before = clone $note;
@@ -635,10 +635,10 @@ class BoardModel extends FormModel
         }
 
         if (array_intersect($choices, [Contact::ANONYMOUS, Contact::RELAY])) {
-            $help = Text::_(\in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC');
+            $help = Text::_(Labels::key($board, \in_array(Contact::RELAY, $choices, true) ? 'COM_CORKWALL_FIELD_CONTACT_RELAY_DESC' : 'COM_CORKWALL_FIELD_CONTACT_DESC'));
 
             if ($form->getField('marker')) {
-                $help .= ' ' . Text::_('COM_CORKWALL_FIELD_CONTACT_MARKER_DESC');
+                $help .= ' ' . Text::_(Labels::key($board, 'COM_CORKWALL_FIELD_CONTACT_MARKER_DESC'));
                 $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
             }
 
@@ -654,6 +654,8 @@ class BoardModel extends FormModel
         } else {
             $form->removeField('relay');
         }
+
+        $form->setFieldAttribute('phone', 'description', Labels::key($board, 'COM_CORKWALL_FIELD_PHONE_DESC'));
 
         if (!\in_array(Contact::PHONE, $choices, true)) {
             $form->removeField('phone');

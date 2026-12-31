@@ -32,7 +32,7 @@ When a user account is deleted, its notes and their photos go too.
 
 Notes that expire are no longer on the board, but stay in the database. With **Delete expired notes after (days)** in the options, the scheduled task **CorkWall** deletes them and their photos.
 
-A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in.
+A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in. On a public board, guests get a link to log in, which brings them back to the form for a new note.
 
 Notes show the real name of the author. Choose the user name in the options if you prefer that.
 
@@ -63,6 +63,7 @@ For a neighbourhood association, a club with departments or a group that organis
 
 - **Neighbourhoods**: enter one per line in the settings of the board. Authors choose one, or all of them, and visitors can filter. A filter also shows the notes for all neighbourhoods. Use another word, such as Village, if that fits better.
 - **Activities**: each note has a date, and if the author wants a time and place. The next activity comes first. The note disappears after its day, in the time zone of the site, so **Days on the board** is not used. If a cork board has more than one page of activities, it shows them in columns.
+- On a board with activities, buttons and messages say *activity* instead of *note*. Notices in uddeIM and by mail still say *note*.
 - **Add to my calendar**: a link on each activity gives a file for the calendar on a phone or computer.
 - **Post again**: authors put an activity on the board again with another date, also when it is over. Their last five are above the form for a new note. If you let the scheduled task delete expired notes, those are gone.
 - **Module**: **CorkWall: next activities** shows the next activities, for example on the front page. Visitors only see activities on boards that they may see. After the installation, publish it under **Content > Site Modules**.
