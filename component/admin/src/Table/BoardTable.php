@@ -10,9 +10,12 @@ namespace KoelmanLabs\Component\Corkwall\Administrator\Table;
 
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Table;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
@@ -24,6 +27,19 @@ class BoardTable extends Table
 {
     /** Layouts on which notes have a color and a place, see default_cork.php. */
     private const WALLS = ['cork', 'custom'];
+
+    private const MAX_PLACES = 100;
+
+    /** The map of OpenStreetMap ends here. */
+    private const MAX_LATITUDE = 85;
+
+    /** The Netherlands. */
+    private const DEFAULT_VIEW = [52.2, 5.3, 7];
+
+    /** Values of own_marker. With 0, authors cannot place a marker. */
+    private const MARKER_ROUNDED = 1;
+
+    private const MARKER_EXACT = 2;
 
     protected $_jsonEncode = ['params'];
 
@@ -51,9 +67,141 @@ class BoardTable extends Table
     /** The topics that an author can choose: one per line in the settings of the board. */
     public function getTopics(): array
     {
-        $topics = array_map(static fn ($topic) => mb_substr(trim($topic), 0, 100), explode("\n", (string) $this->topics));
+        return self::lines($this->topics);
+    }
 
-        return array_values(array_unique(array_filter($topics, 'strlen')));
+    /** The neighbourhoods, villages or departments that an author can choose, in the same way. */
+    public function getRegions(): array
+    {
+        // The form sends * for all of them.
+        return array_values(array_diff(self::lines($this->regions), ['*']));
+    }
+
+    /** Which map visitors see: image, osm, or nothing. An image without places says nothing. */
+    public function getMapType(): string
+    {
+        return match ($this->map_type) {
+            'osm'   => 'osm',
+            'image' => $this->getPlaces() ? 'image' : '',
+            default => '',
+        };
+    }
+
+    /** If notes on this board can have a place. */
+    public function usesPlace(): bool
+    {
+        return (int) $this->events === 1 || $this->getMapType() !== '';
+    }
+
+    /** The address of the image, or nothing. Only a file of this site: an image from elsewhere would tell that site who visits. */
+    public function getMapImage(): string
+    {
+        $file = $this->map_type === 'image' ? HTMLHelper::_('cleanImageURL', (string) $this->map)->url : '';
+
+        return $file === '' || preg_match('#\A([a-z][a-z0-9+.-]*:|/|\\\\)#i', $file) ? '' : Uri::root(true) . '/' . $file;
+    }
+
+    /**
+     * The places that the administrator pinned on the map. The keys are names.
+     * The values are [x, y] from 0 to 1000 on an image, and [latitude, longitude] on OpenStreetMap.
+     */
+    public function getPlaces(): array
+    {
+        if ($this->map_type === 'osm') {
+            return self::readOsm($this->osm)['places'];
+        }
+
+        return $this->getMapImage() === '' ? [] : self::readPlaces($this->places);
+    }
+
+    /** Where OpenStreetMap starts: [latitude, longitude, zoom]. */
+    public function getView(): array
+    {
+        return self::readOsm($this->osm)['view'];
+    }
+
+    /**
+     * The marker of an author as this board allows it, or nothing. Without an exact place, it is rounded
+     * to about 100 metres, so it does not point to one house.
+     */
+    public function cleanMarker(string $marker): string
+    {
+        $exact = (int) $this->own_marker === self::MARKER_EXACT;
+
+        if ($this->map_type !== 'osm' || (!$exact && (int) $this->own_marker !== self::MARKER_ROUNDED)) {
+            return '';
+        }
+
+        if (!preg_match('/\A(-?\d{1,2}(?:\.\d{1,20})?),(-?\d{1,3}(?:\.\d{1,20})?)\z/', $marker, $part) || abs((float) $part[1]) > self::MAX_LATITUDE || abs((float) $part[2]) > 180) {
+            return '';
+        }
+
+        // A marker that was rounded before stays recognizable.
+        return \sprintf($exact && !self::isRounded($marker) ? '%.5F,%.5F' : '%.3F,%.3F', $part[1], $part[2]);
+    }
+
+    /** If a marker shows only roughly where something is. */
+    public static function isRounded(string $marker): bool
+    {
+        return (bool) preg_match('/\.\d{3},-?\d+\.\d{3}\z/', $marker);
+    }
+
+    private static function readPlaces(mixed $json): array
+    {
+        $places = [];
+
+        foreach (self::rows(\is_string($json) ? json_decode($json, true) : null) as $name => $row) {
+            $places[$name] = [self::limit($row['x'] ?? 0, 0, 1000), self::limit($row['y'] ?? 0, 0, 1000)];
+        }
+
+        return $places;
+    }
+
+    private static function readOsm(mixed $json): array
+    {
+        $data   = \is_string($json) ? json_decode($json, true) : null;
+        $view   = \is_array($data['view'] ?? null) && \count($data['view']) === 3 ? array_values($data['view']) : self::DEFAULT_VIEW;
+        $places = [];
+
+        foreach (self::rows($data['places'] ?? null) as $name => $row) {
+            $places[$name] = [self::limit($row['lat'] ?? 0, -self::MAX_LATITUDE, self::MAX_LATITUDE, 5), self::limit($row['lng'] ?? 0, -180, 180, 5)];
+        }
+
+        return [
+            'view'   => [self::limit($view[0], -self::MAX_LATITUDE, self::MAX_LATITUDE, 5), self::limit($view[1], -180, 180, 5), (int) self::limit($view[2], 0, 19)],
+            'places' => $places,
+        ];
+    }
+
+    /** The rows with a name, which is their key. The note form cleans the names that it receives in the same way. */
+    private static function rows(mixed $rows): array
+    {
+        $filter = InputFilter::getInstance();
+        $named  = [];
+
+        foreach (\is_array($rows) ? $rows : [] as $row) {
+            $name = \is_array($row) && \is_string($row['name'] ?? null) ? mb_substr(trim($filter->clean($row['name'], 'string')), 0, NoteTable::MAX_PLACE) : '';
+
+            if ($name !== '' && \count($named) < self::MAX_PLACES) {
+                $named[$name] ??= $row;
+            }
+        }
+
+        return $named;
+    }
+
+    private static function limit(mixed $value, float $min, float $max, int $decimals = 0): float|int
+    {
+        $value = max($min, min($max, is_numeric($value) ? (float) $value : 0));
+
+        return $decimals ? round($value, $decimals) : (int) $value;
+    }
+
+    private static function lines(?string $text): array
+    {
+        $lines = array_map(static fn ($line) => mb_substr(trim($line), 0, 100), explode("\n", (string) $text));
+
+        return array_values(array_unique(array_filter($lines, 'strlen')));
     }
 
     /** When a note that is on the board from now on disappears, or null. */
@@ -73,6 +221,24 @@ class BoardTable extends Table
         if (!$this->created) {
             $this->created = Factory::getDate()->toSql();
         }
+
+        $places = [];
+
+        foreach (self::readPlaces($this->places) as $name => [$x, $y]) {
+            $places[] = ['name' => (string) $name, 'x' => $x, 'y' => $y];
+        }
+
+        $osm           = self::readOsm($this->osm);
+        $osm['places'] = array_map(
+            static fn ($name, array $place) => ['name' => (string) $name, 'lat' => $place[0], 'lng' => $place[1]],
+            array_keys($osm['places']),
+            $osm['places']
+        );
+
+        $this->places       = json_encode($places, JSON_UNESCAPED_UNICODE);
+        $this->osm          = json_encode($osm, JSON_UNESCAPED_UNICODE);
+        $this->map_type     = \in_array($this->map_type, ['image', 'osm'], true) ? $this->map_type : '';
+        $this->region_label = mb_substr(trim((string) $this->region_label), 0, 50);
 
         $this->per_page = max(4, min(60, (int) $this->per_page ?: 24));
 

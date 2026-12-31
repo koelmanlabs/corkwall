@@ -10,12 +10,13 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
 <?php if (!$this->notes) : ?>
-	<p class="alert alert-info"><?php echo Text::_($this->search . $this->topic === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></p>
+	<p class="alert alert-info"><?php echo Text::_(implode('', $this->filters) === '' ? 'COM_CORKWALL_NO_NOTES' : 'COM_CORKWALL_NONE_FOUND'); ?></p>
 <?php else : ?>
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>
@@ -34,9 +35,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
-				<?php if ($note->topic !== '') : ?>
-					<span class="corkwall-topic"><?php echo $this->escape($note->topic); ?></span>
-				<?php endif; ?>
+				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
 				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<?php $this->note = $note; ?>

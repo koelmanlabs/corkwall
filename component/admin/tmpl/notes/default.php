@@ -12,6 +12,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 
 /** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Notes\HtmlView $this */
@@ -55,6 +56,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 							<?php else : ?>
 								<?php echo $text; ?>
 							<?php endif; ?>
+							<?php echo $item->board_title === null ? '' : Labels::render($item, $item); ?>
 						</th>
 						<td><?php echo $this->escape($item->board_title); ?></td>
 						<td class="d-none d-md-table-cell"><?php echo $this->escape($item->author); ?></td>

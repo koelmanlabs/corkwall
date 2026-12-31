@@ -14,6 +14,8 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
@@ -48,11 +50,28 @@ class HtmlView extends BaseHtmlView
     /** The note that a link points to, or 0. */
     protected int $target = 0;
 
-    protected string $search = '';
+    /** What the visitor filters by: search, topic, region, when and place. An empty string is no filter. */
+    protected array $filters = [];
 
-    protected string $topic = '';
+    /** The places on the map, see BoardTable::getPlaces(). */
+    protected array $places = [];
 
-    /** A cork board shows search results in columns, because their places do not fit together. */
+    /** Which map to show, see BoardTable::getMapType(). */
+    protected string $mapType = '';
+
+    /** How many notes are at each place. */
+    protected array $numbers = [];
+
+    /** What map.js puts on OpenStreetMap. */
+    protected array $pins = [];
+
+    /** Periods to filter activities by, in days. */
+    protected const PERIODS = ['7', '30'];
+
+    /**
+     * A cork board shows search results in columns, because their places do not fit together.
+     * That is also so for more than one page of activities: the pages change when a day is over.
+     */
     protected bool $inColumns = false;
 
     public function display($tpl = null): void
@@ -65,10 +84,19 @@ class HtmlView extends BaseHtmlView
 
         $this->board       = $model->getBoard(Request::int($app->getInput(), 'id'));
         $input        = $app->getInput();
-        $this->search = mb_substr(Request::string($input->get, 'search'), 0, 100);
-        $this->topic  = Request::string($input->get, 'topic');
+        $when         = Request::string($input->get, 'when');
+        $this->places  = $this->board->getPlaces();
+        $this->mapType = $this->board->getMapType();
+        $this->filters = [
+            'search' => mb_substr(Request::string($input->get, 'search'), 0, 100),
+            'topic'  => Request::string($input->get, 'topic'),
+            'region' => $this->board->getRegions() ? Request::string($input->get, 'region') : '',
+            'place'  => isset($this->places[Request::string($input->get, 'place')]) ? Request::string($input->get, 'place') : '',
+            'when'   => $this->board->events && \in_array($when, self::PERIODS, true) ? $when : '',
+        ];
+        $active = array_filter($this->filters, 'strlen');
 
-        $total = $model->countNotes($this->board, $this->search, $this->topic);
+        $total = $model->countNotes($this->board, $this->filters);
         $limit = (int) $this->board->per_page;
         // Deleted notes can make the last page disappear.
         $start = max(0, Request::int($input->get, 'start', $this->findTarget($model, Request::int($input->get, 'noteid'))));
@@ -77,13 +105,14 @@ class HtmlView extends BaseHtmlView
 
         $this->pagination = new Pagination($total, $start, $limit);
 
-        foreach (array_filter(['search' => $this->search, 'topic' => $this->topic], 'strlen') as $name => $value) {
+        foreach ($active as $name => $value) {
             $this->pagination->setAdditionalUrlParam($name, $value);
         }
 
-        $this->notes       = $model->getNotes($this->board, $start, $this->search, $this->topic);
+        $this->numbers     = $this->places ? $model->countPlaces($this->board, $this->filters) : [];
+        $this->notes       = $model->getNotes($this->board, $start, $this->filters);
         $this->messageButton = new MessageButton($user, $this->board);
-        $this->inColumns   = $this->search !== '' || $this->topic !== '';
+        $this->inColumns   = (bool) $active || ($this->board->events && $total > $limit);
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
@@ -97,6 +126,11 @@ class HtmlView extends BaseHtmlView
         $isMenu   = $menu && $menu->component === 'com_corkwall' && (int) ($menu->query['id'] ?? 0) === (int) $this->board->id;
         $this->setDocumentTitle($isMenu ? $menu->getParams()->get('page_title', $menu->title) : $this->board->title);
 
+        if ($this->mapType === 'osm') {
+            Tiles::useAssets();
+            $this->pins = $this->getPins($model);
+        }
+
         $isWall = $this->board->isWall();
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
@@ -106,11 +140,84 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /** The board with only the notes at one place, and the other filters as they are. Nothing if the place is not on the map. */
+    protected function getPlaceUrl(string $place): string
+    {
+        if (!isset($this->places[$place])) {
+            return '';
+        }
+
+        // Choosing the same place again shows all places.
+        $filters = array_filter(['place' => $place === $this->filters['place'] ? '' : $place] + $this->filters, 'strlen');
+        $url     = 'index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . ($filters ? '&' . http_build_query($filters) : '');
+
+        return Route::_($url, false) . '#corkwall-map';
+    }
+
+    /** Where the place of a note is on the map, or nothing. */
+    protected function getMapUrl(object $note): string
+    {
+        $url = $this->getPlaceUrl($note->place);
+
+        return $url === '' && $this->board->cleanMarker($note->marker) !== '' ? $this->getNoteUrl((int) $note->id) . '#corkwall-map' : $url;
+    }
+
+    private function getNoteUrl(int $id): string
+    {
+        return Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&noteid=' . $id, false);
+    }
+
+    /** The places of the administrator, and the markers of authors. Markers at the same spot are one pin. */
+    private function getPins(BoardModel $model): array
+    {
+        $pins = [];
+
+        foreach ($this->places as $name => $spot) {
+            $name   = (string) $name;
+            $number = $this->numbers[$name] ?? 0;
+            $pins[] = [
+                'spot'      => $spot,
+                'name'      => $name,
+                'number'    => $number,
+                'text'      => $this->countText($number),
+                'url'       => $number || $name === $this->filters['place'] ? $this->getPlaceUrl($name) : '',
+                'isCurrent' => $name === $this->filters['place'],
+            ];
+        }
+
+        $groups = [];
+
+        foreach ($model->getMarkers($this->board, $this->filters) as $note) {
+            $marker = $this->board->cleanMarker($note->marker);
+
+            if ($marker !== '') {
+                $groups[$marker][] = ['id' => (int) $note->id, 'text' => mb_strimwidth($note->text, 0, 80, '…'), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
+            }
+        }
+
+        foreach ($groups as $marker => $notes) {
+            $pins[] = [
+                'spot'      => array_map('floatval', explode(',', $marker)),
+                'number'    => \count($notes),
+                'text'      => $this->countText(\count($notes)),
+                'isRounded' => BoardTable::isRounded($marker),
+                'notes'     => $notes,
+            ];
+        }
+
+        return $pins;
+    }
+
+    protected function countText(int $number): string
+    {
+        return Text::plural($this->board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
+    }
+
     /** A link in a message can point to one note. Returns where its page starts. */
     private function findTarget(BoardModel $model, int $id): int
     {
         // Searching starts a new list.
-        if (!$id || $this->search !== '' || $this->topic !== '') {
+        if (!$id || array_filter($this->filters, 'strlen')) {
             return 0;
         }
 

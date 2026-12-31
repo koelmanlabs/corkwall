@@ -14,6 +14,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
+use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
@@ -28,6 +30,8 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Style;
 class BoardModel extends FormModel
 {
     private const REPEAT_SECONDS = 60;
+
+    private const MAX_MARKERS = 500;
 
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
@@ -56,18 +60,22 @@ class BoardModel extends FormModel
         return $table;
     }
 
-    /** One page of notes, the newest first. */
-    public function getNotes(object $board, int $start = 0, string $search = '', string $topic = ''): array
+    /**
+     * One page of notes, the newest first. Activities are in the order in which they take place.
+     *
+     * @param array $filters Any of search, topic, region, when and place, see HtmlView.
+     */
+    public function getNotes(object $board, int $start = 0, array $filters = []): array
     {
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
         $name  = ComponentHelper::getParams('com_corkwall')->get('author_name') === 'username' ? 'u.username' : 'u.name';
-        $query = $this->visibleNotes($board, $search, $topic)
+        $query = $this->visibleNotes($board, $filters)
             ->select('a.*')
             ->select($db->quoteName($name, 'user_name'))
             ->select('CASE WHEN ' . $db->quoteName('u.block') . ' = 0 THEN 1 ELSE 0 END AS ' . $db->quoteName('user_active'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
-            ->order($db->quoteName('a.created') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
+            ->order($this->getOrder($board));
 
         $notes = $db->setQuery($query, $start, (int) $board->per_page)->loadObjectList();
 
@@ -94,16 +102,41 @@ class BoardModel extends FormModel
         return $notes;
     }
 
-    public function countNotes(object $board, string $search = '', string $topic = ''): int
+    public function countNotes(object $board, array $filters = []): int
     {
-        return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $search, $topic)->select('COUNT(*)'))->loadResult();
+        return (int) $this->getDatabase()->setQuery($this->visibleNotes($board, $filters)->select('COUNT(*)'))->loadResult();
+    }
+
+    /** How many of these notes are at each place, as name => number. */
+    public function countPlaces(object $board, array $filters = []): array
+    {
+        $db    = $this->getDatabase();
+        $place = $db->quoteName('a.place');
+        $query = $this->visibleNotes($board, ['place' => ''] + $filters)
+            ->select([$place, 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->where($place . " <> ''")
+            ->group($place);
+
+        return array_map('intval', $db->setQuery($query)->loadAssocList('place', 'number'));
+    }
+
+    /** The notes with a marker of their own, the ones on other pages too. */
+    public function getMarkers(object $board, array $filters = []): array
+    {
+        $db    = $this->getDatabase();
+        $query = $this->visibleNotes($board, $filters)
+            ->select($db->quoteName(['a.id', 'a.text', 'a.marker']))
+            ->where($db->quoteName('a.marker') . " <> ''")
+            ->order($this->getOrder($board));
+
+        return $db->setQuery($query, 0, self::MAX_MARKERS)->loadObjectList();
     }
 
     /** If the current user can see this note on the board. */
     public function isVisible(object $board, object $note): bool
     {
         $id    = (int) $note->id;
-        $query = $this->visibleNotes($board, '', '')->select('COUNT(*)')
+        $query = $this->visibleNotes($board)->select('COUNT(*)')
             ->where($this->getDatabase()->quoteName('a.id') . ' = :note')
             ->bind(':note', $id, ParameterType::INTEGER);
 
@@ -116,7 +149,15 @@ class BoardModel extends FormModel
         $db      = $this->getDatabase();
         $id      = (int) $note->id;
         $created = (string) $note->created;
-        $query   = $this->visibleNotes($board, '', '')->select('COUNT(*)')
+
+        if ((int) $board->events) {
+            $ids = $db->setQuery($this->visibleNotes($board)->select($db->quoteName('a.id'))->order($this->getOrder($board)))->loadColumn();
+            $newer = (int) array_search($id, array_map('intval', $ids), true);
+
+            return $newer - $newer % (int) $board->per_page;
+        }
+
+        $query   = $this->visibleNotes($board)->select('COUNT(*)')
             ->where('(' . $db->quoteName('a.created') . ' > :after OR (' . $db->quoteName('a.created') . ' = :same AND ' . $db->quoteName('a.id') . ' > :note))')
             ->bind(':after', $created)
             ->bind(':same', $created)
@@ -159,14 +200,18 @@ class BoardModel extends FormModel
         $photo   = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
         $values  = [
             'topic'        => $data['topic'] ?? '',
+            'region'       => ($data['region'] ?? '*') === '*' ? '' : $data['region'],
+            'event_date'   => $data['event_date'] ?? null,
+            'event_time'   => $data['event_time'] ?? '',
+            'place'        => $data['place'] ?? '',
+            // A place that the administrator pinned has its own marker.
+            'marker'       => isset($board->getPlaces()[$data['place'] ?? '']) ? '' : $board->cleanMarker($data['marker'] ?? ''),
             'board_id'     => (int) $board->id,
             'text'         => $data['text'],
             'color'        => $data['color'] ?? 'yellow',
             'shape'        => $data['shape'] ?? '',
             'author_name'  => $user->id ? '' : $data['author_name'],
             'created_by'   => (int) $user->id,
-            // The lifetime of a note that waits starts with the approval.
-            'publish_down' => $visible ? $board->getExpiry() : null,
             'state'        => $visible ? 1 : 0,
             'photo'        => $photo,
         ];
@@ -178,6 +223,9 @@ class BoardModel extends FormModel
                 $this->lockBoard((int) $board->id);
                 $table->bind($values);
                 $table->check();
+                $this->checkDay($table);
+                // The lifetime of a note that waits starts with the approval. After its day, nobody has to approve an activity.
+                $table->publish_down = $visible || $table->event_date ? $table->getExpiry($board) : null;
 
                 // Somebody who clicks twice, or sends the page again, wants one note.
                 if ($this->isRepeated($table)) {
@@ -194,7 +242,7 @@ class BoardModel extends FormModel
                     throw new \UnexpectedValueException(Text::_($full));
                 }
 
-                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page);
+                [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
                 $table->store();
                 $db->transactionCommit();
             } catch (\Throwable $e) {
@@ -215,6 +263,24 @@ class BoardModel extends FormModel
         return $visible;
     }
 
+    /** An activity must be possible to go to. The limit keeps notes from staying on the board for ever. */
+    private function checkDay(NoteTable $note): void
+    {
+        [$first, $last] = self::getDays();
+
+        if ($note->event_date && ($note->event_date < $first || $note->event_date > $last)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_EVENT_RANGE'));
+        }
+    }
+
+    /** Today on the site, and the last day that an author can choose. */
+    private static function getDays(): array
+    {
+        $today = Factory::getDate('now', Factory::getApplication()->get('offset', 'UTC'));
+
+        return [$today->format('Y-m-d', true), (clone $today)->modify('+2 years')->format('Y-m-d', true)];
+    }
+
     /** Notes for one board are added one by one, until the end of the transaction. */
     private function lockBoard(int $id): void
     {
@@ -228,7 +294,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.color', 'a.shape', 'a.author_name', 'a.photo']))
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.author_name', 'a.photo']))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -236,7 +302,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->color, $note->shape, $note->author_name] === [$new->text, $new->topic, $new->color, $new->shape, $new->author_name]
+                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->marker, $note->color, $note->shape, $note->author_name] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->marker, $new->color, $new->shape, $new->author_name]
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -268,6 +334,48 @@ class BoardModel extends FormModel
 
         if (!$topics) {
             $form->removeField('topic');
+        }
+
+        $regions = $board->getRegions();
+
+        if ($regions) {
+            $form->setFieldAttribute('region', 'label', Labels::regionName($board));
+            $form->getField('region')->addOption(Labels::allRegions($board), ['value' => '*']);
+
+            foreach ($regions as $region) {
+                $form->getField('region')->addOption($region, ['value' => $region]);
+            }
+        } else {
+            $form->removeField('region');
+        }
+
+        if ((int) $board->events) {
+            [$first, $last] = self::getDays();
+            $form->setFieldAttribute('event_date', 'min', $first);
+            $form->setFieldAttribute('event_date', 'max', $last);
+        } else {
+            array_map([$form, 'removeField'], ['event_date', 'event_time']);
+        }
+
+        $places    = $board->getPlaces();
+        $ownMarker = MarkerField::prepare($form, $board);
+
+        if (!$ownMarker) {
+            $form->removeField('marker');
+        }
+
+        if (!$board->usesPlace()) {
+            $form->removeField('place');
+        } elseif ($places) {
+            // On a map, authors choose one of its places, so nobody types the address of a home.
+            $form->setFieldAttribute('place', 'type', 'list');
+            $form->setFieldAttribute('place', 'validate', 'options');
+            $form->setFieldAttribute('place', 'description', '');
+            $form->getField('place')->addOption($ownMarker ? 'COM_CORKWALL_OWN_PLACE' : 'COM_CORKWALL_OTHER_PLACE', ['value' => '']);
+
+            foreach (array_keys($places) as $place) {
+                $form->getField('place')->addOption((string) $place, ['value' => (string) $place]);
+            }
         }
 
         foreach ($topics as $topic) {
@@ -320,8 +428,11 @@ class BoardModel extends FormModel
     }
 
     /** Moderators also see the notes that wait for approval, and authors their own. */
-    private function visibleNotes(object $board, string $search, string $topic): DatabaseQuery
+    private function visibleNotes(object $board, array $filters = []): DatabaseQuery
     {
+        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place]
+            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => ''];
+
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
         $query = $this->currentNotes((int) $board->id);
@@ -339,14 +450,40 @@ class BoardModel extends FormModel
 
         if ($search !== '') {
             $like = '%' . addcslashes(mb_strtolower($search), '\\%_') . '%';
-            $query->where('LOWER(' . $db->quoteName('a.text') . ') LIKE :search')->bind(':search', $like);
+            $query->where('(LOWER(' . $db->quoteName('a.text') . ') LIKE :search OR LOWER(' . $db->quoteName('a.place') . ') LIKE :place)')
+                ->bind([':search', ':place'], $like);
         }
 
         if ($topic !== '') {
             $query->where($db->quoteName('a.topic') . ' = :topic')->bind(':topic', $topic);
         }
 
+        // A note for all regions is also for this one.
+        if ($region !== '') {
+            $query->where($db->quoteName('a.region') . " IN (:region, '')")->bind(':region', $region);
+        }
+
+        if ($place !== '') {
+            $query->where($db->quoteName('a.place') . ' = :spot')->bind(':spot', $place);
+        }
+
+        if ($when !== '') {
+            $last = Factory::getDate('now', Factory::getApplication()->get('offset', 'UTC'))->modify('+' . (int) $when . ' days')->format('Y-m-d', true);
+            $query->where($db->quoteName('a.event_date') . ' <= :last')->bind(':last', $last);
+        }
+
         return $query;
+    }
+
+    private function getOrder(object $board): array
+    {
+        $db    = $this->getDatabase();
+        $order = [$db->quoteName('a.created') . ' DESC', $db->quoteName('a.id') . ' DESC'];
+
+        // Notes from before the board had activities have no day, and come last.
+        return (int) $board->events
+            ? ['CASE WHEN ' . $db->quoteName('a.event_date') . ' IS NULL THEN 1 ELSE 0 END', $db->quoteName('a.event_date'), $db->quoteName('a.event_time'), ...$order]
+            : $order;
     }
 
     private function currentNotes(int $boardId): DatabaseQuery

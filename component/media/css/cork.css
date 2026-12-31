@@ -61,6 +61,10 @@
 button.corkwall-pin { cursor: grab; touch-action: none; }
 button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 
+/* One line of labels and two for the place, so a note stays in its row, see Placement.php. */
+.corkwall-note .corkwall-labels { flex-wrap: nowrap; }
+.corkwall-note .corkwall-labels > * { min-width: 2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.corkwall-note .corkwall-place { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .corkwall-text { margin: 0 0 .5rem; max-height: 7.5rem; line-height: 1.5; overflow: auto; overflow-wrap: anywhere; }
 .corkwall-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin: 0; font-size: .75rem; color: #444; overflow-wrap: anywhere; }
 
@@ -71,6 +75,9 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }
 .is-columns .corkwall-pin { display: none; }
 .is-columns .corkwall-text, .is-columns .corkwall-reports ul { max-height: none; }
+.is-columns .corkwall-note .corkwall-labels { flex-wrap: wrap; }
+.is-columns .corkwall-note .corkwall-labels > * { white-space: normal; }
+.is-columns .corkwall-note .corkwall-place { display: block; }
 .corkwall-note .corkwall-write a { color: #12406f; }
 .corkwall-note.is-target { z-index: 1; }
 .corkwall-note .corkwall-meta a { color: #12406f; }

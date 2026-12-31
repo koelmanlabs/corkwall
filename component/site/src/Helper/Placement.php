@@ -33,23 +33,28 @@ final class Placement
 
     private const NOTE_HEIGHT = 13;
 
+    /** The day and place of an activity make its note higher. */
+    private const EVENT_HEIGHT = 5;
+
     /** Height of a wall with room for all notes of a page. */
-    public static function wallHeight(int $perPage): int
+    public static function wallHeight(int $perPage, bool $events = false): int
     {
-        return self::rows($perPage) * self::ROW_HEIGHT + self::EDGES;
+        return self::rows($perPage) * (self::ROW_HEIGHT + ($events ? self::EVENT_HEIGHT : 0)) + self::EDGES;
     }
 
     /** Height that is needed to show these notes, so a board with a few notes is not mostly empty. */
-    public static function visibleHeight(array $notes, int $perPage): int
+    public static function visibleHeight(array $notes, int $perPage, bool $events = false): int
     {
-        $full   = self::wallHeight($perPage);
+        $extra  = $events ? self::EVENT_HEIGHT : 0;
+        $row    = self::ROW_HEIGHT + $extra;
+        $full   = self::wallHeight($perPage, $events);
         $lowest = $notes ? max(array_map(static fn ($note) => (int) $note->pos_y, $notes)) : 0;
 
-        return (int) min($full, max(2 * self::ROW_HEIGHT, ceil($lowest / NoteTable::MAX_POSITION * ($full - self::EDGES - self::NOTE_HEIGHT)) + self::ROW_HEIGHT + 2));
+        return (int) min($full, max(2 * $row, ceil($lowest / NoteTable::MAX_POSITION * ($full - self::EDGES - self::NOTE_HEIGHT - $extra)) + $row + 2));
     }
 
     /** The first free place, or the one with the least overlap. Returns [x, y]. */
-    public static function find(array $others, int $perPage): array
+    public static function find(array $others, int $perPage, bool $events = false): array
     {
         $rows  = self::rows($perPage);
         $best  = [0, 0];
@@ -61,7 +66,7 @@ final class Placement
             $overlap = 0;
 
             foreach ($others as $other) {
-                $overlap += self::overlap($x - $other->pos_x, $y - $other->pos_y, $perPage);
+                $overlap += self::overlap($x - $other->pos_x, $y - $other->pos_y, $perPage, $events);
             }
 
             if ($overlap < $least) {
@@ -80,10 +85,11 @@ final class Placement
         ];
     }
 
-    private static function overlap(int $dx, int $dy, int $perPage): float
+    private static function overlap(int $dx, int $dy, int $perPage, bool $events): float
     {
+        $note   = self::NOTE_HEIGHT + ($events ? self::EVENT_HEIGHT : 0);
         $width  = self::NOTE_WIDTH - abs($dx) * (self::WALL_WIDTH - self::NOTE_WIDTH) / NoteTable::MAX_POSITION;
-        $height = self::NOTE_HEIGHT - abs($dy) * (self::wallHeight($perPage) - self::EDGES - self::NOTE_HEIGHT) / NoteTable::MAX_POSITION;
+        $height = $note - abs($dy) * (self::wallHeight($perPage, $events) - self::EDGES - $note) / NoteTable::MAX_POSITION;
 
         return max(0, $width) * max(0, $height);
     }

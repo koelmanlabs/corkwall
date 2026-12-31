@@ -1,12 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form>
-	<fieldset name="details">
+	<fieldset name="details" addfieldprefix="KoelmanLabs\Component\Corkwall\Administrator\Field">
 		<field name="id" type="hidden" filter="integer" />
 		<!-- The permissions field finds the saved rules with this. -->
 		<field name="asset_id" type="hidden" filter="unset" />
 		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
 		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" rows="4" filter="string" />
+		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" rows="4" filter="string" />
+		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" maxlength="50" filter="string" />
+		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" default="0" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" validate="options">
+			<option value="">COM_CORKWALL_MAP_TYPE_NONE</option>
+			<option value="image">COM_CORKWALL_MAP_TYPE_IMAGE</option>
+			<option value="osm">COM_CORKWALL_MAP_TYPE_OSM</option>
+		</field>
+		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image" />
+		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image" />
+		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm" />
+		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm" validate="options">
+			<option value="0">COM_CORKWALL_OWN_MARKER_NO</option>
+			<option value="1">COM_CORKWALL_OWN_MARKER_ROUNDED</option>
+			<option value="2">COM_CORKWALL_OWN_MARKER_EXACT</option>
+		</field>
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>

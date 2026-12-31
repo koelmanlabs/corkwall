@@ -118,6 +118,8 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
             // On a board with a very short lifetime, the notice would come right after the note.
             ->where($db->quoteName('b.lifetime') . ' > ' . $days)
             ->where($db->quoteName('a.state') . ' = 1')
+            // The note of an activity goes after its day, and cannot be renewed.
+            ->where('(' . $db->quoteName('b.events') . ' = 0 OR ' . $db->quoteName('a.event_date') . ' IS NULL)')
             ->where($db->quoteName('a.created_by') . ' > 0')
             ->where($db->quoteName('a.publish_down') . ' > :now')
             ->where($db->quoteName('a.publish_down') . ' <= :soon')

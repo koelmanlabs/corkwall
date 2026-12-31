@@ -39,6 +39,7 @@ class NotesModel extends ListModel
         $query = $db->getQuery(true)
             ->select('a.*')
             ->select($db->quoteName('b.title', 'board_title'))
+            ->select($db->quoteName(['b.regions', 'b.region_label', 'b.events']))
             ->select('COALESCE(' . $db->quoteName('u.name') . ', ' . $db->quoteName('a.author_name') . ') AS ' . $db->quoteName('author'))
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->join('LEFT', $db->quoteName('#__corkwall_boards', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.board_id'))
