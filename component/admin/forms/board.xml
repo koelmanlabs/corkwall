@@ -158,6 +158,10 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
+			<field name="feed" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FEED" description="COM_CORKWALL_FIELD_FEED_DESC" showon="purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
 			<field name="max_text" type="list" label="COM_CORKWALL_FIELD_MAX_TEXT" showon="purpose:bank,all" default="500" filter="integer" validate="options">
 				<option value="500">500</option>
 				<option value="1000">1000</option>

@@ -68,8 +68,14 @@ class HtmlView extends BaseHtmlView
     /** How the user follows this board, see Follows::get(), or null. */
     protected ?object $follow = null;
 
-    /** What the visitor filters by: search, topic, region, when, place and mine. An empty string is no filter. */
+    /** What the visitor filters by: search, topic, region, when, place, mine and favourites. An empty string is no filter. */
     protected array $filters = [];
+
+    /** If the user has favourites on this board. */
+    protected bool $hasFavourites = false;
+
+    /** The address of the feed, or nothing. */
+    protected string $feedUrl = '';
 
     /** Activities of the user that are over, see BoardModel::getPast(). */
     protected array $past = [];
@@ -123,6 +129,7 @@ class HtmlView extends BaseHtmlView
             'place'  => isset($this->places[Request::string($input->get, 'place')]) ? Request::string($input->get, 'place') : '',
             'when'   => $this->board->events && \in_array($when, self::PERIODS, true) ? $when : '',
             'mine'   => $user->id && Request::int($input->get, 'mine') === 1 ? '1' : '',
+            'favourites' => $user->id && Request::int($input->get, 'favourites') === 1 ? '1' : '',
         ];
         $active = array_filter($this->filters, 'strlen');
 
@@ -151,6 +158,7 @@ class HtmlView extends BaseHtmlView
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->canFollow   = Permissions::follow($user, $this->board);
         $this->follow      = $this->canFollow ? (new Follows(Factory::getContainer()->get(DatabaseInterface::class)))->get((int) $this->board->id, (int) $user->id) : null;
+        $this->hasFavourites = $user->id && $model->countNotes($this->board, ['favourites' => '1']) > 0;
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
         $this->edited      = $this->findOwn($model, Request::int($input->get, 'edit'), Permissions::edit(...));
         $this->repeated    = $this->edited || !$this->canCreate || $this->fullMessage ? null : $this->findOwn($model, Request::int($input->get, 'repeat'), Permissions::repeat(...));
@@ -167,6 +175,11 @@ class HtmlView extends BaseHtmlView
 
         if ($menu && $menu->component === 'com_corkwall' && ($menu->query['view'] ?? '') === 'boards') {
             $app->getPathway()->addItem($this->board->title);
+        }
+
+        if (Permissions::feed($this->board)) {
+            $this->feedUrl = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&format=feed&type=rss', false);
+            $document->addHeadLink(htmlspecialchars($this->feedUrl, ENT_QUOTES, 'UTF-8'), 'alternate', 'rel', ['type' => 'application/rss+xml', 'title' => htmlspecialchars($this->board->title, ENT_QUOTES, 'UTF-8')]);
         }
 
         if ($this->mapType === 'osm') {

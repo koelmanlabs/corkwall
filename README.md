@@ -84,7 +84,7 @@ Copy a file to the folder `html` of your template and change the copy. An update
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
-The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder.
+The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again. The page of a note is `default_note.php` in the same folder. The heart for favourites is `default_favourite.php`; copies of `default_cork.php`, `default_messages.php` or `default_note.php` from before 1.11.0 do not show it.
 
 ## What a board is for
 
@@ -93,9 +93,9 @@ In the settings of a board, choose what you use it for. The form then only shows
 | | Has |
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |
-| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos and mail about new notes |
-| **Requests and doing things together** | When, where and how many people, a button to respond, titles, **Mark as solved**, topics, photos and mail about new notes |
-| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos and mail about new notes |
+| **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos, mail about new notes and an RSS feed |
+| **Requests and doing things together** | When, where and how many people, a button to respond, titles, **Mark as solved**, topics, photos, mail about new notes and an RSS feed |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos, mail about new notes and an RSS feed |
 | **Set up everything myself** | All functions |
 
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
@@ -211,6 +211,26 @@ Nobody receives this mail without asking for it. It has the new notes of all boa
 
 With **Only my notes**, next to the search field, members find their own notes on a busy board.
 
+## Favourites
+
+Members who are logged in can keep a note of somebody else with the heart on it. They find these notes again with **Only my favourites**, next to the search field, and the list of boards shows how many they have on each board.
+
+- Favourites are personal. Nobody else sees them, also not the author and the moderators.
+- The place of a note on the board does not change. To make a note stand out for everybody, see **Featured notes**.
+- When a note is no longer on the board, it is not in the favourites either.
+- This is on for every board, without a setting.
+
+## RSS feed
+
+Turn on **RSS feed** in the settings of a board to show its newest notes on another site or in a news reader. The board then has a link to the feed at the bottom. It is off by default, and a simple noticeboard does not have it.
+
+- Everybody can read a feed without logging in, so only a board that guests may see has one. If you close the board for guests later, the feed stops too.
+- The feed has the title, text, date, place, topic and neighbourhood of a note, and a link to its page. It has no names of authors, phone numbers or photos.
+- Notes that wait for approval, expired notes and requests that are filled are not in it.
+- The newest note comes first, also on a board with activities. The title of an activity starts with its date.
+- The number of notes is **Default Feed Limit** in the Global Configuration of Joomla, 50 at most.
+- Another site can keep a copy, also after a note is changed or deleted.
+
 ## Dashboard and statistics
 
 **Components > CorkWall** opens a dashboard: notes that wait for approval, reported notes, boards that are full, the new notes of the last 30 days and the busiest boards. **CorkWall > Statistics** shows more, for a period and a board: busiest days and hours, most active members and topics.
@@ -271,7 +291,7 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 
 ## Privacy requests
 
-The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user, and the boards that the user follows. A request to delete removes the notes and their photos. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes and favourites of the user, and the boards that the user follows. A request to delete removes the notes and their photos, and the favourites. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
 
 ## Private messages with uddeIM
 

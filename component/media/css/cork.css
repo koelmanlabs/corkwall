@@ -130,6 +130,13 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .corkwall-note:not(.is-open) .corkwall-featured { position: absolute; z-index: 1; top: -.5rem; right: -.4rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.05rem; line-height: 1; }
 .corkwall-note:not(.is-open) .corkwall-featured span + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* In the free corner beside the pin, so the note does not become higher. On a photo, the heart needs some paper behind it. */
+.corkwall-note .corkwall-favourite { position: absolute; z-index: 1; top: .15rem; left: .15rem; }
+/* These have less room above the text. */
+:is(.corkwall-shape-tape, .corkwall-shape-sticky) .corkwall-favourite { top: -.15rem; }
+.corkwall-shape-sticky:has(.corkwall-favourite) { padding-top: 1.35rem; }
+.corkwall-shape-polaroid .corkwall-favourite button { background: rgb(255 255 255 / .85); }
+
 /* The page of one note. */
 .corkwall-wall.corkwall-single { height: auto; padding: 2.5rem 1rem; }
 .corkwall-wall.corkwall-single > .corkwall-note.is-open { position: relative; top: auto; left: auto; width: min(38rem, 100%); margin-inline: auto; padding-inline: 1.5rem; transform: none; }

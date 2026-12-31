@@ -45,6 +45,32 @@ const save = async (root, note) => {
   }
 };
 
+// The heart changes without a new page, so the visitor does not lose the place on the board.
+const makeFavourite = (root, form) => form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  if (button.getAttribute('aria-disabled')) return;
+  button.setAttribute('aria-disabled', 'true');
+
+  try {
+    const body = new URLSearchParams(new FormData(form));
+    body.set('format', 'json');
+    const response = await fetch(form.action, { method: 'POST', body });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) throw new Error(result.message);
+
+    button.setAttribute('aria-pressed', String(result.data.favourite));
+    form.elements.task.value = result.data.favourite ? 'note.unfavourite' : 'note.favourite';
+    root.querySelector('.corkwall-search')?.removeAttribute('hidden');
+  } catch {
+    // Without the script, the server tells what is wrong.
+    form.submit();
+  }
+
+  button.removeAttribute('aria-disabled');
+});
+
 const makeMovable = (root, wall, note) => {
   let drag = null;
   let timer;
@@ -209,6 +235,7 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
   window.addEventListener('hashchange', openForm);
 
   root.querySelectorAll('[data-movable]').forEach((note) => makeMovable(root, wall, note));
+  root.querySelectorAll('[data-corkwall-favourite]').forEach((form) => makeFavourite(root, form));
   const notes = wall?.querySelector('[data-corkwall-open]') ? makeOpenable(root, wall) : null;
 
   root.addEventListener('click', (event) => {
@@ -280,7 +307,7 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
     // Without search engine friendly addresses, all pages have the same path.
     const isBoard = from.origin === to.origin && from.pathname === to.pathname && ['view', 'id'].every((name) => !to.searchParams.has(name) || from.searchParams.get(name) === to.searchParams.get(name));
 
-    if (isBoard && ['search', 'topic', 'region', 'place', 'when', 'mine'].some((name) => from.searchParams.get(name))) back.href = from.href.split('#')[0] + to.hash;
+    if (isBoard && ['search', 'topic', 'region', 'place', 'when', 'mine', 'favourites'].some((name) => from.searchParams.get(name))) back.href = from.href.split('#')[0] + to.hash;
   }
 
   // Somebody who follows a link to a note wants to read it.

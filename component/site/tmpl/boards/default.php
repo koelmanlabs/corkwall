@@ -28,6 +28,9 @@ use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 						<p class="corkwall-text"><?php echo nl2br($this->escape($board->description)); ?></p>
 					<?php endif; ?>
 					<p class="corkwall-number"><?php echo Text::plural($board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $this->numbers[$id] ?? 0); ?></p>
+					<?php if ($this->favourites[$id] ?? 0) : ?>
+						<p class="corkwall-number"><a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $id . '&favourites=1'); ?>"><?php echo Text::plural('COM_CORKWALL_N_FAVOURITES', $this->favourites[$id]); ?></a></p>
+					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>

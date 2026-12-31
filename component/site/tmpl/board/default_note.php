@@ -56,13 +56,14 @@ $back   = Text::sprintf('COM_CORKWALL_BACK', $this->escape($this->board->title))
 		<?php if ($isWall) : ?>
 		</div>
 		<?php endif; ?>
-		<p class="corkwall-share">
+		<div class="corkwall-share">
+			<?php echo $this->loadTemplate('favourite'); ?>
 			<?php if ($note->state) : ?>
 				<button type="button" class="btn btn-secondary" data-corkwall-share="<?php echo $this->escape($this->address); ?>" data-title="<?php echo $this->escape(Labels::summary($note)); ?>" data-done="<?php echo Text::_('COM_CORKWALL_SHARED'); ?>" hidden><?php echo Text::_('COM_CORKWALL_SHARE'); ?></button>
 			<?php endif; ?>
 			<button type="button" class="btn btn-secondary" data-corkwall-print hidden><?php echo Text::_('COM_CORKWALL_PRINT'); ?></button>
 			<span role="status" data-corkwall-shared></span>
-		</p>
+		</div>
 		<?php if ($note->state) : ?>
 			<p class="corkwall-address"><?php echo $this->escape($this->board->title); ?><br><?php echo $this->escape($this->address); ?></p>
 		<?php endif; ?>

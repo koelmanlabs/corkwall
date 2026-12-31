@@ -16,6 +16,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Favourites;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
@@ -169,6 +170,52 @@ class NoteController extends BaseController
         $note->featured = $value;
         $note->store();
         $this->back($board, $value ? 'COM_CORKWALL_NOTE_FEATURED' : 'COM_CORKWALL_NOTE_UNFEATURED');
+    }
+
+    public function favourite(): void
+    {
+        $this->setFavourite(true);
+    }
+
+    public function unfavourite(): void
+    {
+        $this->setFavourite(false);
+    }
+
+    /** A member keeps a note, or no longer. The script of the board asks for JSON, so the page stays where it is. */
+    private function setFavourite(bool $value): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+        $user           = $this->app->getIdentity();
+
+        if (!Permissions::favourite($user, $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        if (!$this->board()->isVisible($board, $note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_GONE', 'info');
+
+            return;
+        }
+
+        $favourites = new Favourites(Factory::getContainer()->get(DatabaseInterface::class));
+        $value ? $favourites->add((int) $note->id, (int) $user->id) : $favourites->remove((int) $note->id, (int) $user->id);
+
+        if ($this->input->getCmd('format') === 'json') {
+            $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+            $this->app->sendHeaders();
+            echo new JsonResponse(['favourite' => $value]);
+            $this->app->close();
+        }
+
+        $this->back($board, $value ? 'COM_CORKWALL_NOTE_FAVOURITE' : 'COM_CORKWALL_NOTE_UNFAVOURITE');
     }
 
     public function delete(): void
@@ -510,6 +557,7 @@ class NoteController extends BaseController
             'when'   => Request::string($this->input->post, 'when'),
             'place'  => Request::string($this->input->post, 'place'),
             'mine'   => Request::int($this->input->post, 'mine'),
+            'favourites' => Request::int($this->input->post, 'favourites'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
         $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';

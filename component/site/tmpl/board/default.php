@@ -21,6 +21,9 @@ $token  = HTMLHelper::_('form.token');
 $topics = $this->board->getTopics();
 $filter = implode('', $this->filters) !== '';
 $select = [];
+$member = !$this->getCurrentUser()->guest;
+// Without anything to choose, the form appears with the first favourite, see board.js.
+$search = $filter || $this->hasFavourites || $this->pagination->pagesTotal > 1;
 
 if ($regions = $this->board->getRegions()) {
 	$select['region'] = [Labels::regionName($this->board), ['' => Labels::allRegions($this->board)] + array_combine($regions, $regions)];
@@ -88,8 +91,8 @@ if ($this->places) {
 
 	<?php echo $this->canFollow ? $this->loadTemplate('follow') : ''; ?>
 
-	<?php if ($filter || $select || $this->pagination->pagesTotal > 1) : ?>
-		<form action="<?php echo $this->action; ?>" method="get" class="corkwall-search" role="search">
+	<?php if ($search || $select || $member) : ?>
+		<form action="<?php echo $this->action; ?>" method="get" class="corkwall-search" role="search"<?php echo $search || $select ? '' : ' hidden'; ?>>
 			<?php if (!\Joomla\CMS\Factory::getApplication()->get('sef')) : ?>
 				<input type="hidden" name="option" value="com_corkwall">
 				<input type="hidden" name="view" value="board">
@@ -109,8 +112,9 @@ if ($this->places) {
 					</select>
 				</div>
 			<?php endforeach; ?>
-			<?php if (!$this->getCurrentUser()->guest) : ?>
+			<?php if ($member) : ?>
 				<label class="corkwall-mine"><input type="checkbox" name="mine" value="1" class="form-check-input"<?php echo $this->filters['mine'] ? ' checked' : ''; ?>> <?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MINE')); ?></label>
+				<label class="corkwall-mine"><input type="checkbox" name="favourites" value="1" class="form-check-input"<?php echo $this->filters['favourites'] ? ' checked' : ''; ?>> <?php echo Text::_('COM_CORKWALL_FAVOURITES'); ?></label>
 			<?php endif; ?>
 			<button type="submit" class="btn btn-secondary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 			<?php if ($filter) : ?>
@@ -125,6 +129,9 @@ if ($this->places) {
 	<?php echo $this->loadTemplate($this->board->isWall() ? 'cork' : 'messages'); ?>
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>
+	<?php endif; ?>
+	<?php if ($this->feedUrl !== '') : ?>
+		<p class="corkwall-feed"><a href="<?php echo $this->escape($this->feedUrl); ?>" type="application/rss+xml"><?php echo Text::_('COM_CORKWALL_FEED'); ?></a></p>
 	<?php endif; ?>
 	<?php echo Brand::contact(); ?>
 </div>

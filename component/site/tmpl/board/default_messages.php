@@ -21,6 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>
 			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo $note->featured ? ' is-featured' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
+				<?php $this->note = $note; ?>
 				<div class="corkwall-message-head">
 					<?php if ($note->author) : ?>
 						<?php if ($note->avatar) : ?>
@@ -32,13 +33,13 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 						<?php if ($note->isHidden && $note->showAuthor) : ?><small><?php echo Text::_('COM_CORKWALL_HIDDEN'); ?></small><?php endif; ?>
 					<?php endif; ?>
 					<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
+					<?php echo $this->loadTemplate('favourite'); ?>
 				</div>
 				<?php if (!$note->state) : ?>
 					<strong class="corkwall-status"><?php echo Text::_('COM_CORKWALL_STATE_PENDING'); ?></strong>
 				<?php endif; ?>
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
-				<?php $this->note = $note; ?>
 				<?php echo $this->loadTemplate('title'); ?>
 				<?php echo $this->loadTemplate('text'); ?>
 				<?php echo $this->loadTemplate('contact'); ?>

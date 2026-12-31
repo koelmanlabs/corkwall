@@ -8,6 +8,7 @@
 .corkwall-follow p { margin: 0; }
 .corkwall-mine { align-self: end; padding-block: .4rem; }
 .corkwall-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-block: 1rem; }
+.corkwall-search[hidden] { display: none; }
 .corkwall-search p { flex-basis: 100%; margin: 0; }
 .corkwall-pages { margin-top: 1rem; }
 .corkwall-pages .pagination { flex-wrap: wrap; }
@@ -97,6 +98,11 @@ th > .corkwall-picture { width: 5rem; }
 .corkwall-more[open] summary { display: none; }
 #corkwall-form { scroll-margin-top: 5rem; }
 .corkwall-featured { width: fit-content; margin-bottom: .35rem; padding: 0 .5rem; border-radius: .25rem; background: #f7c325; color: #222; }
-.corkwall-share { margin-top: 1rem; }
+.corkwall-share { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: 1rem; }
+.corkwall-favourite button:not(.btn) { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.corkwall-favourite button:not(.btn):focus-visible { outline: 3px solid #0b57d0; }
+.corkwall-favourite svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; vertical-align: text-bottom; }
+.corkwall-favourite [aria-pressed="true"] svg { fill: #d32f2f; }
+.corkwall-feed { margin-block: 1rem; font-size: .875rem; }
 /* Only on paper, see print.css. */
 .corkwall-address { display: none; }

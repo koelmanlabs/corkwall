@@ -34,9 +34,9 @@ final class Purpose
     /** What these purposes have. ALL has everything. */
     private const FEATURES = [
         self::SIMPLE   => [],
-        self::AREA     => ['topics', 'photos', 'regions', 'events', 'map', 'follow'],
-        self::REQUESTS => ['topics', 'photos', 'respond', 'vacancies', 'details', 'follow'],
-        self::BANK     => ['topics', 'photos', 'contact', 'respond', 'vacancies', 'length', 'details', 'follow'],
+        self::AREA     => ['topics', 'photos', 'regions', 'events', 'map', 'follow', 'feed'],
+        self::REQUESTS => ['topics', 'photos', 'respond', 'vacancies', 'details', 'follow', 'feed'],
+        self::BANK     => ['topics', 'photos', 'contact', 'respond', 'vacancies', 'length', 'details', 'follow', 'feed'],
     ];
 
     /** The columns of a feature, and their values when it is off. */
@@ -57,6 +57,7 @@ final class Purpose
         'length'    => ['max_text' => 500],
         'details'   => ['details' => 0],
         'follow'    => ['follow' => 0],
+        'feed'      => ['feed' => 0],
     ];
 
     public static function of(object $board): string

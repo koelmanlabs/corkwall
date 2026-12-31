@@ -8,8 +8,10 @@
 
 namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
+use Joomla\Registry\Registry;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
@@ -108,6 +110,20 @@ final class Permissions
     public static function follow(User $user, object $board): bool
     {
         return $user->id > 0 && Follows::isOn($board) && self::view($user, $board);
+    }
+
+    /** Members keep notes of others for themselves. They find their own notes with another filter. */
+    public static function favourite(User $user, object $board, object $note): bool
+    {
+        return $user->id > 0 && (int) $note->state === 1 && self::view($user, $board) && !self::owns($user, $note);
+    }
+
+    /** If the board has a feed. Everybody can read a feed, so only a board that guests may see has one. */
+    public static function feed(object $board): bool
+    {
+        return (int) $board->state === 1
+            && (bool) (new Registry($board->params))->get('feed', 0)
+            && \in_array((int) $board->access, array_map('intval', Access::getAuthorisedViewLevels(0)), true);
     }
 
     /** Members tell the moderators about a note of somebody else. Moderators act themselves. */

@@ -62,10 +62,16 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             $follows->addItem($this->createItemFromArray($follow, $follow['board_id']));
         }
 
-        $event->addResult([$domain, $reports, $responses, $follows]);
+        $favourites = $this->createDomain('corkwall_favourites', 'corkwall_favourites_data');
+
+        foreach ($this->getFavourites((int) $user->id) as $favourite) {
+            $favourites->addItem($this->createItemFromArray($favourite, $favourite['note_id']));
+        }
+
+        $event->addResult([$domain, $reports, $responses, $follows, $favourites]);
     }
 
-    /** Deletes the notes, their photos, the reports that the user made, and the boards that the user follows. */
+    /** Deletes the notes, their photos, the reports and favourites of the user, and the boards that the user follows. */
     public function onPrivacyRemoveData(RemoveDataEvent $event): void
     {
         $user = $event->getUser();
@@ -114,6 +120,20 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
             ->from($db->quoteName('#__corkwall_follows'))
             ->where($db->quoteName('user_id') . ' = :user')
             ->order($db->quoteName('board_id'))
+            ->bind(':user', $userId, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadAssocList();
+    }
+
+    /** The notes that the user keeps. Only their IDs, because others wrote them. */
+    private function getFavourites(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['note_id', 'created']))
+            ->from($db->quoteName('#__corkwall_favourites'))
+            ->where($db->quoteName('user_id') . ' = :user')
+            ->order($db->quoteName('note_id'))
             ->bind(':user', $userId, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadAssocList();

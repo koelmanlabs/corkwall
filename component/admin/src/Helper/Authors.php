@@ -16,7 +16,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 /** Notes of an account that goes away. */
 final class Authors
 {
-    /** Deletes the notes of a user and their photos, the reports that the user made, and the boards that the user follows. */
+    /** Deletes the notes of a user and their photos, the reports and favourites of the user, and the boards that the user follows. */
     public static function deleteNotes(DatabaseInterface $db, int $userId): void
     {
         // Notes of guests have user ID 0.
@@ -27,6 +27,7 @@ final class Authors
         (new Reports($db))->deleteForUser($userId);
         (new Responses($db))->deleteForUser($userId);
         (new Follows($db))->deleteForUser($userId);
+        (new Favourites($db))->deleteForUser($userId);
 
         $query = $db->getQuery(true)
             ->select($db->quoteName('id'))

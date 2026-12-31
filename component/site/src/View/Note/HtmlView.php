@@ -58,7 +58,7 @@ class HtmlView extends BoardView
 
         $this->board         = $model->getBoard($boardId);
         $this->isSingle      = true;
-        $this->filters       = array_fill_keys(['search', 'topic', 'region', 'place', 'when', 'mine'], '');
+        $this->filters       = array_fill_keys(['search', 'topic', 'region', 'place', 'when', 'mine', 'favourites'], '');
         $this->places        = $this->board->getPlaces();
         $this->mapType       = $this->board->getMapType();
         $this->note          = $model->getVisibleNote($this->board, $id);

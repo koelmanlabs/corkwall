@@ -24,6 +24,9 @@ class HtmlView extends BaseHtmlView
     /** How many notes are on each board. */
     protected array $numbers = [];
 
+    /** How many favourites the user has on each board. */
+    protected array $favourites = [];
+
     protected string $heading = '';
 
     public function display($tpl = null): void
@@ -32,6 +35,7 @@ class HtmlView extends BaseHtmlView
         $model         = $this->getModel();
         $this->boards  = $model->getBoards();
         $this->numbers = $model->countNotes($this->boards);
+        $this->favourites = $model->countFavourites($this->boards);
 
         $menu   = Factory::getApplication()->getMenu()->getActive();
         $isMenu = $menu && $menu->component === 'com_corkwall' && ($menu->query['view'] ?? '') === 'boards';

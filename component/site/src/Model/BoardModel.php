@@ -18,6 +18,7 @@ use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Favourites;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
@@ -76,7 +77,7 @@ class BoardModel extends FormModel
     /**
      * One page of notes, the newest first. Activities are in the order in which they take place.
      *
-     * @param array $filters Any of search, topic, region, when, place and mine, see HtmlView, and note: the ID of one note.
+     * @param array $filters Any of search, topic, region, when, place, mine and favourites, see HtmlView, and note: the ID of one note.
      */
     public function getNotes(object $board, int $start = 0, array $filters = []): array
     {
@@ -104,6 +105,8 @@ class BoardModel extends FormModel
         $reports     = new Reports($this->getDatabase());
         $open        = Permissions::moderate($user, $board) ? $reports->getOpen($ids) : [];
         $reported    = (int) $board->reports === 1 ? $reports->getReported($ids, (int) $user->id) : [];
+
+        $favourites = (new Favourites($this->getDatabase()))->find($ids, (int) $user->id);
 
         $answered = Responses::isOn($board) ? (new Responses($this->getDatabase()))->getAnswered($ids, (int) $user->id) : [];
 
@@ -141,6 +144,8 @@ class BoardModel extends FormModel
             $note->canRepeat = Permissions::repeat($user, $board, $note);
             $note->canFulfil = Permissions::fulfil($user, $board, $note);
             $note->canFeature = Permissions::feature($user, $board, $note);
+            $note->isFavourite  = \in_array((int) $note->id, $favourites, true);
+            $note->canFavourite = Permissions::favourite($user, $board, $note);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);
@@ -760,8 +765,8 @@ class BoardModel extends FormModel
     /** Moderators also see the notes that wait for approval, and authors their own. */
     private function visibleNotes(object $board, array $filters = []): DatabaseQuery
     {
-        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place, 'mine' => $mine, 'note' => $note]
-            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => '', 'mine' => '', 'note' => 0];
+        ['search' => $search, 'topic' => $topic, 'region' => $region, 'when' => $when, 'place' => $place, 'mine' => $mine, 'favourites' => $favourites, 'note' => $note]
+            = $filters + ['search' => '', 'topic' => '', 'region' => '', 'when' => '', 'place' => '', 'mine' => '', 'favourites' => '', 'note' => 0];
 
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
@@ -786,6 +791,10 @@ class BoardModel extends FormModel
             // Notes of guests have user ID 0, and are nobody's.
             $author = (int) $user->id ?: -1;
             $query->where($db->quoteName('a.created_by') . ' = :mine')->bind(':mine', $author, ParameterType::INTEGER);
+        }
+
+        if ($favourites !== '') {
+            $query->where($db->quoteName('a.id') . ' IN (' . Favourites::ofUser($db, (int) $user->id) . ')');
         }
 
         if ($search !== '') {
