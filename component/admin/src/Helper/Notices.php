@@ -86,13 +86,7 @@ final class Notices
             return;
         }
 
-        $title = Mailer::line(Uddeim::noteTitle($note));
-
-        Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_RELAY_SUBJECT'), $title), implode("\n\n", [
-            \sprintf($language->_('COM_CORKWALL_MAIL_RELAY'), $title, Mailer::line($board->title)),
-            $language->_('COM_CORKWALL_MAIL_RELAY_NAME'),
-            Uri::root() . Labels::pageLink($note),
-        ]));
+        Mailer::send('relay', $user, $language, ['title' => Uddeim::noteTitle($note), 'board' => $board->title], ['link' => Uri::root() . Labels::pageLink($note)]);
     }
 
     /** An author who posts very many notes must not fill the inbox of a contact person. */
@@ -163,7 +157,7 @@ final class Notices
                 $language->_('COM_CORKWALL_NOTICE_WAITING'),
                 Uddeim::plain($board->title),
                 $this->link($note)
-            ), $this->stillWaits(...), fn () => $this->mailModerators($board, $note, 'WAITING', $this->countWaiting(...)));
+            ), $this->stillWaits(...), fn () => $this->mailModerators($board, $note, 'waiting', $this->countWaiting(...)));
         }
     }
 
@@ -176,7 +170,7 @@ final class Notices
                 Uddeim::plain($name),
                 Uddeim::plain($board->title),
                 $this->link($note)
-            ), $this->stillReported(...), fn () => $this->mailModerators($board, $note, 'REPORTED', $this->countReported(...)));
+            ), $this->stillReported(...), fn () => $this->mailModerators($board, $note, 'reported', $this->countReported(...)));
         }
     }
 
@@ -220,22 +214,17 @@ final class Notices
      *
      * @param \Closure $count Counts the notes on a board that need a moderator, and came since a date.
      */
-    private function mailModerators(object $board, object $note, string $key, \Closure $count): void
+    private function mailModerators(object $board, object $note, string $type, \Closure $count): void
     {
         if ($count((int) $board->id, (int) $note->id, Factory::getDate('-1 day')->toSql())) {
             return;
         }
 
         $userId = (int) Factory::getApplication()->getIdentity()?->id;
-        $title  = Mailer::line($board->title);
+        $words  = ['title' => Uddeim::noteTitle($note), 'board' => $board->title];
 
         foreach (\array_slice(array_filter($this->getModerators($board), static fn (User $user): bool => $user->email && (int) $user->id !== $userId), 0, self::MAX_MAILS) as $user) {
-            $language = $this->getLanguage($user);
-            Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_' . $key . '_SUBJECT'), $title), implode("\n\n", [
-                \sprintf($language->_('COM_CORKWALL_MAIL_' . $key), Mailer::line(Uddeim::noteTitle($note)), $title),
-                Uri::root() . Labels::pageLink($note),
-                $language->_('COM_CORKWALL_MAIL_MODERATOR_HINT'),
-            ]));
+            Mailer::send($type, $user, $this->getLanguage($user), $words, ['link' => Uri::root() . Labels::pageLink($note)]);
         }
     }
 
@@ -366,8 +355,12 @@ final class Notices
     /** The language of the receiver, not of the user who does something. */
     public function getLanguage(?User $user): Language
     {
-        $tag = ($user?->getParam('language') ?: '') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+        return self::language(($user?->getParam('language') ?: '') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB'));
+    }
 
+    /** A language with the texts of the site, also in the administrator. */
+    public static function language(string $tag): Language
+    {
         if (!isset(self::$languages[$tag])) {
             self::$languages[$tag] = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
             self::$languages[$tag]->load('com_corkwall', JPATH_SITE . '/components/com_corkwall');

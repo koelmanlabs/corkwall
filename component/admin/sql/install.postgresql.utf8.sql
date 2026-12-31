@@ -95,3 +95,13 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_follows" (
   PRIMARY KEY ("board_id", "user_id")
 );
 CREATE INDEX "#__corkwall_follows_idx_user" ON "#__corkwall_follows" ("user_id");
+
+CREATE TABLE IF NOT EXISTS "#__corkwall_mails" (
+  "type" varchar(20) NOT NULL,
+  "language" varchar(7) NOT NULL,
+  "subject" varchar(255) DEFAULT NULL,
+  "intro" text DEFAULT NULL,
+  "outro" text DEFAULT NULL,
+  "button" varchar(100) DEFAULT NULL,
+  PRIMARY KEY ("type", "language")
+);

@@ -106,22 +106,19 @@ final class Responses
     private function mail(object $board, object $note, User $sender, User $receiver, string $message): bool
     {
         $language = (new Notices($this->db))->getLanguage($receiver);
-        $name     = Mailer::line(Reports::nameField() === 'u.username' ? $sender->username : $sender->name);
-        $title    = Mailer::line(Uddeim::noteTitle($note));
-        $way      = match ($note->contact) {
-            Contact::RELAY     => 'RELAY',
-            Contact::ANONYMOUS => 'ANONYMOUS',
-            default            => 'AUTHOR',
+        $name     = Mailer::nameOf($sender);
+        $type     = match ($note->contact) {
+            Contact::RELAY     => 'middle',
+            Contact::ANONYMOUS => 'anonymous',
+            default            => 'response',
         };
-        $text = implode("\n\n", [
-            \sprintf($language->_('COM_CORKWALL_MAIL_INTRO_' . ($way === 'RELAY' ? 'RELAY' : 'AUTHOR')), $name, $title, Mailer::line($board->title)),
-            '> ' . str_replace("\n", "\n> ", $message),
-            \sprintf($language->_('COM_CORKWALL_MAIL_ANSWER_' . $way), $name, $sender->email),
-            Uri::root() . Uddeim::getNoteLink($note),
-        ]);
+        $words = ['user' => $name, 'email' => $sender->email, 'title' => Uddeim::noteTitle($note), 'board' => $board->title];
 
         // An automatic answer, such as one for a holiday, must not tell the sender who an anonymous author is. It goes to the site.
-        return Mailer::send($receiver, \sprintf($language->_('COM_CORKWALL_MAIL_SUBJECT'), $title), $text, $way === 'ANONYMOUS' ? null : $sender, $name);
+        return Mailer::send($type, $receiver, $language, $words, [
+            'message' => $message,
+            'link'    => Uri::root() . Uddeim::getNoteLink($note),
+        ], $type === 'anonymous' ? null : $sender, $name);
     }
 
     /** The message as the user typed it, without control characters, or an empty string. */

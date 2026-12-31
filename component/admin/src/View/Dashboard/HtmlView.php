@@ -16,6 +16,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Event\Event;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\MailTexts;
 
 \defined('_JEXEC') or die;
 
@@ -162,6 +163,12 @@ class HtmlView extends BaseHtmlView
 
         if ($this->mayConfigure()) {
             $this->pages[] = [
+                'icon'  => 'icon-envelope',
+                'title' => Text::_('COM_CORKWALL_MENU_MAILS'),
+                'text'  => Text::_('COM_CORKWALL_DASHBOARD_MAILS_DESC'),
+                'link'  => 'index.php?option=com_corkwall&view=mails',
+            ];
+            $this->pages[] = [
                 'icon'  => 'icon-cog',
                 'title' => Text::_('JOPTIONS'),
                 'text'  => Text::_('COM_CORKWALL_DASHBOARD_OPTIONS_DESC'),
@@ -172,8 +179,6 @@ class HtmlView extends BaseHtmlView
 
     private function mayConfigure(): bool
     {
-        $user = $this->getCurrentUser();
-
-        return $user->authorise('core.admin', 'com_corkwall') || $user->authorise('core.options', 'com_corkwall');
+        return MailTexts::mayEdit($this->getCurrentUser());
     }
 }

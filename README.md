@@ -57,6 +57,18 @@ The example is a separate plugin, so CorkWall itself has no example data. Instal
 - The list of boards and the module have the same style. A board with the template **Own style** can take its colors from it too: **Colors of the board > From the house style**.
 - The header, menu and footer of your site belong to your Joomla template. Set their colors there.
 
+## Emails
+
+CorkWall sends an email when a member responds to a note, when there are new notes on a board that a member follows, and, without uddeIM, to moderators and contact people. **Components > CorkWall > Emails** shows them all, with an example that changes while you type.
+
+- Change the subject, the texts and the button, for each language of your site. The buttons below the form insert words such as `%title%`, the title of the note. What you do not change keeps the standard text, also after an update.
+- The logo, name, colors, font, corners and contact details come from the **House style**. Without a house style, an email has the name of the site and quiet colors.
+- The logo is in the email itself, so it also shows if the mail program does not load pictures. Use PNG, JPEG, GIF or WebP. Mail programs do not show SVG, so with an SVG the email has the name instead. A large logo is made smaller.
+- Every email also has a version in plain text. To send only that, turn off **Options > Notices > Emails with layout**.
+- **Send me an example** sends the email on the page to yourself.
+- What the texts cannot change: an email to an anonymous author has no address to answer to, and an email about new notes always has the link to stop.
+- The page is for users who may change the options of CorkWall.
+
 ### Template overrides
 
 Copy a file to the folder `html` of your template and change the copy. An update of CorkWall does not touch it, so compare it with the new original after an update.
@@ -67,6 +79,7 @@ Copy a file to the folder `html` of your template and change the copy. An update
 | `components/com_corkwall/tmpl/boards/` | `com_corkwall/boards/` |
 | `components/com_corkwall/layouts/corkwall/header.php` | `layouts/com_corkwall/corkwall/header.php` |
 | `components/com_corkwall/layouts/corkwall/contact.php` | `layouts/com_corkwall/corkwall/contact.php` |
+| `components/com_corkwall/layouts/corkwall/mail.php` | `layouts/com_corkwall/corkwall/mail.php` |
 | `modules/mod_corkwall/tmpl/default.php` | `mod_corkwall/default.php` |
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.

@@ -31,6 +31,13 @@ final class Brand
     /** The corners of cards and pictures, and of buttons and fields. */
     private const CORNERS = ['square' => ['0', '0'], 'round' => ['1rem', '1.5rem']];
 
+    /** The largest size of the logo in a mail, in pixels. */
+    private const LOGO_WIDTH = 240;
+
+    private const LOGO_HEIGHT = 80;
+
+    private const MAX_LOGO_PIXELS = 25_000_000;
+
     public static function isOn(): bool
     {
         return (bool) self::params()->get('brand', 0);
@@ -96,15 +103,94 @@ final class Brand
     /** How to reach the organisation, for below a board. */
     public static function contact(): string
     {
-        $url  = self::text('brand_url');
-        $data = [
+        $data = self::contactData();
+
+        return self::isOn() && implode('', $data) !== '' ? self::render('contact', $data + ['name' => self::text('brand_name')]) : '';
+    }
+
+    /** @return array{text: string, phone: string, email: string, url: string} */
+    private static function contactData(): array
+    {
+        $url = self::text('brand_url');
+
+        return [
             'text'  => self::text('brand_text'),
             'phone' => self::text('brand_phone'),
             'email' => filter_var(self::text('brand_email'), FILTER_VALIDATE_EMAIL) ?: '',
             'url'   => preg_match('#\Ahttps?://#i', $url) ? $url : '',
         ];
+    }
 
-        return self::isOn() && implode('', $data) !== '' ? self::render('contact', $data + ['name' => self::text('brand_name')]) : '';
+    /** The house style for a mail, where a style sheet does not work. Without a house style: the name of the site and quiet colors. */
+    public static function forMail(): array
+    {
+        $isOn   = self::isOn();
+        $main   = $isOn ? self::mainColor() : self::MAIN;
+        $square = $isOn && self::choice('brand_corners') === 'square';
+
+        return [
+            'name'     => ($isOn ? self::text('brand_name') : '') ?: (string) Factory::getApplication()->get('sitename'),
+            // Without a logo, the name is always there: a mail has no other header.
+            'showName' => !$isOn || self::choice('brand_show', 'both') !== 'logo',
+            'main'     => $main,
+            'onMain'   => self::textOn($main),
+            'font'     => ($isOn ? self::FONTS[self::choice('brand_font')] ?? '' : '') ?: self::FONTS['sans'],
+            'card'     => $square ? '0' : '10px',
+            'button'   => $square ? '0' : '6px',
+            'contact'  => $isOn ? self::contactData() : [],
+        ];
+    }
+
+    /**
+     * The logo to put in a mail itself, because many mail programs do not load pictures from a site. It is at most twice as large as
+     * shown, so that it is sharp and the mail stays small.
+     *
+     * @return ?array{data: string, type: string, extension: string, width: int, height: int} Null without a logo that mail programs can show.
+     */
+    public static function logoForMail(): ?array
+    {
+        static $logos = [];
+
+        $logo = self::isOn() ? self::logo() : '';
+
+        return $logos[$logo] ??= $logo === '' ? null : self::readLogo($logo);
+    }
+
+    private static function readLogo(string $logo): ?array
+    {
+        $root = (string) realpath(JPATH_ROOT);
+        $file = (string) realpath(JPATH_ROOT . '/' . urldecode($logo));
+        $size = str_starts_with($file, $root . DIRECTORY_SEPARATOR) && is_file($file) ? @getimagesize($file) : false;
+
+        // An SVG has no size here, and mail programs do not show it. A very large picture takes too much memory.
+        if (!$size || $size[0] < 1 || $size[1] < 1 || $size[0] * $size[1] > self::MAX_LOGO_PIXELS) {
+            return null;
+        }
+
+        [$width, $height, $type] = $size;
+        $scale  = min(1, self::LOGO_WIDTH / $width, self::LOGO_HEIGHT / $height);
+        $result = ['width' => max(1, (int) round($width * $scale)), 'height' => max(1, (int) round($height * $scale))];
+        $ready  = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_GIF => 'gif'][$type] ?? null;
+
+        if ($ready && $width <= 2 * self::LOGO_WIDTH && $height <= 2 * self::LOGO_HEIGHT) {
+            return $result + ['data' => (string) file_get_contents($file), 'type' => $size['mime'], 'extension' => $ready];
+        }
+
+        $source = \function_exists('imagecreatefromstring') ? @imagecreatefromstring((string) file_get_contents($file)) : false;
+
+        if (!$source) {
+            return null;
+        }
+
+        $large  = min(1, 2 * $scale);
+        $target = imagecreatetruecolor(max(1, (int) round($width * $large)), max(1, (int) round($height * $large)));
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, imagesx($target), imagesy($target), $width, $height);
+        ob_start();
+        imagepng($target);
+
+        return $result + ['data' => (string) ob_get_clean(), 'type' => 'image/png', 'extension' => 'png'];
     }
 
     private static function render(string $layout, array $data): string
