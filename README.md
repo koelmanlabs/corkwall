@@ -57,9 +57,9 @@ The example is a separate plugin, so CorkWall itself has no example data. Instal
 - The list of boards and the module have the same style. A board with the template **Own style** can take its colors from it too: **Colors of the board > From the house style**.
 - The header, menu and footer of your site belong to your Joomla template. Set their colors there.
 
-## Emails
+## Mail templates
 
-CorkWall sends an email when a member responds to a note, when there are new notes on a board that a member follows, and, without uddeIM, to moderators and contact people. **Components > CorkWall > Emails** shows them all, with an example that changes while you type.
+CorkWall sends an email when a member responds to a note, when there are new notes on a board that a member follows, and, without uddeIM, to moderators and contact people. **Components > CorkWall > Mail templates** shows them all, with an example that changes while you type.
 
 - Change the subject, the texts and the button, for each language of your site. The buttons below the form insert words such as `%title%`, the title of the note. What you do not change keeps the standard text, also after an update.
 - The logo, name, colors, font, corners and contact details come from the **House style**. Without a house style, an email has the name of the site and quiet colors.

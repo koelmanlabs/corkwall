@@ -16,7 +16,7 @@ use Joomla\Database\DatabaseInterface;
 \defined('_JEXEC') or die;
 
 /**
- * The texts of the mails, for each language. The database only has what an administrator changed on the page "E-mails".
+ * The texts of the mails, for each language. The database only has what an administrator changed on the page "Mail templates".
  * The others come from the language files: COM_CORKWALL_MAIL_<TYPE>_<FIELD>.
  */
 final class MailTexts

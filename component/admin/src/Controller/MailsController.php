@@ -21,7 +21,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 
 \defined('_JEXEC') or die;
 
-/** The page "E-mails": the texts, an example on the page, and a test mail. */
+/** The page "Mail templates": the texts, an example on the page, and a test mail. */
 class MailsController extends BaseController
 {
     public function save(): void
