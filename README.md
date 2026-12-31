@@ -34,7 +34,7 @@ Notes that expire are no longer on the board, but stay in the database. With **D
 
 A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in. On a public board, guests get a link to log in, which brings them back to the form for a new note.
 
-Notes show the real name of the author. Choose the user name in the options if you prefer that.
+Notes show the user name of the author. Choose the real name in the options if you prefer that. A site that already had CorkWall before 1.10.1 keeps what it shows.
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 

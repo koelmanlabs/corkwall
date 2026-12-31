@@ -17,6 +17,7 @@ use Joomla\CMS\Table\Asset;
 use Joomla\Component\Finder\Administrator\Indexer\Indexer;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\Folder;
+use Joomla\Registry\Registry;
 
 class com_corkwallInstallerScript extends InstallerScript
 {
@@ -58,6 +59,10 @@ class com_corkwallInstallerScript extends InstallerScript
     /** On a new installation, members may post notes and delete their own. */
     public function postflight(string $type, InstallerAdapter $adapter): void
     {
+        if ($type !== 'uninstall') {
+            $this->keepName($type === 'update' ? 'name' : 'username');
+        }
+
         if ($type === 'update') {
             $this->removeFiles();
         }
@@ -78,5 +83,27 @@ class com_corkwallInstallerScript extends InstallerScript
             $asset->rules = (string) $rules;
             $asset->store();
         }
+    }
+
+    /**
+     * Before 1.10.1, a site where nobody saved the options showed real names. It keeps doing that. A new site stores its
+     * choice too, so the next update does not take it for an old one.
+     */
+    private function keepName(string $name): void
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $where = [$db->quoteName('type') . ' = ' . $db->quote('component'), $db->quoteName('element') . ' = ' . $db->quote('com_corkwall')];
+        $query = $db->getQuery(true)->select($db->quoteName('params'))->from($db->quoteName('#__extensions'))->where($where);
+
+        $params = new Registry($db->setQuery($query)->loadResult());
+
+        if ($params->exists('author_name')) {
+            return;
+        }
+
+        $params->set('author_name', $name);
+        $value = (string) $params;
+        $query = $db->getQuery(true)->update($db->quoteName('#__extensions'))->set($db->quoteName('params') . ' = :params')->where($where)->bind(':params', $value);
+        $db->setQuery($query)->execute();
     }
 }

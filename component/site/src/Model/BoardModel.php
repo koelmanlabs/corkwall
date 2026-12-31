@@ -82,10 +82,9 @@ class BoardModel extends FormModel
     {
         $db    = $this->getDatabase();
         $user  = $this->getCurrentUser();
-        $name  = ComponentHelper::getParams('com_corkwall')->get('author_name') === 'username' ? 'u.username' : 'u.name';
         $query = $this->visibleNotes($board, $filters)
             ->select('a.*')
-            ->select($db->quoteName($name, 'user_name'))
+            ->select($db->quoteName(Reports::nameField(), 'user_name'))
             ->select('CASE WHEN ' . $db->quoteName('u.block') . ' = 0 THEN 1 ELSE 0 END AS ' . $db->quoteName('user_active'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
             ->order($this->getOrder($board));
