@@ -27,7 +27,7 @@ class NoteModel extends AdminModel
     protected $text_prefix = 'COM_CORKWALL';
 
     /** Only a user who may approve notes on the board decides about these. */
-    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name', 'contact', 'phone'];
+    private const MODERATOR_FIELDS = ['state', 'publish_down', 'created_by', 'author_name', 'contact', 'relay', 'phone'];
 
     public function getForm($data = [], $loadData = true)
     {
@@ -59,8 +59,9 @@ class NoteModel extends AdminModel
 
             // A note with another choice keeps the fields, also if the board no longer offers it.
             if (Contact::offered($board) === [Contact::NAME] && \in_array((string) $current->contact, ['', Contact::NAME], true)) {
-                array_map([$form, 'removeField'], ['contact', 'phone']);
+                array_map([$form, 'removeField'], ['contact', 'relay', 'phone']);
             } else {
+                Contact::addRelays($form, $board);
                 $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
             }
 
@@ -177,6 +178,11 @@ class NoteModel extends AdminModel
         $place          = $data['place'] ?? $current->place;
         $marker         = $data['marker'] ?? $current->marker;
         $data['marker'] = \is_string($place) && \is_string($marker) && !isset($board->getPlaces()[$place]) ? $board->cleanMarker($marker) : '';
+
+        // Another board has other contact people.
+        if (!\is_string($data['relay'] ?? $current->relay) || !isset(Contact::relays($board)[$data['relay'] ?? $current->relay])) {
+            $data['relay'] = '';
+        }
 
         return $this->followEvent($data, $current, $board);
     }

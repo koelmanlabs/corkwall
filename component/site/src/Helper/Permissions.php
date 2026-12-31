@@ -53,7 +53,7 @@ final class Permissions
     {
         return self::owns($user, $note)
             || self::moderate($user, $board)
-            || ($user->id > 0 && $note->contact === Contact::RELAY && Contact::relayUser($board) === (int) $user->id);
+            || ($user->id > 0 && (Contact::relayOf($board, $note)['user'] ?? 0) === (int) $user->id);
     }
 
     /** Members tell the moderators about a note of somebody else. Moderators act themselves. */

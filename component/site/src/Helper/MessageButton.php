@@ -9,9 +9,10 @@
 namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\User;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use Joomla\CMS\User\UserFactoryInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Uddeim;
 
 \defined('_JEXEC') or die;
@@ -33,6 +34,13 @@ final class MessageButton
         }
     }
 
+    private function isActive(int $id): bool
+    {
+        $user = $id && $this->api ? Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id) : null;
+
+        return $user && $user->id && !$user->block;
+    }
+
     /** Address and other attributes of the link, safe for HTML, or null when there is no button. */
     public function getAttributes(object $note): ?string
     {
@@ -40,7 +48,7 @@ final class MessageButton
         if ($note->showAuthor) {
             $receiver = $note->user_active ? (int) $note->created_by : 0;
         } else {
-            $receiver = $note->relay === '' ? 0 : Contact::relayUser($this->board);
+            $receiver = $this->isActive($note->relayUser) ? $note->relayUser : 0;
         }
 
         if (!$this->api || !$receiver || !$note->state || $receiver === (int) $this->user->id) {

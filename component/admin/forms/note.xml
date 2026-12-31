@@ -41,6 +41,9 @@
 			<option value="relay">COM_CORKWALL_CONTACT_RELAY</option>
 			<option value="phone">COM_CORKWALL_CONTACT_PHONE</option>
 		</field>
+		<field name="relay" type="list" label="COM_CORKWALL_FIELD_RELAY" validate="options" showon="contact:relay">
+			<option value="">COM_CORKWALL_CHOOSE</option>
+		</field>
 		<field name="phone" type="tel" label="COM_CORKWALL_FIELD_PHONE" maxlength="30" filter="string" showon="contact:phone" />
 		<field name="author_name" type="text" label="COM_CORKWALL_FIELD_AUTHOR_NAME" description="COM_CORKWALL_FIELD_AUTHOR_NAME_DESC" maxlength="100" filter="string" />
 	</fieldset>

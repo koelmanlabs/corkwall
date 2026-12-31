@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "pos_y" smallint DEFAULT 0 NOT NULL,
   "author_name" varchar(100) DEFAULT '' NOT NULL,
   "contact" varchar(20) DEFAULT 'name' NOT NULL,
+  "relay" varchar(20) DEFAULT '' NOT NULL,
   "phone" varchar(30) DEFAULT '' NOT NULL,
   "photo" varchar(32) DEFAULT '' NOT NULL,
   "created" timestamp without time zone NOT NULL,

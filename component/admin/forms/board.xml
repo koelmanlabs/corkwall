@@ -102,8 +102,13 @@
 				<option value="relay">COM_CORKWALL_CONTACT_RELAY</option>
 				<option value="phone">COM_CORKWALL_CONTACT_PHONE</option>
 			</field>
-			<field name="contact_name" type="text" label="COM_CORKWALL_FIELD_CONTACT_NAME" description="COM_CORKWALL_FIELD_CONTACT_NAME_DESC" maxlength="60" filter="string" showon="contacts:relay" />
-			<field name="contact_user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" showon="contacts:relay" />
+			<field name="relays" type="subform" multiple="true" layout="joomla.form.field.subform.repeatable" label="COM_CORKWALL_FIELD_RELAYS" description="COM_CORKWALL_FIELD_RELAYS_DESC" max="50" showon="contacts:relay">
+				<form>
+					<field name="id" type="hidden" filter="cmd" />
+					<field name="name" type="text" label="COM_CORKWALL_FIELD_CONTACT_NAME" description="COM_CORKWALL_FIELD_CONTACT_NAME_DESC" maxlength="60" filter="string" />
+					<field name="user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" />
+				</form>
+			</field>
 		</fields>
 		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" default="0" filter="integer">
 			<option value="0">JNO</option>

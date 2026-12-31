@@ -66,7 +66,7 @@ In the settings of a board, choose what authors can select for each note under *
 
 - **With the name**: as before, with the link **Send a message** if uddeIM is there.
 - **Anonymous**: readers see no name, photo, profile or message link.
-- **Anonymous, through a contact person**: the note also says whom to ask, such as the community centre. You enter this text. Also choose the account of the contact person: this user then sees who wrote the note, and with uddeIM 6 receives the messages of readers.
+- **Anonymous, through a contact person**: the note also says whom to ask, such as the community centre or a volunteer coordinator. You add one or more contact people for each board; with more than one, the author chooses. Also choose the account of a contact person: this user then sees who wrote the notes that go through them, and with uddeIM 6 receives the messages of readers.
 - **With a phone number**: users who are logged in see the number. Guests and search engines do not.
 
 Who sees what:
@@ -75,6 +75,7 @@ Who sees what:
 - An anonymous note stays anonymous if you turn this choice off later. A phone number is no longer shown then.
 - An anonymous note has no marker of the author on the map, because that could point to a home. It can have a place that the administrator pinned.
 - Anonymous notes are not in the Community Builder profile of the author, except for the author.
+- A contact person only sees the names on their own notes. If you remove somebody, those notes stay anonymous and no longer say whom to ask.
 - Guests can only choose their name or anonymous.
 - A phone number stays in the database with an expired note until the note is deleted, see **Delete expired notes after (days)**.
 

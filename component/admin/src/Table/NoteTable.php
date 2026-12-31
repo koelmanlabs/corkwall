@@ -88,7 +88,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name', 'contact', 'phone'] as $field) {
+        foreach (['text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name', 'contact', 'relay', 'phone'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -131,6 +131,8 @@ class NoteTable extends Table
         if (!\in_array($this->contact, Contact::ALL, true)) {
             $this->contact = Contact::ANONYMOUS;
         }
+
+        $this->relay = $this->contact === Contact::RELAY ? mb_substr((string) $this->relay, 0, 20) : '';
 
         // A marker can point to a home, and so to the author.
         if (Contact::isHidden($this)) {

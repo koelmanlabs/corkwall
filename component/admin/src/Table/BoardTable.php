@@ -220,9 +220,7 @@ class BoardTable extends Table
             throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_TITLE'));
         }
 
-        if (Contact::relayName($this) === '' && \in_array(Contact::RELAY, (array) (new Registry((string) $this->params))->get('contacts', []), true)) {
-            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_CONTACT_NAME'));
-        }
+        $this->checkRelays();
 
         if (!$this->created) {
             $this->created = Factory::getDate()->toSql();
@@ -249,6 +247,22 @@ class BoardTable extends Table
         $this->per_page = max(4, min(60, (int) $this->per_page ?: 24));
 
         return parent::check();
+    }
+
+    /** Gives new contact people an ID. */
+    private function checkRelays(): void
+    {
+        $params = new Registry($this->params);
+        $relays = Contact::relays($this);
+
+        if (!$relays && \in_array(Contact::RELAY, (array) $params->get('contacts', []), true)) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_CONTACT_NAME'));
+        }
+
+        $params->set('relays', array_map(static fn ($id, array $relay): array => ['id' => (string) $id] + $relay, array_keys($relays), $relays));
+        $params->remove('contact_name');
+        $params->remove('contact_user');
+        $this->params = $params->toString();
     }
 
     /** The notes of a board go with it. */

@@ -110,7 +110,9 @@ class BoardModel extends FormModel
                 $note->user_name = $note->author_name = '';
             }
 
-            $note->relay = $hasRelay && $note->contact === Contact::RELAY ? Contact::relayName($board) : '';
+            $relay           = $hasRelay ? Contact::relayOf($board, $note) : null;
+            $note->relayName = $relay['name'] ?? '';
+            $note->relayUser = $relay['user'] ?? 0;
             // Only for members, so search engines do not find the number.
             $note->isPhoneSecret = $hasPhone && $note->phone !== '' && !$user->id;
             $note->phone         = $hasPhone && $user->id ? $note->phone : '';
@@ -233,10 +235,24 @@ class BoardModel extends FormModel
             'author_name'  => $user->id ? '' : $data['author_name'],
             'contact'      => $data['contact'] ?? Contact::choices($board, $user)[0],
             'phone'        => $data['phone'] ?? '',
+            'relay'        => $data['relay'] ?? '',
             'created_by'   => (int) $user->id,
             'state'        => $visible ? 1 : 0,
             'photo'        => $photo,
         ];
+
+        if ($values['contact'] === Contact::RELAY) {
+            $relays = Contact::relays($board);
+
+            // With one contact person, the form does not ask who it is.
+            if ($values['relay'] === '' && \count($relays) === 1) {
+                $values['relay'] = (string) array_key_first($relays);
+            }
+
+            if (!isset($relays[$values['relay']])) {
+                throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_RELAY'));
+            }
+        }
 
         try {
             $db->transactionStart();
@@ -316,7 +332,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.phone', 'a.photo']))
+            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.relay', 'a.phone', 'a.photo']))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -324,7 +340,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->marker, $note->color, $note->shape, $note->author_name, $note->contact, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->marker, $new->color, $new->shape, $new->author_name, $new->contact, $new->phone]
+                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->marker, $note->color, $note->shape, $note->author_name, $note->contact, $note->relay, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->marker, $new->color, $new->shape, $new->author_name, $new->contact, $new->relay, $new->phone]
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -433,6 +449,12 @@ class BoardModel extends FormModel
 
         if ($choices === [Contact::NAME]) {
             $form->removeField('contact');
+        }
+
+        if (\in_array(Contact::RELAY, $choices, true) && \count(Contact::relays($board)) > 1) {
+            Contact::addRelays($form, $board);
+        } else {
+            $form->removeField('relay');
         }
 
         if (!\in_array(Contact::PHONE, $choices, true)) {

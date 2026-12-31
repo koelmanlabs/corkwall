@@ -8,6 +8,7 @@
 
 namespace KoelmanLabs\Component\Corkwall\Administrator\Helper;
 
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Registry\Registry;
@@ -21,7 +22,7 @@ final class Contact
 
     public const ANONYMOUS = 'anonymous';
 
-    /** Somebody else, whom the administrator names, answers for the author. */
+    /** Somebody else answers for the author. The administrator names these people, and the author chooses one. */
     public const RELAY = 'relay';
 
     public const PHONE = 'phone';
@@ -34,10 +35,10 @@ final class Contact
     /** The ways that this board offers. Never empty. */
     public static function offered(object $board): array
     {
-        $params  = new Registry((string) $board->params);
+        $params  = new Registry($board->params);
         $offered = array_values(array_intersect(self::ALL, (array) $params->get('contacts', [])));
 
-        if (self::relayName($board) === '') {
+        if (!self::relays($board)) {
             $offered = array_values(array_diff($offered, [self::RELAY]));
         }
 
@@ -69,15 +70,49 @@ final class Contact
         return \in_array($note->contact, [self::ANONYMOUS, self::RELAY], true);
     }
 
-    public static function relayName(object $board): string
+    /**
+     * The contact people of a board. The keys are IDs that stay the same when the administrator changes the text or the order.
+     *
+     * @return array<string, array{name: string, user: int}>
+     */
+    public static function relays(object $board): array
     {
-        return trim((string) (new Registry((string) $board->params))->get('contact_name', ''));
+        $params = new Registry($board->params);
+        $rows   = $params->get('relays');
+        $relays = [];
+
+        // 1.7.0-beta1 and beta2 had one contact person. 1.7.1.sql gives its notes this ID.
+        if ($rows === null) {
+            $rows = [['id' => 'first', 'name' => $params->get('contact_name', ''), 'user' => $params->get('contact_user', 0)]];
+        }
+
+        foreach ((array) $rows as $row) {
+            $row  = (array) $row;
+            $name = \is_string($row['name'] ?? null) ? trim($row['name']) : '';
+            $id   = \is_string($row['id'] ?? null) ? $row['id'] : '';
+
+            if ($name !== '') {
+                // An ID is never used again: old notes must not show their author to somebody new.
+                $id          = preg_match('/\A[a-z0-9]{1,20}\z/', $id) && !isset($relays[$id]) ? $id : bin2hex(random_bytes(6));
+                $relays[$id] = ['name' => $name, 'user' => (int) ($row['user'] ?? 0)];
+            }
+        }
+
+        return $relays;
     }
 
-    /** The user who receives messages for the authors, or 0. */
-    public static function relayUser(object $board): int
+    /** Who answers for the author of this note, or null. */
+    public static function relayOf(object $board, object $note): ?array
     {
-        return (int) (new Registry((string) $board->params))->get('contact_user', 0);
+        return $note->contact === self::RELAY ? self::relays($board)[$note->relay] ?? null : null;
+    }
+
+    /** The contact people of the board, as options in the form of a note. */
+    public static function addRelays(Form $form, object $board): void
+    {
+        foreach (self::relays($board) as $id => $relay) {
+            $form->getField('relay')->addOption($relay['name'], ['value' => (string) $id]);
+        }
     }
 
     /** The label of a way, as plain text. */
@@ -85,7 +120,8 @@ final class Contact
     {
         return match ($way) {
             self::ANONYMOUS => Text::_('COM_CORKWALL_CONTACT_ANONYMOUS'),
-            self::RELAY     => Text::sprintf('COM_CORKWALL_CONTACT_VIA', self::relayName($board)),
+            self::RELAY     => \count($relays = self::relays($board)) === 1
+                ? Text::sprintf('COM_CORKWALL_CONTACT_VIA', reset($relays)['name']) : Text::_('COM_CORKWALL_CONTACT_RELAY'),
             self::PHONE     => Text::_('COM_CORKWALL_CONTACT_PHONE'),
             default         => Text::_((int) $board->show_author ? 'COM_CORKWALL_CONTACT_NAME' : 'COM_CORKWALL_CONTACT_NONE'),
         };
