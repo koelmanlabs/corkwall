@@ -1,5 +1,5 @@
 ALTER TABLE `#__corkwall_notes` ADD COLUMN `posted` datetime;
-UPDATE `#__corkwall_notes` SET `posted` = `created` WHERE `state` = 1;
+UPDATE `#__corkwall_notes` SET `posted` = `created` WHERE `state` <> 0;
 CREATE TABLE IF NOT EXISTS `#__corkwall_follows` (
   `board_id` int unsigned NOT NULL,
   `user_id` int unsigned NOT NULL,
