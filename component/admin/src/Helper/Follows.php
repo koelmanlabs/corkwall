@@ -187,29 +187,23 @@ final class Follows
     private function mail(User $user, array $parts): bool
     {
         $language = (new Notices($this->db))->getLanguage($user);
-        $titles   = array_map(static fn (array $part): string => Mailer::line($part[0]->title), $parts);
-        $text     = [];
+        $boards   = [];
         $stop     = [];
 
-        foreach ($parts as $i => [$board, $notes, $total]) {
-            $url    = Uri::root() . 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id;
-            $text[] = $titles[$i] . "\n" . str_repeat('-', min(60, mb_strlen($titles[$i])));
-
-            foreach ($notes as $note) {
-                $text[] = $this->describe($note, $board, $language) . "\n" . Uri::root() . Labels::pageLink($note);
-            }
-
-            if ($total > \count($notes)) {
-                $text[] = \sprintf($language->_('COM_CORKWALL_MAIL_FOLLOW_MORE'), $total - \count($notes)) . "\n" . $url;
-            }
-
-            $stop[] = $titles[$i] . ': ' . Uri::root() . 'index.php?option=com_corkwall&view=follow&id=' . (int) $board->id . '&user=' . (int) $user->id . '&key=' . self::key((int) $board->id, (int) $user->id);
+        foreach ($parts as [$board, $notes, $total]) {
+            $title    = Mailer::line($board->title);
+            $url      = Uri::root() . 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id;
+            $more     = $total - \count($notes);
+            $boards[] = [
+                'title' => $title,
+                'url'   => $url,
+                'notes' => array_map(fn (object $note): array => [$this->describe($note, $board, $language), Uri::root() . Labels::pageLink($note)], $notes),
+                'more'  => $more > 0 ? [\sprintf($language->_('COM_CORKWALL_MAIL_FOLLOW_MORE'), $more), $url] : null,
+            ];
+            $stop[] = [$title, Uri::root() . 'index.php?option=com_corkwall&view=follow&id=' . (int) $board->id . '&user=' . (int) $user->id . '&key=' . self::key((int) $board->id, (int) $user->id)];
         }
 
-        $text[] = '--';
-        $text[] = $language->_('COM_CORKWALL_MAIL_FOLLOW_STOP') . "\n" . implode("\n", $stop);
-
-        return Mailer::send($user, mb_strimwidth(\sprintf($language->_('COM_CORKWALL_MAIL_FOLLOW_SUBJECT'), implode(', ', $titles)), 0, 120, '…'), implode("\n\n", $text));
+        return Mailer::send('follow', $user, $language, ['board' => implode(', ', array_column($boards, 'title'))], ['boards' => $boards, 'stop' => $stop]);
     }
 
     /** A note in one line. No names or phone numbers: a mail stays when the note is gone. */
@@ -218,7 +212,7 @@ final class Follows
         $day = $note->event_date && Extras::hasDays($board)
             ? Factory::getDate($note->event_date)->format($language->_('DATE_FORMAT_LC4')) . ($note->event_time === '' ? '' : ' ' . $note->event_time) . ': ' : '';
 
-        return '* ' . $day . Mailer::line(Uddeim::noteTitle($note));
+        return $day . Mailer::line(Uddeim::noteTitle($note));
     }
 
     /** The new notes that this member wants to hear about, and how many there are. */
