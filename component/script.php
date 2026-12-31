@@ -24,6 +24,14 @@ class com_corkwallInstallerScript extends InstallerScript
 
     protected $minimumJoomla = '5.4.0';
 
+    /** From betas of 1.10.0. The example is a plugin of its own now, which also takes over media/com_corkwall/demo. */
+    protected $deleteFiles = [
+        '/administrator/components/com_corkwall/src/Controller/DemoController.php',
+        '/administrator/components/com_corkwall/src/Helper/Demo.php',
+        '/administrator/components/com_corkwall/language/en-GB/com_corkwall_demo.ini',
+        '/administrator/components/com_corkwall/language/nl-NL/com_corkwall_demo.ini',
+    ];
+
     /** The notes go with the tables, so their photos go too. */
     public function uninstall(InstallerAdapter $adapter): void
     {
@@ -50,6 +58,10 @@ class com_corkwallInstallerScript extends InstallerScript
     /** On a new installation, members may post notes and delete their own. */
     public function postflight(string $type, InstallerAdapter $adapter): void
     {
+        if ($type === 'update') {
+            $this->removeFiles();
+        }
+
         if ($type !== 'install') {
             return;
         }

@@ -8,11 +8,14 @@
 
 namespace KoelmanLabs\Component\Corkwall\Administrator\View\Dashboard;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use KoelmanLabs\Component\Corkwall\Administrator\Helper\Demo;
+use Joomla\Event\Event;
 
 \defined('_JEXEC') or die;
 
@@ -35,13 +38,8 @@ class HtmlView extends BaseHtmlView
     /** @var array<int, array{icon: string, title: string, text: string, link: string}> */
     protected $pages = [];
 
-    /** If the user may load and remove the example. */
-    protected $canDemo = false;
-
-    protected $hasDemo = false;
-
-    /** @var object[] The boards of the example that visitors can open */
-    protected $demoBoards = [];
+    /** @var string[] What plugins add, as HTML */
+    protected $sections = [];
 
     public function display($tpl = null): void
     {
@@ -59,13 +57,7 @@ class HtmlView extends BaseHtmlView
         $this->addTasks($boards);
         $this->addPages();
 
-        $this->canDemo = Demo::isAllowed($this->getCurrentUser());
-
-        if ($this->canDemo) {
-            $demo             = $model->getDemo();
-            $this->hasDemo    = $demo->isLoaded();
-            $this->demoBoards = $demo->getBoards();
-        }
+        $this->sections = $this->getSections();
 
         $this->getDocument()->getWebAssetManager()->useStyle('com_corkwall.admin');
         ToolbarHelper::title('CorkWall: ' . Text::_('COM_CORKWALL_MENU_DASHBOARD'), 'thumbtack');
@@ -75,6 +67,23 @@ class HtmlView extends BaseHtmlView
         }
 
         parent::display($tpl);
+    }
+
+    /** Plugins of the group corkwall can add a section to this page. */
+    private function getSections(): array
+    {
+        try {
+            $dispatcher = Factory::getApplication()->getDispatcher();
+            PluginHelper::importPlugin('corkwall', null, true, $dispatcher);
+            $event = $dispatcher->dispatch('onCorkwallDashboard', new Event('onCorkwallDashboard', ['result' => []]));
+
+            return array_filter((array) $event->getArgument('result', []), 'is_string');
+        } catch (\Throwable $e) {
+            // A fault in a plugin must not close this page.
+            Log::add('CorkWall: ' . $e->getMessage(), Log::ERROR, 'com_corkwall');
+
+            return [];
+        }
     }
 
     /** What the user can do now, the notes of others first. */

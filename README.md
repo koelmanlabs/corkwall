@@ -40,11 +40,14 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 ## Example: community centre
 
-**Load example** on the dashboard (**Components > CorkWall**) adds four boards with made-up notes: activities with a map, a cork board, requests, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
+The example is a separate plugin, so CorkWall itself has no example data. Install `plg_corkwall_example`, open **Components > CorkWall** and choose **Load example**. This adds four boards with made-up notes: activities with a map, a cork board, requests, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
 
+- Loading only adds boards and notes, and marks them as an example. Nothing that is there already changes.
 - Visitors can see these boards if they have the address, or if your site shows the list of boards or the CorkWall module.
 - Activities, and requests with a date, take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
 - **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
+- If you uninstall the plugin, the example goes in the same way. If you disable it, the example stays.
+- The plugin has no automatic update.
 - Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
 
 ## House style
@@ -268,7 +271,7 @@ Joomla shows new versions in **System > Update > Extensions**. You can also inst
 
 `./build.sh` makes the packages and `pkg_corkwall-update.xml` in `build/`.
 
-For a new version, change `<version>` in `component/corkwall.xml`, build, and make a release on GitHub with the tag `v<version>`. Add all three files. Joomla sites read `pkg_corkwall-update.xml` from the latest release.
+For a new version, change `<version>` in `component/corkwall.xml`, build, and make a release on GitHub with the tag `v<version>`. Add all files in `build/`. Joomla sites read `pkg_corkwall-update.xml` from the latest release.
 
 ## Support
 

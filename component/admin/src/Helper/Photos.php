@@ -58,7 +58,7 @@ final class Photos
         return self::store($upload['tmp_name']);
     }
 
-    /** Stores a copy of an image that comes with CorkWall and returns its name. */
+    /** Stores a copy of an image on this server, for example from a plugin, and returns its name. */
     public static function copy(string $file): string
     {
         return self::store($file);

@@ -6,7 +6,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace KoelmanLabs\Component\Corkwall\Administrator\Helper;
+namespace KoelmanLabs\Plugin\Corkwall\Example\Helper;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -14,6 +14,10 @@ use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Filesystem\File;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
@@ -21,11 +25,17 @@ use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
 /**
  * An example for a new site: the boards of a community centre that does not exist. Its boards and notes have
- * demo = 1, so removing the example leaves everything else alone. The texts are in com_corkwall_demo.ini.
+ * demo = 1, so removing the example leaves everything else alone. The texts are in plg_corkwall_example_texts.ini.
  */
-final class Demo
+final class Example
 {
-    private const IMAGES = 'media/com_corkwall/demo/';
+    private const IMAGES = 'media/plg_corkwall_example/';
+
+    /** Where the pictures were in 1.10.0-beta2 to beta6. */
+    private const OLD_IMAGES = 'media/com_corkwall/demo/';
+
+    /** A copy of the map, for boards that stay after the plugin is gone. */
+    private const MAP_COPY = 'images/corkwall-map.svg';
 
     /** Name => where it is on map.svg, from 0 to 1000. */
     private const PLACES = ['CENTRE' => [482, 255], 'LIBRARY' => [200, 255], 'PARK' => [742, 230], 'KITCHEN' => [385, 845], 'FIELD' => [868, 840]];
@@ -174,6 +184,40 @@ final class Demo
         }
 
         return $kept;
+    }
+
+    /** An example from a beta of CorkWall itself keeps its map. */
+    public function adopt(): void
+    {
+        $this->changeMap(self::OLD_IMAGES . 'map.svg', self::IMAGES . 'map.svg');
+    }
+
+    /** Boards that stay on the site keep the map when the files of this plugin go. */
+    public function keepMap(): void
+    {
+        $map   = self::IMAGES . 'map.svg';
+        $query = $this->db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__corkwall_boards'))
+            ->where($this->db->quoteName('map') . ' = ' . $this->db->quote($map));
+
+        if (!(int) $this->db->setQuery($query)->loadResult()) {
+            return;
+        }
+
+        // A file that is there already stays as it is.
+        if (is_file(JPATH_ROOT . '/' . self::MAP_COPY) || File::copy(JPATH_ROOT . '/' . $map, JPATH_ROOT . '/' . self::MAP_COPY)) {
+            $this->changeMap($map, self::MAP_COPY);
+        }
+    }
+
+    private function changeMap(string $from, string $to): void
+    {
+        $query = $this->db->getQuery(true)
+            ->update($this->db->quoteName('#__corkwall_boards'))
+            ->set($this->db->quoteName('map') . ' = ' . $this->db->quote($to))
+            ->where($this->db->quoteName('map') . ' = ' . $this->db->quote($from));
+        $this->db->setQuery($query)->execute();
     }
 
     private function addActivityBoard(): BoardTable
@@ -370,9 +414,9 @@ final class Demo
         if (!$this->texts) {
             $tag         = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
             $this->texts = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
-            $this->texts->load('com_corkwall_demo', JPATH_ADMINISTRATOR . '/components/com_corkwall');
+            $this->texts->load('plg_corkwall_example_texts', JPATH_PLUGINS . '/corkwall/example');
         }
 
-        return $this->texts->_('COM_CORKWALL_DEMO_' . $key);
+        return $this->texts->_('PLG_CORKWALL_EXAMPLE_' . $key);
     }
 }
