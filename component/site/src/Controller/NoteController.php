@@ -404,7 +404,7 @@ class NoteController extends BaseController
         }
 
         // The answer can have come while the page was open. The page shows what it is.
-        if ($visible->hasPrivate && $visible->privateState !== null) {
+        if ($visible->hasPrivate && ($visible->privateState !== null || $visible->isPrivateReview)) {
             $this->back($board);
 
             return;

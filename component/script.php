@@ -86,7 +86,7 @@ class com_corkwallInstallerScript extends InstallerScript
     }
 
     /**
-     * Before 1.10.1, a site where nobody saved the options showed real names. It keeps doing that. A new site stores its
+     * Before 1.11.0, a site where nobody saved the options showed real names. It keeps doing that. A new site stores its
      * choice too, so the next update does not take it for an old one.
      */
     private function keepName(string $name): void

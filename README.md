@@ -34,7 +34,7 @@ Notes that expire are no longer on the board, but stay in the database. With **D
 
 A board without a menu item has the address `/component/corkwall/board/<ID>`. Make a menu item to give a board its own address, breadcrumbs and modules: all links to the board then go there. The access level of the board decides who sees it. Guests who open a link to a board for members are asked to log in. On a public board, guests get a link to log in, which brings them back to the form for a new note.
 
-Notes show the user name of the author. Choose the real name in the options if you prefer that. A site that already had CorkWall before 1.10.1 keeps what it shows.
+Notes show the user name of the author. Choose the real name in the options if you prefer that. A site that already had CorkWall before 1.11.0 keeps what it shows.
 
 A board has a maximum number of notes, and one for each member. New boards start with 25 for each member; boards from before 1.1.0 have no maximum until you set it. Moderators and guests have none.
 
@@ -187,7 +187,7 @@ Turn on **Private details** in the settings of a board, and authors can add up t
 - The author hears about a request, and the member about access: in uddeIM 6, or else by mail. The details are never in a message. A mail does not tell the member who an anonymous author is, or either of them the email address of the other.
 - With **Also with a password**, authors can choose a password for a note. Members who have it see the details at once, and the author sees who they are. With another password, those who came in with the old one lose their access. Somebody who was refused does not get in with the password.
 - Only members who are logged in can ask or use a password. They can ask once for each note and for 10 notes in 24 hours. After 10 wrong passwords in 24 hours, or 50 of all members together for one note, passwords do not work for a while.
-- Moderators do not see the details on the board or in the administrator. Whoever can read the database of the site can: CorkWall only stores the password as a hash, and the details as text.
+- Moderators see the details only if a member reports the note, on the page of the note, until they have handled the report. They cannot give others access. The form tells authors this. The administrator never shows the details. Whoever can read the database of the site can: CorkWall only stores the password as a hash, and the details as text.
 - The details are not in the search, the module, articles, calendar files, mails, the Community Builder tab or on paper. They go with the note. If somebody in the administrator gives a note another author or contact person, the details are deleted.
 - If you turn this off later, the details stay in the database but nobody sees them.
 
@@ -308,6 +308,8 @@ Turn on **Allow photos** in the settings of a board. Users who are logged in can
 ## Privacy requests
 
 The plugin **Privacy - CorkWall** adds notes to the privacy requests of Joomla (**Users > Privacy**). An export has the notes of the user with their private details, the favourites, the requests for access that the user made, and the boards that the user follows. A request to delete removes the notes, their photos and private details, the favourites and those requests. Notes of guests are not linked to a person, so delete those yourself. Notices and messages in uddeIM can still have the first words of a deleted note, so check the inbox of the moderators too. The package turns the plugin on.
+
+**Users > Privacy > Extension Capabilities** tells what CorkWall keeps and who sees it. Use that for the privacy policy of your site.
 
 ## Private messages with uddeIM
 

@@ -175,8 +175,11 @@ class BoardModel extends FormModel
         $note->privateState     = $state;
         $note->canDecidePrivate = $has && Permissions::decidePrivate($user, $board, $note);
         $note->canReadPrivate   = $has && Permissions::readPrivate($user, $board, $note, $state);
-        $note->canAskPrivate    = $has && Permissions::askPrivate($user, $board, $note, $state) && PrivateInfo::receiver($board, $note);
-        $note->canUnlockPrivate = $has && $hash !== '' && Permissions::unlockPrivate($user, $board, $note, $state);
+        // A moderator with a report to handle, who has no access as a member.
+        $note->isPrivateReview  = $has && !$note->canReadPrivate && Permissions::reviewPrivate($user, $board, (bool) $note->reports);
+        $note->canReadPrivate   = $note->canReadPrivate || $note->isPrivateReview;
+        $note->canAskPrivate    = $has && !$note->isPrivateReview && Permissions::askPrivate($user, $board, $note, $state) && PrivateInfo::receiver($board, $note);
+        $note->canUnlockPrivate = $has && !$note->isPrivateReview && $hash !== '' && Permissions::unlockPrivate($user, $board, $note, $state);
         $note->privateRequests  = $note->canDecidePrivate ? $asked : 0;
     }
 

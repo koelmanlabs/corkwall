@@ -53,7 +53,9 @@ foreach ($this->private['people'] as $person) {
 
 	<?php if ($note->canReadPrivate) : ?>
 		<p class="corkwall-private-text"><?php echo nl2br($this->escape($this->private['text'])); ?></p>
-		<?php if (!$note->canDecidePrivate) : ?>
+		<?php if ($note->isPrivateReview) : ?>
+			<p class="corkwall-private-hint"><?php echo Text::_('COM_CORKWALL_PRIVATE_REVIEW'); ?></p>
+		<?php elseif (!$note->canDecidePrivate) : ?>
 			<p class="corkwall-private-hint"><?php echo Text::_('COM_CORKWALL_PRIVATE_KEEP'); ?></p>
 		<?php endif; ?>
 	<?php elseif ($this->getCurrentUser()->guest) : ?>

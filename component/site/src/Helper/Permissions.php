@@ -113,7 +113,7 @@ final class Permissions
         return $user->id > 0 && PrivateInfo::isOn($board) && self::create($user, $board);
     }
 
-    /** The author, or the contact person whom the author chose, decides who sees the private details. Moderators do not. */
+    /** The author, or the contact person whom the author chose, decides who sees the private details. Moderators do not, also when they can read them. */
     public static function decidePrivate(User $user, object $board, object $note): bool
     {
         return PrivateInfo::isOn($board)
@@ -126,6 +126,12 @@ final class Permissions
     {
         return self::decidePrivate($user, $board, $note)
             || ($user->id > 0 && $state === PrivateInfo::GRANTED && PrivateInfo::isOn($board) && self::view($user, $board));
+    }
+
+    /** Moderators see the private details of a note only while a report about it waits. The form tells authors so. */
+    public static function reviewPrivate(User $user, object $board, bool $hasReports): bool
+    {
+        return $hasReports && $user->id > 0 && PrivateInfo::isOn($board) && self::moderate($user, $board);
     }
 
     /** Members ask once for each note. */

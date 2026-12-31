@@ -8,8 +8,10 @@
 
 namespace KoelmanLabs\Plugin\Privacy\Corkwall\Extension;
 
+use Joomla\CMS\Event\Privacy\CollectCapabilitiesEvent;
 use Joomla\CMS\Event\Privacy\ExportRequestEvent;
 use Joomla\CMS\Event\Privacy\RemoveDataEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Database\ParameterType;
@@ -24,9 +26,21 @@ final class Corkwall extends PrivacyPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onPrivacyExportRequest' => 'onPrivacyExportRequest',
-            'onPrivacyRemoveData'    => 'onPrivacyRemoveData',
+            'onPrivacyCollectAdminCapabilities' => 'onPrivacyCollectAdminCapabilities',
+            'onPrivacyExportRequest'            => 'onPrivacyExportRequest',
+            'onPrivacyRemoveData'               => 'onPrivacyRemoveData',
         ];
+    }
+
+    /** What CorkWall keeps about people, for the list of Joomla in Users > Privacy > Extension Capabilities. */
+    public function onPrivacyCollectAdminCapabilities(CollectCapabilitiesEvent $event): void
+    {
+        $this->loadLanguage();
+        $event->addResult(['CorkWall' => [
+            Text::_('PLG_PRIVACY_CORKWALL_CAPABILITY_NOTES'),
+            Text::_('PLG_PRIVACY_CORKWALL_CAPABILITY_PRIVATE'),
+            Text::_('PLG_PRIVACY_CORKWALL_CAPABILITY_MEMBERS'),
+        ]]);
     }
 
     public function onPrivacyExportRequest(ExportRequestEvent $event): void
