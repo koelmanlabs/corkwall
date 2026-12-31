@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\View\Boards;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardsModel;
 
 \defined('_JEXEC') or die;
@@ -42,6 +43,8 @@ class HtmlView extends BaseHtmlView
         $assets = $this->getDocument()->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_corkwall');
         $assets->useStyle('com_corkwall.messages');
+
+        Brand::useStyle();
 
         parent::display($tpl);
     }

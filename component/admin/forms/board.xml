@@ -67,7 +67,11 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom" validate="color" />
+			<field name="colors" type="list" label="COM_CORKWALL_BRAND_COLORS" description="COM_CORKWALL_BRAND_COLORS_DESC" default="own" showon=".layout:custom" validate="options">
+				<option value="own">COM_CORKWALL_BRAND_COLORS_OWN</option>
+				<option value="brand">COM_CORKWALL_BRAND_COLORS_BRAND</option>
+			</field>
+			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom[AND]colors:own" validate="color" />
 			<field name="pattern" type="list" label="COM_CORKWALL_FIELD_PATTERN" default="plain" showon=".layout:custom" validate="options">
 				<option value="plain">COM_CORKWALL_PATTERN_PLAIN</option>
 				<option value="dots">COM_CORKWALL_PATTERN_DOTS</option>
@@ -78,7 +82,7 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="frame_color" type="color" label="COM_CORKWALL_FIELD_FRAME_COLOR" default="#4a6072" showon=".layout:custom[AND]frame:1" validate="color" />
+			<field name="frame_color" type="color" label="COM_CORKWALL_FIELD_FRAME_COLOR" default="#4a6072" showon=".layout:custom[AND]frame:1[AND]colors:own" validate="color" />
 			<field name="paper" type="list" label="COM_CORKWALL_FIELD_PAPER" description="COM_CORKWALL_FIELD_PAPER_DESC" default="author" showon=".layout:custom" validate="options">
 				<option value="author">COM_CORKWALL_PAPER_AUTHOR</option>
 				<option value="fixed">COM_CORKWALL_PAPER_FIXED</option>

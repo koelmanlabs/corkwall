@@ -19,7 +19,7 @@
 .corkwall-event { display: flex; gap: .55rem; align-items: center; margin-bottom: .45rem; font-size: .8rem; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
 .corkwall-event strong, .corkwall-place { display: block; }
 .corkwall-day { flex: none; width: 2.6rem; overflow: hidden; border: 1px solid #8a8a8a; border-radius: .25rem; background: #fff; color: #222; text-align: center; }
-.corkwall-day span { display: block; background: #a32a1d; color: #fff; font-size: .65rem; }
+.corkwall-day span { display: block; background: var(--corkwall-accent, #a32a1d); color: var(--corkwall-on-accent, #fff); font-size: .65rem; }
 .corkwall-day b { font-size: 1.1rem; }
 
 /* Pins have their point on the place. In the settings of a board they are buttons, see map.js. */
@@ -30,15 +30,15 @@
 .corkwall-map li:hover, .corkwall-map li:focus-within { z-index: 1; }
 .corkwall-spot { display: block; padding: 0; border: 0; color: #222; text-decoration: none; }
 button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
-.corkwall-spot b { position: absolute; bottom: .4rem; left: -1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #a32a1d; color: #fff; font-size: .9rem; box-shadow: 0 .1rem .25rem rgb(0 0 0 / .5); }
-.corkwall-spot b::after { content: ""; position: absolute; top: 1.75rem; border: .45rem solid transparent; border-top-color: #a32a1d; border-bottom: 0; }
+.corkwall-spot b { position: absolute; bottom: .4rem; left: -1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--corkwall-accent, #a32a1d); color: var(--corkwall-on-accent, #fff); font-size: .9rem; box-shadow: 0 .1rem .25rem rgb(0 0 0 / .5); }
+.corkwall-spot b::after { content: ""; position: absolute; top: 1.75rem; border: .45rem solid transparent; border-top-color: var(--corkwall-accent, #a32a1d); border-bottom: 0; }
 .corkwall-spot span { position: absolute; top: .2rem; left: 0; max-width: 9rem; padding: 0 .35rem; overflow: hidden; border-radius: .25rem; background: #fff; font-size: .75rem; font-weight: 600; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 0 .2rem rgb(0 0 0 / .5); transform: translateX(-50%); }
 .is-left > .corkwall-spot span { transform: translateX(-1rem); }
 .is-right > .corkwall-spot span { transform: translateX(calc(1rem - 100%)); }
 .corkwall-spot.is-empty { opacity: .85; }
-.corkwall-spot.is-empty::before { content: ""; position: absolute; top: -.6rem; left: -.3rem; width: .6rem; height: .6rem; border-radius: 50%; background: #a32a1d; outline: 2px solid #fff; }
+.corkwall-spot.is-empty::before { content: ""; position: absolute; top: -.6rem; left: -.3rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--corkwall-accent, #a32a1d); outline: 2px solid #fff; }
 .corkwall-spot.is-empty span { font-weight: 400; }
-.corkwall-spot[aria-current] b { background: #0b57d0; outline: 3px solid #fff; }
+.corkwall-spot[aria-current] b { background: #0b57d0; color: #fff; outline: 3px solid #fff; }
 .corkwall-spot[aria-current] b::after { border-top-color: #0b57d0; }
 .corkwall-spot:focus-visible { outline: 0; }
 .corkwall-spot:focus-visible b { outline: 3px solid #0b57d0; outline-offset: 2px; }
@@ -60,7 +60,7 @@ button.corkwall-spot { cursor: grab; touch-action: none; user-select: none; }
 .corkwall-jem { margin-block: 1.5rem; }
 .corkwall-jem h2 { margin-bottom: .75rem; font-size: 1.25rem; }
 .corkwall-jem ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
-.corkwall-jem li { padding: .75rem; border: 1px solid var(--border-color, #d5d9dd); border-inline-start: 4px solid #a32a1d; border-radius: .25rem; overflow-wrap: anywhere; }
+.corkwall-jem li { padding: .75rem; border: 1px solid var(--border-color, #d5d9dd); border-inline-start: 4px solid var(--corkwall-accent, #a32a1d); border-radius: .25rem; overflow-wrap: anywhere; }
 .corkwall-jem small { display: block; }
 .corkwall-jem-status { color: #b3261e; }
 .corkwall-places li { margin-bottom: .5rem; }

@@ -31,6 +31,7 @@
 	<files folder="site">
 		<folder>forms</folder>
 		<folder>language</folder>
+		<folder>layouts</folder>
 		<folder>src</folder>
 		<folder>tmpl</folder>
 	</files>

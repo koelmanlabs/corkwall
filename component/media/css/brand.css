@@ -1,0 +1,20 @@
+/* The house style from the options of CorkWall. The colors come from Helper/Brand.php, with a text color that is readable on them. */
+.com-corkwall .btn-primary { --btn-bg: var(--corkwall-main); --btn-color: var(--corkwall-on-main); background: var(--corkwall-main); border-color: var(--corkwall-main); color: var(--corkwall-on-main); }
+.com-corkwall .btn-primary:is(:hover, :focus-visible, :active) { background: color-mix(in srgb, var(--corkwall-main) 88%, var(--corkwall-on-main)); border-color: var(--corkwall-main); color: var(--corkwall-on-main); }
+.com-corkwall .btn-secondary { background: var(--corkwall-soft); border-color: var(--corkwall-main); color: #000; }
+.com-corkwall .btn-secondary:is(:hover, :focus-visible, :active) { background: #fff; border-color: var(--corkwall-main); color: #000; }
+.com-corkwall .page-item.active .page-link { background: var(--corkwall-main); border-color: var(--corkwall-main); color: var(--corkwall-on-main); }
+/* A link keeps the color of the text, so it is readable on any template and any color. */
+:is(.com-corkwall, .corkwall-upcoming) a:not(.btn, .page-link, .corkwall-spot, .leaflet-control-container a) { color: inherit; text-decoration: underline; text-decoration-color: var(--corkwall-main); text-decoration-thickness: .125em; text-underline-offset: .2em; }
+.com-corkwall h1::after { content: ""; display: block; width: 4rem; margin-top: .4rem; border-top: .3rem solid var(--corkwall-accent); }
+/* A background, so it follows round corners and a waiting message keeps its dashed border. */
+.com-corkwall .corkwall-message { padding-top: 1.25rem; background-image: linear-gradient(var(--corkwall-main) 0 0); background-repeat: no-repeat; background-size: 100% .3rem; }
+.com-corkwall .corkwall-initial { background: var(--corkwall-main); color: var(--corkwall-on-main); }
+.com-corkwall .corkwall-region { background: var(--corkwall-soft); color: #000; }
+
+.corkwall-brand { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--corkwall-main); font-size: 1.25rem; overflow-wrap: anywhere; }
+.corkwall-brand img { width: auto; max-width: min(100%, 20rem); height: 4rem; object-fit: contain; }
+.corkwall-organisation { margin-top: 2rem; padding: 1.25rem; background: linear-gradient(var(--corkwall-accent) 0 0) 0 0 / .3rem 100% no-repeat var(--corkwall-soft); color: #000; overflow-wrap: anywhere; }
+.corkwall-organisation h2 { margin: 0 0 .5rem; color: inherit; font-size: 1.15rem; }
+.corkwall-organisation p { margin: 0 0 .5rem; }
+.corkwall-organisation ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; padding: 0; list-style: none; }

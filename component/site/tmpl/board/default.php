@@ -11,6 +11,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
@@ -43,6 +44,7 @@ if ($this->places) {
 }
 ?>
 <div class="com-corkwall<?php echo $this->inColumns ? ' is-columns' : ''; ?>" data-corkwall>
+	<?php echo Brand::header(); ?>
 	<h1><?php echo $this->escape($this->board->title); ?></h1>
 	<?php if ($this->board->description) : ?>
 		<p><?php echo nl2br($this->escape($this->board->description)); ?></p>
@@ -124,4 +126,5 @@ if ($this->places) {
 	<?php if ($this->pagination->pagesTotal > 1) : ?>
 		<div class="corkwall-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>
 	<?php endif; ?>
+	<?php echo Brand::contact(); ?>
 </div>

@@ -10,10 +10,12 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Site\Helper\Brand;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Boards\HtmlView $this */
 ?>
 <div class="com-corkwall">
+	<?php echo Brand::header(); ?>
 	<h1><?php echo $this->escape($this->heading); ?></h1>
 	<?php if (!$this->boards) : ?>
 		<p class="alert alert-info"><?php echo Text::_('COM_CORKWALL_NO_BOARDS'); ?></p>
@@ -30,4 +32,5 @@ use Joomla\CMS\Router\Route;
 			<?php endforeach; ?>
 		</ul>
 	<?php endif; ?>
+	<?php echo Brand::contact(); ?>
 </div>
