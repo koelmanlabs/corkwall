@@ -149,6 +149,23 @@ final class Responses
         return array_map('intval', $this->db->setQuery($query)->loadColumn());
     }
 
+    /** How many members responded to each of these notes, as ID => number. */
+    public function count(array $noteIds): array
+    {
+        if (!$noteIds) {
+            return [];
+        }
+
+        $id    = $this->db->quoteName('note_id');
+        $query = $this->db->getQuery(true)
+            ->select([$id, 'COUNT(*) AS ' . $this->db->quoteName('number')])
+            ->from($this->db->quoteName('#__corkwall_responses'))
+            ->whereIn($id, array_map('intval', $noteIds))
+            ->group($id);
+
+        return array_map('intval', $this->db->setQuery($query)->loadAssocList('note_id', 'number'));
+    }
+
     public function deleteForNote(int $noteId): void
     {
         $this->delete('note_id', $noteId);

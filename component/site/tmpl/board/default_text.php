@@ -9,6 +9,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 
@@ -25,7 +26,7 @@ if (!$this->board->isWall() && mb_strlen($text) > 600) {
 }
 ?>
 <?php if ($this->note->isFulfilled) : ?>
-	<strong class="corkwall-status corkwall-fulfilled"><?php echo Text::_('COM_CORKWALL_FULFILLED'); ?></strong>
+	<strong class="corkwall-status corkwall-fulfilled"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_FULFILLED')); ?></strong>
 <?php endif; ?>
 <?php if ($this->note->title !== '') : ?>
 	<h2 class="corkwall-title"><?php echo $this->escape($this->note->title); ?></h2>

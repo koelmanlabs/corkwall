@@ -10,6 +10,7 @@
 			<field name="purpose" type="radio" class="corkwall-purpose" label="COM_CORKWALL_FIELD_PURPOSE" description="COM_CORKWALL_FIELD_PURPOSE_DESC" default="simple" validate="options">
 				<option value="simple">COM_CORKWALL_PURPOSE_SIMPLE</option>
 				<option value="area">COM_CORKWALL_PURPOSE_AREA</option>
+				<option value="requests">COM_CORKWALL_PURPOSE_REQUESTS</option>
 				<option value="bank">COM_CORKWALL_PURPOSE_BANK</option>
 				<option value="all">COM_CORKWALL_PURPOSE_ALL</option>
 			</field>
@@ -133,15 +134,19 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" showon="purpose:bank,all" default="0" filter="integer">
+			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="fulfil" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FULFIL" description="COM_CORKWALL_FIELD_FULFIL_DESC" showon="purpose:bank,all" default="0" filter="integer">
+			<field name="details" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_DETAILS" description="COM_CORKWALL_FIELD_DETAILS_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" showon="purpose:bank,all" default="0" filter="integer">
+			<field name="fulfil" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FULFIL" description="COM_CORKWALL_FIELD_FULFIL_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>

@@ -11,6 +11,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
@@ -24,7 +25,7 @@ foreach ($this->filters as $name => $value) {
 	$filters .= '<input type="hidden" name="' . $name . '" value="' . $this->escape($value) . '">';
 }
 ?>
-<?php if ($this->board->events && $this->note->event_date) : ?>
+<?php if ($this->note->event_date && Extras::hasDays($this->board)) : ?>
 	<p class="corkwall-write"><a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.calendar&id=' . (int) $this->note->id); ?>" rel="nofollow"><?php echo Text::_('COM_CORKWALL_CALENDAR'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
 <?php endif; ?>
 <?php if ($message !== null) : ?>
@@ -33,7 +34,7 @@ foreach ($this->filters as $name => $value) {
 	<p class="corkwall-report"><?php echo Text::_('COM_CORKWALL_RESPONDED'); ?></p>
 <?php elseif ($this->note->canRespond) : ?>
 	<details class="corkwall-report">
-		<summary><?php echo Text::_('COM_CORKWALL_RESPOND'); ?></summary>
+		<summary><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_RESPOND')); ?></summary>
 		<form action="<?php echo $this->action; ?>" method="post">
 			<label for="corkwall-message-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_RESPOND_MESSAGE'); ?></label>
 			<textarea id="corkwall-message-<?php echo (int) $this->note->id; ?>" name="message" rows="4" maxlength="<?php echo Responses::MAX_LENGTH; ?>" required class="form-control form-control-sm"></textarea>
@@ -58,7 +59,7 @@ foreach ($this->filters as $name => $value) {
 			<button type="submit" name="task" value="note.renew"><?php echo Text::_('COM_CORKWALL_RENEW'); ?></button>
 		<?php endif; ?>
 		<?php if ($this->note->canFulfil) : ?>
-			<button type="submit" name="task" value="<?php echo $this->note->isFulfilled ? 'note.reopen' : 'note.fulfil'; ?>"><?php echo Text::_($this->note->isFulfilled ? 'COM_CORKWALL_REOPEN' : 'COM_CORKWALL_FULFIL'); ?></button>
+			<button type="submit" name="task" value="<?php echo $this->note->isFulfilled ? 'note.reopen' : 'note.fulfil'; ?>"><?php echo Text::_(Labels::key($this->board, $this->note->isFulfilled ? 'COM_CORKWALL_REOPEN' : 'COM_CORKWALL_FULFIL')); ?></button>
 		<?php endif; ?>
 		<?php if ($this->note->canEdit) : ?>
 			<a href="<?php echo Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id . '&edit=' . (int) $this->note->id); ?>#corkwall-form"><?php echo Text::_('COM_CORKWALL_EDIT'); ?></a>

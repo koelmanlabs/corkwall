@@ -14,6 +14,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
 
 /** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Board\HtmlView $this */
 
+$this->getDocument()->addScriptOptions('com_corkwall.kinds', Text::_('COM_CORKWALL_REQUEST_KINDS'));
 $assets = $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate')->useScript('com_corkwall.purpose')->useStyle('com_corkwall.admin');
 
 // After removing a saved row, Joomla can give a new row the name of another one, which is then lost. See lastRowIndex in joomla-field-subform.js.

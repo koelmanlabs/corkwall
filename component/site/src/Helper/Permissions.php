@@ -115,12 +115,12 @@ final class Permissions
             && !self::moderate($user, $board);
     }
 
-    /** Only on a board where notes expire, and only for a note that is still there. An activity ends with its day. */
+    /** Only on a board where notes expire, and only for a note that is still there. A note with a day ends with that day. */
     public static function renew(User $user, object $board, object $note): bool
     {
         return (int) $board->lifetime > 0
             && (int) $note->state === 1
-            && !((int) $board->events && $note->event_date)
+            && !($note->event_date && Extras::hasDays($board))
             && $note->publish_down
             && $note->publish_down > Factory::getDate()->toSql()
             && $note->publish_down <= Factory::getDate('+' . self::RENEW_DAYS . ' days')->toSql()

@@ -14,6 +14,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
@@ -30,10 +31,15 @@ class NoteTable extends Table
     public const MAX_TITLE = 100;
 
     /** What the author decides about, without the photo. */
-    public const CONTENT = ['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'color', 'shape', 'author_name', 'contact', 'relay', 'phone'];
+    public const CONTENT = ['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'moment', 'people', 'place', 'marker', 'color', 'shape', 'author_name', 'contact', 'relay', 'phone'];
 
     /** Characters in the name of a place. */
     public const MAX_PLACE = 60;
+
+    /** Characters in the words for when something takes place. */
+    public const MAX_MOMENT = 60;
+
+    public const MAX_PEOPLE = 999;
 
     protected $_supportNullValue = true;
 
@@ -68,10 +74,10 @@ class NoteTable extends Table
         $this->store(true);
     }
 
-    /** When this note disappears if it is on the board from now on, or null. An activity stays until the end of its day. */
+    /** When this note disappears if it is on the board from now on, or null. A note with a day stays until the end of that day. */
     public function getExpiry(BoardTable $board): ?string
     {
-        return (int) $board->events === 1 && $this->event_date ? self::endOfDay($this->event_date) : $board->getExpiry();
+        return $this->event_date && Extras::hasDays($board) ? self::endOfDay($this->event_date) : $board->getExpiry();
     }
 
     /** The end of a day in the time zone of the site, as UTC. */
@@ -111,7 +117,7 @@ class NoteTable extends Table
     public function check()
     {
         // A changed form can send lists.
-        foreach (['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'place', 'marker', 'author_name', 'contact', 'relay', 'phone'] as $field) {
+        foreach (['title', 'text', 'topic', 'region', 'event_date', 'event_time', 'moment', 'people', 'place', 'marker', 'author_name', 'contact', 'relay', 'phone'] as $field) {
             $this->$field = \is_array($this->$field) ? '' : $this->$field;
         }
 
@@ -132,6 +138,8 @@ class NoteTable extends Table
         $this->fulfilled    = (int) $this->fulfilled === 1 ? 1 : 0;
         $this->topic        = trim((string) $this->topic);
         $this->region       = mb_substr(trim((string) $this->region), 0, 100);
+        $this->moment       = mb_substr(trim((string) $this->moment), 0, self::MAX_MOMENT);
+        $this->people       = max(0, min(self::MAX_PEOPLE, (int) $this->people));
         $this->place        = mb_substr(trim((string) $this->place), 0, self::MAX_PLACE);
         // The board decides which markers are possible, see BoardTable::cleanMarker().
         $this->marker       = mb_substr((string) $this->marker, 0, 30);

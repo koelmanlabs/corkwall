@@ -21,6 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
@@ -118,7 +119,7 @@ class BoardTable extends Table
     /** If notes on this board can have a place. */
     public function usesPlace(): bool
     {
-        return (int) $this->events === 1 || $this->getMapType() !== '';
+        return Extras::hasDays($this) || $this->getMapType() !== '';
     }
 
     /** The address of the image, or nothing. Only a file of this site: an image from elsewhere would tell that site who visits. */

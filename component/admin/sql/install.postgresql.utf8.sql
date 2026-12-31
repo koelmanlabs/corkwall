@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS "#__corkwall_notes" (
   "region" varchar(100) DEFAULT '' NOT NULL,
   "event_date" date,
   "event_time" varchar(5) DEFAULT '' NOT NULL,
+  "moment" varchar(60) DEFAULT '' NOT NULL,
+  "people" smallint DEFAULT 0 NOT NULL,
   "place" varchar(60) DEFAULT '' NOT NULL,
   "marker" varchar(30) DEFAULT '' NOT NULL,
   "color" varchar(20) DEFAULT 'yellow' NOT NULL,

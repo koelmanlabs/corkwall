@@ -40,10 +40,10 @@ A board has a maximum number of notes, and one for each member. New boards start
 
 ## Example: community centre
 
-**Load example** on the dashboard (**Components > CorkWall**) adds three boards with made-up notes: activities with a map, a cork board, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
+**Load example** on the dashboard (**Components > CorkWall**) adds four boards with made-up notes: activities with a map, a cork board, requests, and a board for volunteers. The texts are in the default language of the site if that is Dutch, and in English otherwise.
 
 - Visitors can see these boards if they have the address, or if your site shows the list of boards or the CorkWall module.
-- The activities take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
+- Activities, and requests with a date, take place in the coming four weeks and then disappear. Remove the example and load it again for new dates.
 - **Remove example** deletes the boards and notes of the example, also if you changed them. Notes that you or others added stay, with the board they are on.
 - Loading and removing needs the permissions to post, approve and delete notes in the options of CorkWall.
 
@@ -76,12 +76,13 @@ In the settings of a board, choose what you use it for. The form then only shows
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |
 | **Neighbourhood or club** | Neighbourhoods, activities, a map, topics, photos and mail about new notes |
-| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, topics, photos and mail about new notes |
+| **Requests and doing things together** | When, where and how many people, a button to respond, titles, **Mark as solved**, topics, photos and mail about new notes |
+| **Volunteers or jobs** | Contact people, anonymous notes, **I am interested**, titles, longer texts, **Mark as filled**, when, where and how many people, topics, photos and mail about new notes |
 | **Set up everything myself** | All functions |
 
 - Boards from before 1.8.0 have **Set up everything myself**, so they do not change.
 - You can choose something else later. Notes and settings are kept. What does not belong to your choice is off on the board, and comes back if you change it again.
-- Anonymous notes always stay anonymous. On a simple board and a board for a neighbourhood, new notes are not anonymous.
+- Anonymous notes always stay anonymous. New notes can only be anonymous on a board for volunteers, or if you set up everything yourself.
 
 ## Moving notes
 
@@ -112,6 +113,22 @@ CorkWall includes [Leaflet](https://leafletjs.com) 1.9.4 (BSD 2-Clause) to show 
 A name and a neighbourhood together tell roughly where somebody lives. Preferably show such a board to members only. CorkWall does not ask for an address.
 
 For a board for one group, make a user group and an access level in Joomla, and choose that level in the settings of the board.
+
+## Requests and doing things together
+
+For small requests between members: cooking or sports together, who can do some gardening, who has a ladder to lend. Choose **Requests and doing things together** in the settings of a board. For a new board, that fills in five kinds of requests as topics and 60 days on the board. Change these as you like.
+
+Next to a title and a text, authors can enter:
+
+- a date and time, or in words when it is, such as *every Tuesday evening*;
+- a place;
+- how many people they look for. The board also shows how many members responded with the button.
+
+None of these is required, so *Does anybody have a ladder?* stays a short note. A request with a date has the link **Add to my calendar** and disappears after that day. Others disappear after the **Days on the board**.
+
+Members respond with **Respond**, which works like **I am interested**, see below. When enough people responded, the author chooses **Mark as solved**: CorkWall does not do that by itself. Members can report a request, see **Reports**.
+
+Other boards can have these fields too: turn on **When, where and how many people** on a board for volunteers, or if you set up everything yourself.
 
 ## How to reach an author
 

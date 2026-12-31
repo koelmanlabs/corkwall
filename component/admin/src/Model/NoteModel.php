@@ -55,9 +55,13 @@ class NoteModel extends AdminModel
 
         // For a new note the board is not known yet.
         if ($target && $board->open($target)) {
-            foreach (array_merge($board->getRegions() ? [] : ['region'], $board->events ? [] : ['event_date', 'event_time'], $board->usesPlace() ? [] : ['place']) as $field) {
-                $form->removeField($field);
-            }
+            $hidden = array_merge(
+                $board->getRegions() ? [] : ['region'],
+                Extras::hasDays($board) ? [] : ['event_date', 'event_time'],
+                Extras::hasDetails($board) ? [] : ['moment', 'people'],
+                $board->usesPlace() ? [] : ['place']
+            );
+            array_map([$form, 'removeField'], $hidden);
 
             // A note with another choice keeps the fields, also if the board no longer offers it.
             if (Contact::offered($board) === [Contact::NAME] && \in_array((string) $current->contact, ['', Contact::NAME], true)) {
@@ -76,6 +80,10 @@ class NoteModel extends AdminModel
 
         if (!$hasPin) {
             $form->removeField('marker');
+        }
+
+        if ($form->getField('people') && !(int) $form->getValue('people')) {
+            $form->setValue('people', null, '');
         }
 
         // The same rule as in save(), which has the last word.
@@ -214,12 +222,12 @@ class NoteModel extends AdminModel
         return $this->followEvent($data, $current, $board);
     }
 
-    /** The note of an activity disappears after its day, also when the day changes, unless a moderator chooses another moment. */
+    /** A note with a day disappears after it, also when the day changes, unless a moderator chooses another moment. */
     private function followEvent(array $data, NoteTable $current, BoardTable $board): array
     {
         $day = \is_string($data['event_date'] ?? null) ? $data['event_date'] : (string) $current->event_date;
 
-        if (!(int) $board->events || !NoteTable::isDate($day)) {
+        if (!Extras::hasDays($board) || !NoteTable::isDate($day)) {
             return $data;
         }
 

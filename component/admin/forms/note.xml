@@ -10,6 +10,8 @@
 		<field name="region" type="text" label="COM_CORKWALL_FIELD_REGION" description="COM_CORKWALL_FIELD_REGION_DESC" maxlength="100" filter="string" />
 		<field name="event_date" type="day" label="COM_CORKWALL_FIELD_EVENT_DATE" description="COM_CORKWALL_FIELD_EVENT_DATE_DESC" filter="string" />
 		<field name="event_time" type="day" input="time" label="COM_CORKWALL_FIELD_EVENT_TIME" filter="string" />
+		<field name="moment" type="text" label="COM_CORKWALL_FIELD_MOMENT" description="COM_CORKWALL_FIELD_MOMENT_DESC" maxlength="60" filter="string" />
+		<field name="people" type="number" label="COM_CORKWALL_FIELD_PEOPLE" min="1" max="999" validate="number" />
 		<field name="place" type="text" label="COM_CORKWALL_FIELD_PLACE" maxlength="60" filter="string" />
 		<field name="marker" type="marker" label="COM_CORKWALL_FIELD_MARKER" filter="string" />
 		<field name="color" type="list" label="COM_CORKWALL_FIELD_COLOR" default="yellow" validate="options">
