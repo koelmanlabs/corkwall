@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="quickicon" method="upgrade">
+	<name>plg_quickicon_corkwall</name>
+	<creationDate>2026-12</creationDate>
+	<author>Koelmanlabs</author>
+	<authorUrl>https://github.com/koelmanlabs/corkwall</authorUrl>
+	<copyright>(C) 2026 Koelmanlabs</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>@VERSION@</version>
+	<description>PLG_QUICKICON_CORKWALL_XML_DESCRIPTION</description>
+	<namespace path="src">KoelmanLabs\Plugin\Quickicon\Corkwall</namespace>
+	<files>
+		<folder>language</folder>
+		<folder plugin="corkwall">services</folder>
+		<folder>src</folder>
+	</files>
+</extension>

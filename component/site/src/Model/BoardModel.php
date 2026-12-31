@@ -23,6 +23,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Placement;
@@ -304,6 +305,7 @@ class BoardModel extends FormModel
         }
 
         try {
+            Search::hold();
             $db->transactionStart();
 
             try {
@@ -317,6 +319,7 @@ class BoardModel extends FormModel
 
                 // Somebody who clicks twice, or sends the page again, wants one note.
                 if ($this->isRepeated($table)) {
+                    Search::cancel();
                     $db->transactionRollback();
                     Photos::delete($photo);
 
@@ -333,7 +336,9 @@ class BoardModel extends FormModel
                 [$table->pos_x, $table->pos_y] = Placement::find($this->newestPlaces($board), (int) $board->per_page, $board->usesPlace());
                 $table->store();
                 $db->transactionCommit();
+                Search::release();
             } catch (\Throwable $e) {
+                Search::cancel();
                 $db->transactionRollback();
 
                 throw $e;
@@ -365,6 +370,7 @@ class BoardModel extends FormModel
         $photo = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
 
         try {
+            Search::hold();
             $db->transactionStart();
 
             try {
@@ -399,7 +405,9 @@ class BoardModel extends FormModel
 
                 $note->store(true);
                 $db->transactionCommit();
+                Search::release();
             } catch (\Throwable $e) {
+                Search::cancel();
                 $db->transactionRollback();
 
                 throw $e;

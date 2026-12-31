@@ -25,6 +25,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Follows;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Search;
 
 \defined('_JEXEC') or die;
 
@@ -85,7 +86,25 @@ class BoardTable extends Table
             throw new \LogicException('A board from open() cannot be stored.');
         }
 
-        return parent::store($updateNulls);
+        if (!parent::store($updateNulls)) {
+            return false;
+        }
+
+        Search::boardChanged((int) $this->id);
+
+        return true;
+    }
+
+    /** Joomla changes the state from a list without store(). */
+    public function publish($pks = null, $state = 1, $userId = 0)
+    {
+        if (!parent::publish($pks, $state, $userId)) {
+            return false;
+        }
+
+        array_map(Search::boardChanged(...), array_map('intval', (array) ($pks ?? $this->id)));
+
+        return true;
     }
 
     public function isWall(): bool
@@ -303,11 +322,11 @@ class BoardTable extends Table
 
         $db     = $this->getDatabase();
         $query  = $db->getQuery(true)
-            ->select($db->quoteName('photo'))
+            ->select($db->quoteName(['id', 'photo']))
             ->from($db->quoteName('#__corkwall_notes'))
             ->where($db->quoteName('board_id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
-        $photos = $db->setQuery($query)->loadColumn();
+        $deleted = $db->setQuery($query)->loadObjectList();
 
         $notes = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__corkwall_notes'))->where($db->quoteName('board_id') . ' = ' . $id);
         $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__corkwall_reports'))->where($db->quoteName('note_id') . ' IN (' . $notes . ')'))->execute();
@@ -319,7 +338,8 @@ class BoardTable extends Table
             ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
         (new Follows($db))->deleteForBoard($id);
-        array_map(Photos::delete(...), $photos);
+        array_map(Photos::delete(...), array_column($deleted, 'photo'));
+        Search::notesChanged(array_column($deleted, 'id'));
 
         return true;
     }
