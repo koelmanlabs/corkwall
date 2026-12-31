@@ -51,7 +51,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 						<td class="text-center"><?php echo HTMLHelper::_('jgrid.published', $item->state, $i, 'notes.', $user->authorise('core.edit.state', $asset)); ?></td>
 						<th scope="row">
 							<?php echo Photos::render($item); ?>
-							<?php $text = $this->escape(mb_strimwidth($item->text, 0, 100, '…', 'UTF-8')); ?>
+							<?php $text = $this->escape(mb_strimwidth(($item->title === '' ? '' : $item->title . ': ') . $item->text, 0, 100, '…', 'UTF-8')); ?>
 							<?php if ($user->authorise('core.edit', $asset)) : ?>
 								<a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.edit&id=' . (int) $item->id); ?>"><?php echo $text; ?></a>
 							<?php else : ?>

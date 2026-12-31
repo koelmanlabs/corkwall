@@ -89,7 +89,23 @@ Turn on **Button I am interested** in the settings of a board to let members res
 - The site must be able to send mail. Test this in the Global Configuration of Joomla.
 - A note with the link **Send a message** of uddeIM does not have this button.
 
+### Notice for the contact person
+
+A contact person with an account hears when a note that goes through them is on the board: in uddeIM 6, or else by mail. After 10 notes of one author in 24 hours, these notices stop. Turn them off for each board with **Tell the contact person**.
+
 CorkWall cannot hide what authors write in the text or show in a photo.
+
+## Changing notes, titles and longer texts
+
+Authors who are logged in can change their own notes, as long as they may post on the board. On a board with approval, a changed note waits for approval again. If the author changes a note while a moderator is reading it, the button **Approve** on the board asks the moderator to look again. The list of notes in the administrator does not check this.
+
+In the settings of a board, for example for vacancies, you can also turn on:
+
+- **Button Mark as filled**: the note stays on the board with the word Filled, but nobody can respond to it any more. The author or a moderator can open it again.
+- **Notes with a title**: authors enter a title of at most 100 characters.
+- **Longest text**: 500, 1000 or 2000 characters. Of a long message, readers first see the start.
+
+If you turn these off later, titles and longer texts that notes already have stay.
 
 ## Dashboard and statistics
 

@@ -109,9 +109,26 @@
 					<field name="user" type="user" label="COM_CORKWALL_FIELD_CONTACT_USER" description="COM_CORKWALL_FIELD_CONTACT_USER_DESC" filter="uint" />
 				</form>
 			</field>
+			<field name="relay_notice" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RELAY_NOTICE" description="COM_CORKWALL_FIELD_RELAY_NOTICE_DESC" default="1" filter="integer" showon="contacts:relay">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
 			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
+			</field>
+			<field name="fulfil" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FULFIL" description="COM_CORKWALL_FIELD_FULFIL_DESC" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="max_text" type="list" label="COM_CORKWALL_FIELD_MAX_TEXT" default="500" filter="integer" validate="options">
+				<option value="500">500</option>
+				<option value="1000">1000</option>
+				<option value="2000">2000</option>
 			</field>
 		</fields>
 		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" default="0" filter="integer">

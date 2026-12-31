@@ -11,6 +11,7 @@ namespace KoelmanLabs\Component\Corkwall\Site\Helper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
 
@@ -57,11 +58,27 @@ final class Permissions
             || ($user->id > 0 && (Contact::relayOf($board, $note)['user'] ?? 0) === (int) $user->id);
     }
 
+    /** Authors change their own notes. Moderators do this in the administrator. */
+    public static function edit(User $user, object $board, object $note): bool
+    {
+        return self::owns($user, $note)
+            && \in_array((int) $note->state, [0, 1], true)
+            && (!$note->publish_down || $note->publish_down > Factory::getDate()->toSql())
+            && self::create($user, $board);
+    }
+
+    /** Says that nobody has to respond any more, or takes that back. */
+    public static function fulfil(User $user, object $board, object $note): bool
+    {
+        return Extras::canFulfil($board) && (int) $note->state === 1 && (self::moderate($user, $board) || self::edit($user, $board, $note));
+    }
+
     /** Members can mail whoever answers for a note of somebody else. */
     public static function respond(User $user, object $board, object $note): bool
     {
         return $user->id > 0
             && Responses::isOn($board)
+            && !Extras::isFulfilled($board, $note)
             && (int) $note->state === 1
             && self::view($user, $board)
             && !self::owns($user, $note)

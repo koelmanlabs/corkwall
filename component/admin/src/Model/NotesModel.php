@@ -60,9 +60,9 @@ class NotesModel extends ListModel
 
         if ($search = trim((string) $this->getState('filter.search'))) {
             $search = '%' . str_replace(' ', '%', mb_strtolower($search)) . '%';
-            $names  = array_map(static fn (string $field): string => 'LOWER(' . $db->quoteName($field) . ') LIKE ', ['a.text', 'u.name', 'u.username', 'a.author_name']);
-            $query->where('(' . $names[0] . ':text OR ' . $names[1] . ':name OR ' . $names[2] . ':username OR ' . $names[3] . ':guest)')
-                ->bind([':text', ':name', ':username', ':guest'], $search);
+            $names  = array_map(static fn (string $field): string => 'LOWER(' . $db->quoteName($field) . ') LIKE ', ['a.text', 'a.title', 'u.name', 'u.username', 'a.author_name']);
+            $query->where('(' . $names[0] . ':text OR ' . $names[1] . ':title OR ' . $names[2] . ':name OR ' . $names[3] . ':username OR ' . $names[4] . ':guest)')
+                ->bind([':text', ':title', ':name', ':username', ':guest'], $search);
         }
 
         return $query->order(

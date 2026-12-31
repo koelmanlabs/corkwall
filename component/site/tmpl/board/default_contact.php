@@ -13,7 +13,9 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
 ?>
-<?php if ($this->note->relayName !== '') : ?>
+<?php if ($this->note->isFulfilled) : ?>
+	<?php // Nobody has to respond any more. ?>
+<?php elseif ($this->note->relayName !== '') : ?>
 	<p class="corkwall-contact"><?php echo $this->escape(Text::sprintf('COM_CORKWALL_ANSWER_VIA', $this->note->relayName)); ?></p>
 <?php elseif ($this->note->phone !== '') : ?>
 	<p class="corkwall-contact"><?php echo Text::_('COM_CORKWALL_PHONE'); ?> <a href="<?php echo $this->escape(Contact::phoneLink($this->note->phone)); ?>"><?php echo $this->escape($this->note->phone); ?></a></p>

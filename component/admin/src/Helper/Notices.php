@@ -17,6 +17,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 
 \defined('_JEXEC') or die;
@@ -28,6 +29,9 @@ final class Notices
 
     /** A board where so many users may approve notes does not need to tell all of them. */
     private const MAX_MODERATORS = 100;
+
+    /** Notes of one author in 24 hours that a contact person hears about. */
+    private const MAX_RELAYED = 10;
 
     /** @var array<string, Language> */
     private static array $languages = [];
@@ -43,6 +47,8 @@ final class Notices
         $authorId = (int) $note->created_by;
         $userId   = (int) Factory::getApplication()->getIdentity()?->id;
 
+        $this->relayed($board, $note);
+
         if (!$api) {
             return;
         }
@@ -57,6 +63,49 @@ final class Notices
             $language = $this->getLanguage($this->getUser($authorId));
             $api->sendNotice($authorId, self::SENDER, \sprintf($language->_('COM_CORKWALL_NOTICE_APPROVED'), $this->link($note), Uddeim::plain($board->title)));
         });
+    }
+
+    /** Tells the contact person that a note is on the board now: in uddeIM, or else by mail. */
+    public function relayed(object $board, object $note): void
+    {
+        $id   = $note->contact === Contact::RELAY && Extras::tellsRelay($board) ? Contact::relayOf($board, $note)['user'] ?? 0 : 0;
+        $user = $this->getUser($id);
+
+        if (!$user || $user->block || $id === (int) $note->created_by || $id === (int) Factory::getApplication()->getIdentity()?->id || $this->isBusy((int) $note->created_by)) {
+            return;
+        }
+
+        $language = $this->getLanguage($user);
+
+        if ($api = Uddeim::getApi()) {
+            Uddeim::guard(fn () => $api->sendNotice($id, self::SENDER, \sprintf($language->_('COM_CORKWALL_NOTICE_RELAY'), $this->link($note), Uddeim::plain($board->title))));
+
+            return;
+        }
+
+        $title = Mailer::line(Uddeim::noteTitle($note));
+
+        Mailer::send($user, \sprintf($language->_('COM_CORKWALL_MAIL_RELAY_SUBJECT'), $title), implode("\n\n", [
+            \sprintf($language->_('COM_CORKWALL_MAIL_RELAY'), $title, Mailer::line($board->title)),
+            $language->_('COM_CORKWALL_MAIL_RELAY_NAME'),
+            Uri::root() . Uddeim::getNoteLink($note),
+        ]));
+    }
+
+    /** An author who posts very many notes must not fill the inbox of a contact person. */
+    private function isBusy(int $authorId): bool
+    {
+        $since = Factory::getDate('-1 day')->toSql();
+        $query = $this->db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__corkwall_notes'))
+            ->where($this->db->quoteName('created_by') . ' = :author')
+            ->where($this->db->quoteName('contact') . ' = ' . $this->db->quote(Contact::RELAY))
+            ->where($this->db->quoteName('created') . ' > :since')
+            ->bind(':author', $authorId, ParameterType::INTEGER)
+            ->bind(':since', $since);
+
+        return (int) $this->db->setQuery($query)->loadResult() > self::MAX_RELAYED;
     }
 
     /** A moderator deleted a note, so the notice about it needs no attention any more. */
@@ -97,7 +146,7 @@ final class Notices
                 [$board, $note] = $items[0];
                 $text           = \count($items) > 1
                     ? \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED_MORE'), \count($items))
-                    : \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED'), Uddeim::plain(Uddeim::title($note->text)), Uddeim::plain($board->title));
+                    : \sprintf($language->_('COM_CORKWALL_NOTICE_REMOVED'), Uddeim::plain(Uddeim::noteTitle($note)), Uddeim::plain($board->title));
                 $api->sendNotice($authorId, self::SENDER, $text);
             });
         }
@@ -270,6 +319,6 @@ final class Notices
 
     private function link(object $note): string
     {
-        return '[url=' . Uri::root() . Uddeim::getNoteLink($note) . ']' . Uddeim::plain(Uddeim::title($note->text)) . '[/url]';
+        return '[url=' . Uri::root() . Uddeim::getNoteLink($note) . ']' . Uddeim::plain(Uddeim::noteTitle($note)) . '[/url]';
     }
 }

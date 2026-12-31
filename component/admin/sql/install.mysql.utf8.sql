@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_boards` (
 CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `board_id` int unsigned NOT NULL,
+  `title` varchar(100) NOT NULL DEFAULT '',
   `text` text NOT NULL,
   `topic` varchar(100) NOT NULL DEFAULT '',
   `region` varchar(100) NOT NULL DEFAULT '',
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS `#__corkwall_notes` (
   `created_by` int unsigned NOT NULL DEFAULT 0,
   `publish_down` datetime,
   `state` tinyint NOT NULL DEFAULT 1,
+  `fulfilled` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_board_state` (`board_id`, `state`),
   KEY `idx_created_by` (`created_by`)

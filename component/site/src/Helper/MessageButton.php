@@ -51,7 +51,7 @@ final class MessageButton
             $receiver = $this->isActive($note->relayUser) ? $note->relayUser : 0;
         }
 
-        if (!$this->api || !$receiver || !$note->state || $receiver === (int) $this->user->id) {
+        if (!$this->api || !$receiver || $note->isFulfilled || !$note->state || $receiver === (int) $this->user->id) {
             return null;
         }
 
@@ -65,7 +65,7 @@ final class MessageButton
 
             if ($quick !== '') {
                 $quick .= ' data-uddeim-quick-about="' . $about . '" data-uddeim-quick-about-title="'
-                    . htmlspecialchars(Uddeim::title($note->text), ENT_QUOTES, 'UTF-8') . '"';
+                    . htmlspecialchars(Uddeim::noteTitle($note), ENT_QUOTES, 'UTF-8') . '"';
             }
 
             return 'href="' . Route::_($this->api->getLinkToCompose($receiver) . '&about=' . $about) . '"' . $quick;
