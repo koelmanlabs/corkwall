@@ -64,7 +64,7 @@ final class Corkwall extends CMSPlugin implements SubscriberInterface
         }
 
         if ($model->isVisible($board, $note)) {
-            $event->setArgument('title', Uddeim::plain(Uddeim::title($note->text)));
+            $event->setArgument('title', Uddeim::plain(Uddeim::noteTitle($note)));
             $event->setArgument('link', Uddeim::getNoteLink($note));
         }
     }

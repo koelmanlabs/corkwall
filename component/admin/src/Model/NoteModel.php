@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Purpose;
@@ -64,6 +65,10 @@ class NoteModel extends AdminModel
             } else {
                 Contact::addRelays($form, $board);
                 $form->setFieldAttribute('marker', 'showon', Contact::SHOW_MARKER);
+            }
+
+            if (!Extras::hasTitles($board) && (string) $current->title === '') {
+                $form->removeField('title');
             }
 
             $hasPin = MarkerField::prepare($form, $board);
@@ -137,8 +142,24 @@ class NoteModel extends AdminModel
         // A date that the administrator chose in the form stays.
         $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
         $this->tellRemoved($shown);
+        $this->tellRelay((int) $this->getState($this->getName() . '.id'), $current);
 
         return true;
+    }
+
+    /** A contact person hears about a note that is new to them. approve() already told about a note that waited. */
+    private function tellRelay(int $id, NoteTable $before): void
+    {
+        $note  = $this->getTable();
+        $board = $this->getTable('Board');
+
+        if (!$note->load($id) || (int) $note->state !== 1 || !$board->open((int) $note->board_id)) {
+            return;
+        }
+
+        if (!$before->id || ((int) $before->state === 1 && [$before->relay, (int) $before->board_id] !== [$note->relay, (int) $note->board_id])) {
+            (new Notices($this->getDatabase()))->relayed($board, $note);
+        }
     }
 
     /** The data that the current user may store, or null. The form can be changed in the browser. */

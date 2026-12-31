@@ -17,6 +17,7 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use KoelmanLabs\Component\Corkwall\Administrator\Field\MarkerField;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
+use KoelmanLabs\Component\Corkwall\Administrator\Helper\Extras;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
@@ -35,6 +36,9 @@ class BoardModel extends FormModel
     private const REPEAT_SECONDS = 60;
 
     private const MAX_MARKERS = 500;
+
+    /** The note that the form changes, or null for a new note. */
+    private ?NoteTable $edited = null;
 
     /** A board that the current user may see, or an exception. */
     public function getBoard(int $id): object
@@ -116,6 +120,7 @@ class BoardModel extends FormModel
             $relay           = $hasRelay ? Contact::relayOf($board, $note) : null;
             $note->relayName = $relay['name'] ?? '';
             $note->relayUser = $relay['user'] ?? 0;
+            $note->isFulfilled = Extras::isFulfilled($board, $note);
             // Only for members, so search engines do not find the number.
             $note->isPhoneSecret = $hasPhone && $note->phone !== '' && !$user->id;
             $note->phone         = $hasPhone && $user->id ? $note->phone : '';
@@ -123,6 +128,9 @@ class BoardModel extends FormModel
             // The query already knows if the account of the author is active.
             $note->canRespond = !$note->isAnswered && Permissions::respond($user, $board, $note)
                 && ($note->contact === Contact::RELAY ? (bool) Responses::receiver($board, $note) : (bool) $note->user_active);
+            $note->version   = NoteTable::getVersion($note);
+            $note->canEdit   = Permissions::edit($user, $board, $note);
+            $note->canFulfil = Permissions::fulfil($user, $board, $note);
             $note->canMove   = Permissions::move($user, $board, $note);
             $note->canRenew  = Permissions::renew($user, $board, $note);
             $note->canDelete = Permissions::delete($user, $board, $note);
@@ -154,7 +162,7 @@ class BoardModel extends FormModel
     {
         $db    = $this->getDatabase();
         $query = $this->visibleNotes($board, $filters)
-            ->select($db->quoteName(['a.id', 'a.text', 'a.marker']))
+            ->select($db->quoteName(['a.id', 'a.title', 'a.text', 'a.marker']))
             ->where($db->quoteName('a.marker') . " <> ''")
             ->order($this->getOrder($board));
 
@@ -236,6 +244,7 @@ class BoardModel extends FormModel
             // A place that the administrator pinned has its own marker.
             'marker'       => isset($board->getPlaces()[$data['place'] ?? '']) ? '' : $board->cleanMarker($data['marker'] ?? ''),
             'board_id'     => (int) $board->id,
+            'title'        => $data['title'] ?? '',
             'text'         => $data['text'],
             'color'        => $data['color'] ?? 'yellow',
             'shape'        => $data['shape'] ?? '',
@@ -249,16 +258,7 @@ class BoardModel extends FormModel
         ];
 
         if ($values['contact'] === Contact::RELAY) {
-            $relays = Contact::relays($board);
-
-            // With one contact person, the form does not ask who it is.
-            if ($values['relay'] === '' && \count($relays) === 1) {
-                $values['relay'] = (string) array_key_first($relays);
-            }
-
-            if (!isset($relays[$values['relay']])) {
-                throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_RELAY'));
-            }
+            $values['relay'] = $this->chooseRelay($board, $values['relay']);
         }
 
         try {
@@ -268,6 +268,7 @@ class BoardModel extends FormModel
                 $this->lockBoard((int) $board->id);
                 $table->bind($values);
                 $table->check();
+                $this->checkLength($board, $table);
                 $this->checkDay($table);
                 // The lifetime of a note that waits starts with the approval. After its day, nobody has to approve an activity.
                 $table->publish_down = $visible || $table->event_date ? $table->getExpiry($board) : null;
@@ -303,9 +304,134 @@ class BoardModel extends FormModel
 
         if (!$visible) {
             (new Notices($this->getDatabase()))->waiting($board, $table);
+        } else {
+            (new Notices($this->getDatabase()))->relayed($board, $table);
         }
 
         return $visible;
+    }
+
+    /**
+     * Stores the changes of the author. What the form did not ask stays as it is. Returns true if the note now waits for approval.
+     *
+     * @param array $data Checked form data.
+     */
+    public function editNote(object $board, NoteTable $note, array $data, ?array $upload = null): bool
+    {
+        $db    = $this->getDatabase();
+        $user  = $this->getCurrentUser();
+        $photo = Permissions::addPhoto($user, $board) ? Photos::add($upload) : '';
+
+        try {
+            $db->transactionStart();
+
+            try {
+                $this->lockBoard((int) $board->id);
+
+                // Somebody else can have changed, approved or deleted the note since.
+                if (!$note->load((int) $note->id) || !Permissions::edit($user, $board, $note)) {
+                    throw new \UnexpectedValueException(Text::_('COM_CORKWALL_NOTE_GONE'));
+                }
+
+                $before = clone $note;
+                $note->bind($this->changes($board, $note, $data));
+
+                if ($photo !== '' || !empty($data['remove_photo'])) {
+                    $note->photo = $photo;
+                }
+
+                $note->check();
+                $this->checkLength($board, $note, $before);
+
+                if ($note->event_date !== $before->event_date) {
+                    $this->checkDay($note);
+                    $note->publish_down = $note->getExpiry($board);
+                }
+
+                $isChanged = NoteTable::getVersion($note) !== NoteTable::getVersion($before);
+
+                // Otherwise somebody could get a harmless note approved, and change it after that.
+                if ($isChanged && $board->approval && !Permissions::moderate($user, $board)) {
+                    $note->state = 0;
+                }
+
+                $note->store(true);
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+
+                throw $e;
+            }
+        } catch (\Throwable $e) {
+            Photos::delete($photo);
+
+            throw $e;
+        }
+
+        if ($note->photo !== $before->photo) {
+            Photos::delete($before->photo);
+        }
+
+        $notices = new Notices($db);
+
+        if (!$note->state && $before->state) {
+            $notices->waiting($board, $note);
+        } elseif ($note->state && $note->relay !== $before->relay) {
+            $notices->relayed($board, $note);
+        }
+
+        return !$note->state;
+    }
+
+    /** The values of the fields that the form had. The settings of the board can have changed since the note was made. */
+    private function changes(object $board, NoteTable $note, array $data): array
+    {
+        $values = array_intersect_key($data, array_flip(NoteTable::CONTENT));
+        unset($values['author_name'], $values['relay']);
+
+        if (($values['region'] ?? '') === '*') {
+            $values['region'] = '';
+        }
+
+        if (isset($board->getPlaces()[$values['place'] ?? $note->place])) {
+            $values['marker'] = '';
+        } elseif (isset($values['marker'])) {
+            $values['marker'] = $board->cleanMarker($values['marker']);
+        }
+
+        if (($values['contact'] ?? $note->contact) === Contact::RELAY) {
+            $relay = $data['relay'] ?? '';
+            // The note stays with a contact person who is gone, until the author chooses another. Nobody else may see the name by accident.
+            $values['relay'] = $relay === '' && $note->contact === Contact::RELAY ? $note->relay : $this->chooseRelay($board, $relay);
+        }
+
+        return $values;
+    }
+
+    /** The ID of the contact person that the author chose, or an exception. */
+    private function chooseRelay(object $board, string $relay): string
+    {
+        $relays = Contact::relays($board);
+
+        // With one contact person, the form does not ask who it is.
+        if ($relay === '' && \count($relays) === 1) {
+            $relay = (string) array_key_first($relays);
+        }
+
+        if (!isset($relays[$relay])) {
+            throw new \UnexpectedValueException(Text::_('COM_CORKWALL_ERROR_RELAY'));
+        }
+
+        return $relay;
+    }
+
+    private function checkLength(object $board, NoteTable $note, ?NoteTable $before = null): void
+    {
+        $max = Extras::maxLength($board, $before);
+
+        if (mb_strlen($note->text) > $max) {
+            throw new \UnexpectedValueException(Text::sprintf('COM_CORKWALL_ERROR_TEXT_LENGTH', $max));
+        }
     }
 
     /** An activity must be possible to go to. The limit keeps notes from staying on the board for ever. */
@@ -339,7 +465,7 @@ class BoardModel extends FormModel
         $db    = $this->getDatabase();
         $since = Factory::getDate('-' . self::REPEAT_SECONDS . ' seconds')->toSql();
         $query = $this->currentNotes((int) $new->board_id)
-            ->select($db->quoteName(['a.text', 'a.topic', 'a.region', 'a.event_date', 'a.event_time', 'a.place', 'a.marker', 'a.color', 'a.shape', 'a.author_name', 'a.contact', 'a.relay', 'a.phone', 'a.photo']))
+            ->select($db->quoteName(array_map(static fn (string $field): string => 'a.' . $field, [...NoteTable::CONTENT, 'photo'])))
             ->where($db->quoteName('a.created_by') . ' = :author')
             ->where($db->quoteName('a.created') . ' >= :since')
             ->bind(':author', $new->created_by, ParameterType::INTEGER)
@@ -347,7 +473,7 @@ class BoardModel extends FormModel
 
         foreach ($db->setQuery($query)->loadObjectList() as $note) {
             if (
-                [$note->text, $note->topic, $note->region, $note->event_date, $note->event_time, $note->place, $note->marker, $note->color, $note->shape, $note->author_name, $note->contact, $note->relay, $note->phone] === [$new->text, $new->topic, $new->region, $new->event_date, $new->event_time, $new->place, $new->marker, $new->color, $new->shape, $new->author_name, $new->contact, $new->relay, $new->phone]
+                !array_filter(NoteTable::CONTENT, static fn (string $field): bool => (string) $note->$field !== (string) $new->$field)
                 && Photos::isSame($note->photo, (string) $new->photo)
             ) {
                 return true;
@@ -357,10 +483,26 @@ class BoardModel extends FormModel
         return false;
     }
 
-    /** The form for a new note on a board. */
-    public function getNoteForm(object $board, bool $loadData = true)
+    /** The form for a new note on a board, or to change a note. */
+    public function getNoteForm(object $board, bool $loadData = true, ?NoteTable $note = null)
     {
-        $form   = $this->getForm([], $loadData);
+        $this->edited = $note;
+        $form         = $this->getForm([], $loadData);
+        $form->setFieldAttribute('text', 'maxlength', (string) Extras::maxLength($board, $note));
+
+        if (!Extras::hasTitles($board)) {
+            // A title from before stays, but is not needed any more.
+            if ((string) $note?->title === '') {
+                $form->removeField('title');
+            } else {
+                $form->setFieldAttribute('title', 'required', 'false');
+            }
+        }
+
+        if ((string) $note?->photo === '') {
+            $form->removeField('remove_photo');
+        }
+
         $topics = $board->getTopics();
 
         if (!$board->isWall() || Style::hasFixedPaper($board)) {
@@ -373,7 +515,9 @@ class BoardModel extends FormModel
 
         if (!Permissions::addPhoto($this->getCurrentUser(), $board)) {
             $form->removeField('photo');
-        } elseif ($form->getField('shape')) {
+        }
+
+        if (($form->getField('photo') || $form->getField('remove_photo')) && $form->getField('shape')) {
             $form->getField('shape')->addOption('COM_CORKWALL_SHAPE_POLAROID', ['value' => 'polaroid']);
         }
 
@@ -439,6 +583,11 @@ class BoardModel extends FormModel
     {
         $choices = Contact::choices($board, $this->getCurrentUser());
 
+        // An author who changes a note keeps its way, also if the board no longer offers it. An anonymous note must not get a name by accident.
+        if ($this->edited && !\in_array($this->edited->contact, $choices, true)) {
+            $choices[] = $this->edited->contact;
+        }
+
         foreach ($choices as $way) {
             $form->getField('contact')->addOption(Contact::label($way, $board), ['value' => $way]);
         }
@@ -497,7 +646,15 @@ class BoardModel extends FormModel
 
     protected function loadFormData()
     {
-        return Factory::getApplication()->getUserState('com_corkwall.note.data', []);
+        $data = (array) Factory::getApplication()->getUserState('com_corkwall.note.data', []);
+        $id   = (int) $this->edited?->id;
+
+        // What the user typed before a mistake, if it was in this form.
+        if ($data && (int) ($data['edit'] ?? 0) === $id) {
+            return $data;
+        }
+
+        return $id ? ['region' => $this->edited->region === '' ? '*' : $this->edited->region] + $this->edited->getProperties() : [];
     }
 
     /** The notes that share a page with the next note. */
@@ -534,8 +691,8 @@ class BoardModel extends FormModel
 
         if ($search !== '') {
             $like = '%' . addcslashes(mb_strtolower($search), '\\%_') . '%';
-            $query->where('(LOWER(' . $db->quoteName('a.text') . ') LIKE :search OR LOWER(' . $db->quoteName('a.place') . ') LIKE :place)')
-                ->bind([':search', ':place'], $like);
+            $query->where('(LOWER(' . $db->quoteName('a.text') . ') LIKE :search OR LOWER(' . $db->quoteName('a.place') . ') LIKE :place OR LOWER(' . $db->quoteName('a.title') . ') LIKE :title)')
+                ->bind([':search', ':place', ':title'], $like);
         }
 
         if ($topic !== '') {
@@ -578,6 +735,8 @@ class BoardModel extends FormModel
         return $db->getQuery(true)
             ->from($db->quoteName('#__corkwall_notes', 'a'))
             ->where($db->quoteName('a.board_id') . ' = :board')
+            // Not those in the trash.
+            ->where($db->quoteName('a.state') . ' >= 0')
             ->where('(' . $db->quoteName('a.publish_down') . ' IS NULL OR ' . $db->quoteName('a.publish_down') . ' > :now)')
             ->bind(':board', $boardId, ParameterType::INTEGER)
             ->bind(':now', $now);

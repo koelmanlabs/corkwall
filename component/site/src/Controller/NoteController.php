@@ -18,6 +18,7 @@ use Joomla\Database\DatabaseInterface;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Notices;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Responses;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
 use KoelmanLabs\Component\Corkwall\Site\Model\BoardModel;
@@ -37,9 +38,7 @@ class NoteController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        // Each field has one value. A changed form can send lists.
-        $data = array_filter($this->input->post->get('jform', [], 'array'), 'is_scalar');
-
+        $data = $this->getData();
         $full = $model->getFullMessage($board);
 
         if ($full) {
@@ -48,22 +47,16 @@ class NoteController extends BaseController
             return;
         }
 
-        $valid = $model->validate($model->getNoteForm($board, false), $data);
+        $valid = $this->validate($model, $board, $data);
 
-        if ($valid === false) {
-            foreach ($model->getErrors() as $error) {
-                $this->app->enqueueMessage($error instanceof \Exception ? $error->getMessage() : $error, 'warning');
-            }
-
+        if ($valid === null) {
             $this->back($board, '', 'warning', $data);
 
             return;
         }
 
         try {
-            // Joomla 5 silently leaves out a suspicious file, unless it is asked for the raw data. Photos checks the file.
-            $files   = $this->input->files->get('jform', [], 'raw');
-            $visible = $model->addNote($board, $valid, $files['photo'] ?? null);
+            $visible = $model->addNote($board, $valid, $this->getUpload());
         } catch (\UnexpectedValueException $e) {
             $this->app->enqueueMessage($e->getMessage(), 'warning');
             $this->back($board, '', 'warning', $data);
@@ -72,6 +65,76 @@ class NoteController extends BaseController
         }
 
         $this->back($board, $visible ? 'COM_CORKWALL_NOTE_ADDED' : 'COM_CORKWALL_NOTE_WAITS');
+    }
+
+    /** The author changes a note. */
+    public function save(): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::edit($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $model = $this->board();
+        $data  = $this->getData();
+        $valid = $this->validate($model, $board, $data, $note);
+        $id    = (int) $note->id;
+
+        if ($valid === null) {
+            $this->back($board, '', 'warning', ['edit' => $id] + $data, ['edit' => $id]);
+
+            return;
+        }
+
+        try {
+            $waits = $model->editNote($board, $note, $valid, $this->getUpload());
+        } catch (\UnexpectedValueException $e) {
+            $this->app->enqueueMessage($e->getMessage(), 'warning');
+            $this->back($board, '', 'warning', ['edit' => $id] + $data, ['edit' => $id]);
+
+            return;
+        }
+
+        $this->back($board, $waits ? 'COM_CORKWALL_NOTE_WAITS' : 'COM_CORKWALL_NOTE_SAVED', 'message', [], ['noteid' => $id]);
+    }
+
+    /** The author found what the note asks for, or takes that back. */
+    public function fulfil(): void
+    {
+        $this->setFulfilled(1);
+    }
+
+    public function reopen(): void
+    {
+        $this->setFulfilled(0);
+    }
+
+    private function setFulfilled(int $value): void
+    {
+        $this->checkToken();
+        $found = $this->boardAndNoteOrBack();
+
+        if (!$found) {
+            return;
+        }
+
+        [$board, $note] = $found;
+
+        if (!Permissions::fulfil($this->app->getIdentity(), $board, $note)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $note->fulfilled = $value;
+        $note->store();
+        $this->back($board, $value ? 'COM_CORKWALL_NOTE_FULFILLED' : 'COM_CORKWALL_NOTE_REOPENED');
     }
 
     public function delete(): void
@@ -113,6 +176,15 @@ class NoteController extends BaseController
 
         if (!Permissions::moderate($this->app->getIdentity(), $board)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $version = Request::string($this->input->post, 'version');
+
+        // The author changed the note while the moderator was reading it.
+        if (!$note->state && $version !== '' && $version !== NoteTable::getVersion($note)) {
+            $this->back($board, 'COM_CORKWALL_NOTE_CHANGED', 'warning');
+
+            return;
         }
 
         if (!$note->state) {
@@ -283,6 +355,39 @@ class NoteController extends BaseController
         $this->app->close();
     }
 
+    /** Each field has one value. A changed form can send lists. */
+    private function getData(): array
+    {
+        $data = array_filter($this->input->post->get('jform', [], 'array'), 'is_scalar');
+        unset($data['edit']);
+
+        return $data;
+    }
+
+    /** The checked data, or null after a message about what is wrong. */
+    private function validate(BoardModel $model, object $board, array $data, ?NoteTable $note = null): ?array
+    {
+        $valid = $model->validate($model->getNoteForm($board, false, $note), $data);
+
+        if ($valid !== false) {
+            return $valid;
+        }
+
+        foreach ($model->getErrors() as $error) {
+            $this->app->enqueueMessage($error instanceof \Exception ? $error->getMessage() : $error, 'warning');
+        }
+
+        return null;
+    }
+
+    /** Joomla 5 silently leaves out a suspicious file, unless it is asked for the raw data. Photos checks the file. */
+    private function getUpload(): ?array
+    {
+        $files = $this->input->files->get('jform', [], 'raw');
+
+        return $files['photo'] ?? null;
+    }
+
     private function reports(): Reports
     {
         return new Reports(Factory::getContainer()->get(DatabaseInterface::class));
@@ -325,12 +430,12 @@ class NoteController extends BaseController
         }
     }
 
-    private function back(object $board, string $message = '', string $type = 'message', array $data = []): void
+    private function back(object $board, string $message = '', string $type = 'message', array $data = [], array $extra = []): void
     {
         unset($data['captcha']);
         $this->app->setUserState('com_corkwall.note.data', $data);
 
-        $query = array_filter([
+        $query = array_filter($extra + [
             'Itemid' => Request::int($this->input, 'Itemid'),
             'start'  => max(0, Request::int($this->input->post, 'start')),
             'search' => Request::string($this->input->post, 'search'),
@@ -340,6 +445,7 @@ class NoteController extends BaseController
             'place'  => Request::string($this->input->post, 'place'),
         ]);
         $url = 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id . ($query ? '&' . http_build_query($query) : '');
-        $this->setRedirect(Route::_($url, false), $message ? Text::_($message) : null, $type);
+        $hash  = isset($extra['noteid']) ? '#note-' . $extra['noteid'] : '';
+        $this->setRedirect(Route::_($url, false) . $hash, $message ? Text::_($message) : null, $type);
     }
 }

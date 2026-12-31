@@ -9,8 +9,6 @@
 namespace KoelmanLabs\Component\Corkwall\Administrator\Helper;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Log\Log;
-use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -88,12 +86,7 @@ final class Responses
     /** Sends the mail, or forgets the response if that fails, so the user can try again. */
     public function send(object $board, object $note, User $sender, User $receiver, string $message): bool
     {
-        try {
-            $isSent = $this->mail($board, $note, $sender, $receiver, $message);
-        } catch (\Throwable $e) {
-            $isSent = false;
-            Log::add('CorkWall, mail: ' . $e->getMessage(), Log::ERROR, 'com_corkwall');
-        }
+        $isSent = $this->mail($board, $note, $sender, $receiver, $message);
 
         if (!$isSent) {
             $noteId = (int) $note->id;
@@ -113,31 +106,22 @@ final class Responses
     private function mail(object $board, object $note, User $sender, User $receiver, string $message): bool
     {
         $language = (new Notices($this->db))->getLanguage($receiver);
-        $name     = self::line(Reports::nameField() === 'u.username' ? $sender->username : $sender->name);
-        $title    = self::line(Uddeim::title($note->text));
+        $name     = Mailer::line(Reports::nameField() === 'u.username' ? $sender->username : $sender->name);
+        $title    = Mailer::line(Uddeim::noteTitle($note));
         $way      = match ($note->contact) {
             Contact::RELAY     => 'RELAY',
             Contact::ANONYMOUS => 'ANONYMOUS',
             default            => 'AUTHOR',
         };
         $text = implode("\n\n", [
-            \sprintf($language->_('COM_CORKWALL_MAIL_INTRO_' . ($way === 'RELAY' ? 'RELAY' : 'AUTHOR')), $name, $title, self::line($board->title)),
+            \sprintf($language->_('COM_CORKWALL_MAIL_INTRO_' . ($way === 'RELAY' ? 'RELAY' : 'AUTHOR')), $name, $title, Mailer::line($board->title)),
             '> ' . str_replace("\n", "\n> ", $message),
             \sprintf($language->_('COM_CORKWALL_MAIL_ANSWER_' . $way), $name, $sender->email),
             Uri::root() . Uddeim::getNoteLink($note),
         ]);
 
-        $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
-        $mailer->addRecipient($receiver->email);
-        $mailer->setSubject(\sprintf($language->_('COM_CORKWALL_MAIL_SUBJECT'), $title));
-        $mailer->setBody($text);
-
         // An automatic answer, such as one for a holiday, must not tell the sender who an anonymous author is. It goes to the site.
-        if ($way !== 'ANONYMOUS') {
-            $mailer->addReplyTo($sender->email, $name);
-        }
-
-        return $mailer->send() === true;
+        return Mailer::send($receiver, \sprintf($language->_('COM_CORKWALL_MAIL_SUBJECT'), $title), $text, $way === 'ANONYMOUS' ? null : $sender, $name);
     }
 
     /** The message as the user typed it, without control characters, or an empty string. */
@@ -196,10 +180,5 @@ final class Responses
             ->bind(':since', $since);
 
         return (int) $this->db->setQuery($query)->loadResult() >= self::MAX_PER_DAY;
-    }
-
-    private static function line(string $text): string
-    {
-        return trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text));
     }
 }

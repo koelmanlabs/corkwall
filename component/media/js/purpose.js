@@ -22,7 +22,14 @@ const relayRows = () => [...(relays()?.querySelectorAll('.subform-repeatable-gro
 const isEmpty = (row) => !row.querySelector('input[name$="[name]"]')?.value.trim();
 
 const contacts = '[params][contacts][]';
-const respond = '[params][respond]';
+const switches = ['[params][respond]', '[params][fulfil]', '[params][titles]'];
+const length = '[params][max_text]';
+const bankIs = (ways, on, max) => chosen(contacts) === ways && switches.every((name) => chosen(name) === on) && text(length) === max;
+const setBank = (ways, on, max) => {
+	choose(contacts, ways);
+	switches.forEach((name) => choose(name, on));
+	fields(length).forEach((field) => { field.value = max; });
+};
 const presets = {
 	area: {
 		isUnused: () => text('[regions]') === '' && text('[map_type]') === '' && chosen('[events]') === '0',
@@ -31,18 +38,16 @@ const presets = {
 		off: () => choose('[events]', '0'),
 	},
 	bank: {
-		isUnused: () => !relayRows().length && chosen(contacts) === 'name' && chosen(respond) === '0',
-		isUntouched: () => relayRows().every(isEmpty) && chosen(contacts) === 'name,anonymous,relay',
+		isUnused: () => !relayRows().length && bankIs('name', '0', '500'),
+		isUntouched: () => relayRows().every(isEmpty) && bankIs('name,anonymous,relay', '1', '2000'),
 		on: () => {
-			choose(contacts, 'name,anonymous,relay');
-			choose(respond, '1');
+			setBank('name,anonymous,relay', '1', '2000');
 			// The board needs at least one contact person, so show where to enter it.
 			relays()?.querySelector('.group-add')?.click();
 		},
 		off: () => {
 			relayRows().forEach((row) => row.querySelector('.group-remove')?.click());
-			choose(contacts, 'name');
-			choose(respond, '0');
+			setBank('name', '0', '500');
 		},
 	},
 };

@@ -29,7 +29,7 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 	<?php endif; ?>
 	<ul class="corkwall-wall <?php echo $this->escape($style->wallClass()); ?>" style="<?php echo $this->escape($style->wallStyle()); ?>--corkwall-height:<?php echo $height; ?>rem;--corkwall-full:<?php echo $full; ?>rem">
 		<?php foreach ($this->notes as $note) : ?>
-			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $style->noteClass($note); ?><?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>"
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-note corkwall-<?php echo $this->escape($note->color); ?><?php echo $style->noteClass($note); ?><?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>"
 				style="--x:<?php echo (int) $note->pos_x; ?>;--y:<?php echo (int) $note->pos_y; ?>;--tilt:<?php echo $style->tilt($note); ?>deg"
 				data-id="<?php echo (int) $note->id; ?>" data-x="<?php echo (int) $note->pos_x; ?>" data-y="<?php echo (int) $note->pos_y; ?>"<?php echo $note->canMove && !$this->inColumns ? ' data-movable' : ''; ?>>
 				<?php if ($note->canMove && !$this->inColumns) : ?>
@@ -42,14 +42,14 @@ $height = Placement::visibleHeight($this->notes, (int) $this->board->per_page, $
 				<?php endif; ?>
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
-				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
+				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('text'); ?>
 				<p class="corkwall-meta">
 					<?php if ($note->author) : ?><span><?php if ($note->avatar) : ?><img class="corkwall-photo" src="<?php echo $this->escape($note->avatar); ?>" alt="" loading="lazy" width="20" height="20"> <?php endif; ?><?php if ($note->profile) : ?><a href="<?php echo $this->escape($note->profile); ?>"><?php echo $this->escape($note->author); ?></a><?php else : ?><?php echo $this->escape($note->author); ?><?php endif; ?><?php if ($note->isHidden && $note->showAuthor) : ?> <small><?php echo Text::_('COM_CORKWALL_HIDDEN'); ?></small><?php endif; ?></span><?php endif; ?>
 					<?php if (!$this->board->events || !$note->event_date) : ?>
 						<time datetime="<?php echo HTMLHelper::_('date', $note->created, 'c'); ?>"><?php echo HTMLHelper::_('date', $note->created, Text::_('DATE_FORMAT_LC4')); ?></time>
 					<?php endif; ?>
 				</p>
-				<?php $this->note = $note; ?>
 				<?php echo $this->loadTemplate('contact'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>

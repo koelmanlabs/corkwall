@@ -44,7 +44,13 @@ final class Uddeim
         }
     }
 
-    /** A note has no title, so the start of its text is used. */
+    /** The title of a note, or the start of its text. */
+    public static function noteTitle(object $note): string
+    {
+        return self::title((string) ($note->title ?? '') !== '' ? $note->title : $note->text);
+    }
+
+    /** The start of a text. */
     public static function title(string $text): string
     {
         $text = trim((string) preg_replace('/\s+/u', ' ', $text));

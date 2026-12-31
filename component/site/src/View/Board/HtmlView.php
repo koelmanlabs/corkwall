@@ -16,6 +16,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Tiles;
 use KoelmanLabs\Component\Corkwall\Administrator\Table\BoardTable;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 use KoelmanLabs\Component\Corkwall\Site\Helper\MessageButton;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Permissions;
 use KoelmanLabs\Component\Corkwall\Site\Helper\Request;
@@ -30,6 +31,9 @@ class HtmlView extends BaseHtmlView
     protected array $notes = [];
 
     protected $form;
+
+    /** The note that the user is changing, or null. */
+    protected ?NoteTable $edited = null;
 
     protected bool $canCreate = false;
 
@@ -116,7 +120,8 @@ class HtmlView extends BaseHtmlView
         $this->canModerate = Permissions::moderate($user, $this->board);
         $this->canCreate   = Permissions::create($user, $this->board);
         $this->fullMessage = $this->canCreate ? $model->getFullMessage($this->board) : '';
-        $this->form        = $this->canCreate && !$this->fullMessage ? $model->getNoteForm($this->board) : null;
+        $this->edited      = $this->findEdited($model, Request::int($input->get, 'edit'));
+        $this->form        = $this->edited || ($this->canCreate && !$this->fullMessage) ? $model->getNoteForm($this->board, true, $this->edited) : null;
         $this->action      = Route::_('index.php?option=com_corkwall&view=board&id=' . (int) $this->board->id);
 
         $app->setUserState('com_corkwall.note.data', null);
@@ -191,7 +196,7 @@ class HtmlView extends BaseHtmlView
             $marker = $this->board->cleanMarker($note->marker);
 
             if ($marker !== '') {
-                $groups[$marker][] = ['id' => (int) $note->id, 'text' => mb_strimwidth($note->text, 0, 80, '…'), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
+                $groups[$marker][] = ['id' => (int) $note->id, 'text' => mb_strimwidth($note->title !== '' ? $note->title : $note->text, 0, 80, '…'), 'url' => $this->getNoteUrl((int) $note->id) . '#note-' . (int) $note->id];
             }
         }
 
@@ -211,6 +216,27 @@ class HtmlView extends BaseHtmlView
     protected function countText(int $number): string
     {
         return Text::plural($this->board->events ? 'COM_CORKWALL_N_ACTIVITIES' : 'COM_CORKWALL_N_NOTES', $number);
+    }
+
+    private function findEdited(BoardModel $model, int $id): ?NoteTable
+    {
+        if (!$id) {
+            return null;
+        }
+
+        try {
+            $note = $model->getNote($id);
+        } catch (\RuntimeException) {
+            $note = null;
+        }
+
+        if ($note && (int) $note->board_id === (int) $this->board->id && Permissions::edit($this->getCurrentUser(), $this->board, $note)) {
+            return $note;
+        }
+
+        Factory::getApplication()->enqueueMessage(Text::_('COM_CORKWALL_NOTE_GONE'), 'info');
+
+        return null;
     }
 
     /** A link in a message can point to one note. Returns where its page starts. */

@@ -20,7 +20,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 <?php else : ?>
 	<ul class="corkwall-messages">
 		<?php foreach ($this->notes as $note) : ?>
-			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
+			<li id="note-<?php echo (int) $note->id; ?>" class="corkwall-message<?php echo $note->state ? '' : ' is-pending'; ?><?php echo $note->isFulfilled ? ' is-fulfilled' : ''; ?><?php echo (int) $note->id === $this->target ? ' is-target' : ''; ?>">
 				<div class="corkwall-message-head">
 					<?php if ($note->author) : ?>
 						<?php if ($note->avatar) : ?>
@@ -38,8 +38,8 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php endif; ?>
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
-				<p class="corkwall-text"><?php echo nl2br($this->escape($note->text)); ?></p>
 				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('text'); ?>
 				<?php echo $this->loadTemplate('contact'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>
 			</li>

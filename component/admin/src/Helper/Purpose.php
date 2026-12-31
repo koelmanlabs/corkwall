@@ -32,7 +32,7 @@ final class Purpose
     private const FEATURES = [
         self::SIMPLE => [],
         self::AREA   => ['topics', 'photos', 'regions', 'events', 'map'],
-        self::BANK   => ['topics', 'photos', 'contact'],
+        self::BANK   => ['topics', 'photos', 'contact', 'vacancies'],
     ];
 
     /** The columns of a feature, and their values when it is off. */
@@ -46,7 +46,8 @@ final class Purpose
 
     /** The same for the settings in params. The contact people stay: they may still see who wrote the notes that go through them. */
     private const PARAMS = [
-        'contact' => ['contacts' => [Contact::NAME], 'respond' => 0],
+        'contact'   => ['contacts' => [Contact::NAME], 'respond' => 0, 'relay_notice' => 0],
+        'vacancies' => ['fulfil' => 0, 'titles' => 0, 'max_text' => 500],
     ];
 
     public static function of(object $board): string
