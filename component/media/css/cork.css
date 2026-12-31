@@ -13,7 +13,7 @@
   list-style: none;
   border: .75rem solid #7a4a24;
   border-radius: .5rem;
-  box-shadow: inset 0 0 1rem rgb(0 0 0 / .45);
+  box-shadow: inset 0 0 1rem rgb(0 0 0 / .45), 0 .15rem .5rem rgb(0 0 0 / .3);
 }
 .corkwall-bg-cork { background: #c8955c url("../images/cork.svg"); }
 .corkwall-bg-darkcork { background: #8d5f38 url("../images/cork.svg"); }
@@ -26,7 +26,8 @@
   left: calc(var(--edge) + var(--x) * (100% - 2 * var(--edge)) / 1000);
   top: calc(var(--edge) + var(--y) * (var(--corkwall-full) - 2 * var(--edge)) / 1000);
   box-sizing: border-box;
-  width: var(--note);
+  /* Wider where there is room, see Placement::room(). */
+  width: clamp(var(--note), var(--room, 0) * (100% - 2 * var(--edge)), 14rem);
   padding: 2rem .85rem .75rem;
   color: #222;
   background: var(--paper);
@@ -43,6 +44,8 @@
 /* An open report field stays on top of the notes around it. */
 .corkwall-note:has(details[open]) { z-index: 3; }
 .corkwall-note[data-movable] { cursor: grab; }
+/* A move must not select text, but the text of an opened note can be copied. */
+:not(.is-columns) > .corkwall-wall > .corkwall-note[data-movable]:not(.is-open) { user-select: none; }
 .corkwall-note.is-moving { cursor: grabbing; user-select: none; }
 
 .corkwall-pin {
@@ -55,9 +58,12 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%, #ff9d90 0 6%, #d92f1f 22% 34%, transparent 37%);
+  background: radial-gradient(circle at 42% 38%, color-mix(in srgb, var(--pin, #d92f1f) 45%, #fff) 0 6%, var(--pin, #d92f1f) 22% 34%, transparent 37%);
   filter: drop-shadow(.1rem .2rem .1rem rgb(0 0 0 / .45));
 }
+li:nth-child(4n + 2) > .corkwall-pin { --pin: #1f62c9; }
+li:nth-child(4n + 3) > .corkwall-pin { --pin: #1d8a4a; }
+li:nth-child(4n) > .corkwall-pin { --pin: #e09a00; }
 button.corkwall-pin { cursor: grab; touch-action: none; }
 button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 
@@ -65,22 +71,23 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .corkwall-note .corkwall-labels { flex-wrap: nowrap; }
 .corkwall-note .corkwall-labels > * { min-width: 2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .corkwall-note .corkwall-place { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.corkwall-text { margin: 0 0 .5rem; max-height: 7.5rem; line-height: 1.5; overflow: auto; overflow-wrap: anywhere; }
-.corkwall-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin: 0; font-size: .75rem; color: #444; overflow-wrap: anywhere; }
+/* Fewer lines of text next to a title, a photo or the way to reach the author, so a note stays in its row. */
+:where(.corkwall-note) { --lines: 5; }
+.corkwall-note:has(.corkwall-title, .corkwall-contact) { --lines: 3; }
+.corkwall-note:has(.corkwall-picture), .corkwall-note:has(.corkwall-title):has(.corkwall-contact) { --lines: 2; }
+.corkwall-text { margin: 0 0 .4rem; max-height: calc(var(--lines) * 1.5em); font-size: .9rem; line-height: 1.5; overflow: auto; overflow-wrap: anywhere; }
+.corkwall-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; margin: 0; font-size: .75rem; color: #444; overflow-wrap: anywhere; }
 
 .corkwall-note .corkwall-reports ul { max-height: 6rem; overflow: auto; }
 
-/* The way to reach the author needs up to three lines, so there is less room for the text. The rest of the text scrolls. */
-:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-text { max-height: 4.5rem; }
-:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-picture img { height: 3rem; }
-:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-contact) .corkwall-picture + .corkwall-text { max-height: 3rem; }
+:not(.is-columns) > .corkwall-wall > .corkwall-note:not(.is-open):has(.corkwall-contact) .corkwall-picture img { height: 3rem; }
 .corkwall-note .corkwall-contact { margin-top: .35rem; font-size: .8rem; }
 
 .is-columns .corkwall-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; align-items: start; height: auto; padding: 1rem; }
 .is-columns .corkwall-empty { height: 14rem; }
-.is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: .85rem; transform: none; cursor: auto; }
-.is-columns .corkwall-pin { display: none; }
-.is-columns .corkwall-text, .is-columns .corkwall-reports ul { max-height: none; }
+.is-columns .corkwall-note { position: relative; left: auto; top: auto; width: auto; padding-top: 1.75rem; transform: rotate(calc(var(--tilt) * .2)); cursor: auto; }
+.is-columns .corkwall-pin { cursor: auto; }
+.is-columns .corkwall-reports ul { max-height: none; }
 .is-columns .corkwall-note .corkwall-labels { flex-wrap: wrap; }
 .is-columns .corkwall-note .corkwall-labels > * { white-space: normal; }
 .is-columns .corkwall-note .corkwall-place { display: block; }
@@ -90,15 +97,10 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 /* A note with a photo is as high as one with a long text, so notes still do not overlap. */
 .corkwall-note .corkwall-picture { margin-bottom: .25rem; }
 .corkwall-note .corkwall-picture img { height: 4.25rem; }
-.corkwall-note .corkwall-picture + .corkwall-text { max-height: 3rem; }
 .is-columns .corkwall-note .corkwall-picture img { height: auto; }
-.is-columns .corkwall-note .corkwall-picture + .corkwall-text { max-height: none; }
-/* A title is one line, so the text has one line less. */
-.corkwall-note .corkwall-title { overflow: hidden; color: inherit; font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
-:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-title) .corkwall-text { max-height: 4.5rem; }
-:not(.is-columns) > .corkwall-wall > .corkwall-note:has(.corkwall-title):has(.corkwall-contact, .corkwall-picture) .corkwall-text { max-height: 3rem; }
-.is-columns .corkwall-note .corkwall-title { white-space: normal; }
-.is-columns .corkwall-text { max-height: 36rem; }
+.corkwall-note .corkwall-title { display: -webkit-box; margin-bottom: .35rem; overflow: hidden; color: inherit; font-size: 1rem; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.is-columns .corkwall-note .corkwall-title { display: block; }
+.is-columns .corkwall-text { max-height: 36rem; font-size: 1rem; }
 .corkwall-note .corkwall-actions { gap: 0 .6rem; }
 .corkwall-note .corkwall-actions button, .corkwall-note .corkwall-actions a { padding: .1rem 0; font-size: .75rem; }
 .corkwall-note .corkwall-actions a { color: inherit; }
@@ -107,3 +109,18 @@ button.corkwall-pin:focus-visible { outline: 3px solid #0b57d0; }
 .corkwall-note .corkwall-details div { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .corkwall-note .corkwall-details :is(dt, dd), .corkwall-note .corkwall-details .corkwall-place { display: inline; }
 .is-columns .corkwall-note .corkwall-details div { display: block; }
+
+/* A note shows its start. One button, or a click on the note, shows all of it, see board.js. */
+.corkwall-open { min-height: 1.5rem; margin-inline-start: auto; padding: 0 .15rem; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; }
+.corkwall-open:focus-visible { outline: 3px solid #0b57d0; }
+.is-columns .corkwall-open { display: none; }
+.can-open:not(.is-columns) .corkwall-note:not(.is-open) .corkwall-extra { display: none; }
+.can-open:not(.is-columns) .corkwall-note:not(.is-open) .corkwall-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); line-clamp: var(--lines); }
+.can-open:not(.is-columns) .corkwall-note:not(.is-open, [data-movable]) { cursor: pointer; }
+:not(.is-columns) > .corkwall-wall > .corkwall-note.is-open { z-index: 4; width: min(22rem, 100% - 2 * var(--edge)); cursor: auto; transform: translate(calc(var(--x) * -.1%), calc(var(--y) * -.1%)); }
+.is-open .corkwall-text { max-height: 24rem; font-size: 1rem; }
+.is-open .corkwall-title, .is-open .corkwall-details div, .is-open .corkwall-place { display: block; }
+.is-open .corkwall-title { font-size: 1.15rem; }
+.is-open .corkwall-labels { flex-wrap: wrap; }
+.is-open .corkwall-labels > * { white-space: normal; }
+.is-open .corkwall-picture img { height: auto; max-height: 18rem; }

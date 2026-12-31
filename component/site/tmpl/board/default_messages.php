@@ -39,6 +39,7 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
 				<?php echo Labels::render($note, $this->board, $this->getMapUrl($note)); ?>
 				<?php echo Photos::render($note); ?>
 				<?php $this->note = $note; ?>
+				<?php echo $this->loadTemplate('title'); ?>
 				<?php echo $this->loadTemplate('text'); ?>
 				<?php echo $this->loadTemplate('contact'); ?>
 				<?php echo $this->loadTemplate('actions'); ?>

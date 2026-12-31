@@ -26,7 +26,7 @@ foreach ($this->filters as $name => $value) {
 }
 ?>
 <?php if ($this->note->event_date && Extras::hasDays($this->board)) : ?>
-	<p class="corkwall-write"><a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.calendar&id=' . (int) $this->note->id); ?>" rel="nofollow"><?php echo Text::_('COM_CORKWALL_CALENDAR'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
+	<p class="corkwall-write corkwall-extra"><a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.calendar&id=' . (int) $this->note->id); ?>" rel="nofollow"><?php echo Text::_('COM_CORKWALL_CALENDAR'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
 <?php endif; ?>
 <?php if ($message !== null) : ?>
 	<p class="corkwall-write"><a <?php echo $message; ?>><?php echo Text::_('COM_CORKWALL_WRITE'); ?><span class="visually-hidden"> <?php echo Text::sprintf('COM_CORKWALL_WRITE_TO', $this->escape($this->note->showAuthor ? $this->note->author : $this->note->relayName)); ?></span></a></p>
@@ -96,7 +96,7 @@ foreach ($this->filters as $name => $value) {
 <?php if ($this->note->isReported) : ?>
 	<p class="corkwall-report"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORTED')); ?></p>
 <?php elseif ($this->note->canReport) : ?>
-	<details class="corkwall-report">
+	<details class="corkwall-report corkwall-extra">
 		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>
 		<form action="<?php echo $this->action; ?>" method="post">
 			<label for="corkwall-reason-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_REPORT_REASON'); ?></label>

@@ -85,6 +85,30 @@ final class Placement
         ];
     }
 
+    /**
+     * The part of the wall that a note can be wide without covering a note beside it. Next to notes that somebody put
+     * close together it is less than the usual width, and then cork.css keeps the usual width.
+     */
+    public static function room(object $note, array $others, int $perPage, bool $events = false): float
+    {
+        $high = self::NOTE_HEIGHT + ($events ? self::EVENT_HEIGHT : 0);
+        $rem  = (self::wallHeight($perPage, $events) - self::EDGES - $high) / NoteTable::MAX_POSITION;
+        $room = 1;
+
+        foreach ($others as $other) {
+            if ((int) $other->id === (int) $note->id || abs($other->pos_y - $note->pos_y) * $rem >= $high + 2) {
+                continue;
+            }
+
+            // Both notes start at their position times the rest of the wall, so they touch at this width.
+            $apart = abs($other->pos_x - $note->pos_x) / NoteTable::MAX_POSITION;
+            $room  = min($room, $apart / (1 + $apart));
+        }
+
+        // Notes hang askew, so their corners need some space.
+        return round($room * .95, 3);
+    }
+
     private static function overlap(int $dx, int $dy, int $perPage, bool $events): float
     {
         $note   = self::NOTE_HEIGHT + ($events ? self::EVENT_HEIGHT : 0);

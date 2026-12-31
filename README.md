@@ -71,6 +71,8 @@ Copy a file to the folder `html` of your template and change the copy. An update
 
 A CSS file such as `brand.css` can be replaced by one in `media/templates/site/<your template>/css/com_corkwall/`.
 
+The title of a note has a file of its own, `default_title.php`, since 1.10.0. A copy of `default_text.php` or `default_cork.php` from before that shows the title twice or not at all, so make the copy again.
+
 ## What a board is for
 
 In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.
@@ -216,6 +218,12 @@ Visitors only find notes on boards that they may see. Also boards without a link
 ## Notes in an article
 
 Type `{corkwall 3}` in an article for the newest notes of the board with ID 3, or `{corkwall 3,10}` for ten of them, 20 at most. A board with activities shows the next ones. The IDs are in the last column of **CorkWall > Boards**. It looks the same as the module, and visitors who may not see the board see nothing. The plugin **Content - CorkWall** does this. The package turns it on.
+
+## Reading a note on a cork board
+
+A note on a cork board shows its title, the details, and the start of the text. Choose **More**, or click the note, and it opens on top of the board with the whole text, the whole photo, the calendar link and **Report**. **Close**, Esc or a click beside it puts it back. A link to one note opens that note.
+
+Notes are as wide as the space beside them allows. Next to notes that people put close together they keep their usual width, so the places that people chose stay as they are. On a narrow screen the notes hang in columns and show everything.
 
 ## Shapes of notes
 

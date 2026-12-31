@@ -25,12 +25,6 @@ if (!$this->board->isWall() && mb_strlen($text) > 600) {
 	$text  = $start;
 }
 ?>
-<?php if ($this->note->isFulfilled) : ?>
-	<strong class="corkwall-status corkwall-fulfilled"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_FULFILLED')); ?></strong>
-<?php endif; ?>
-<?php if ($this->note->title !== '') : ?>
-	<h2 class="corkwall-title"><?php echo $this->escape($this->note->title); ?></h2>
-<?php endif; ?>
 <?php if ($rest === '') : ?>
 	<p class="corkwall-text"><?php echo nl2br($this->escape($text)); ?></p>
 <?php else : ?>
