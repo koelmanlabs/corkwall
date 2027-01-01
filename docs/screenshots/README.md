@@ -69,9 +69,9 @@ What needs attention, the new notes of the last 30 days and the busiest boards. 
 
 ### Settings of a board
 
-Choose what the board is for, and the form only shows what fits. See [What a board is for](../../README.md#what-a-board-is-for).
+Choose what the board is for, and the tabs only show what fits. See [What a board is for](../../README.md#what-a-board-is-for).
 
-<a href="board-settings.webp"><img src="board-settings.webp" alt="The settings of a board, with five choices for what the board is for" width="700"></a>
+<a href="board-settings.webp"><img src="board-settings.webp" alt="The first tab with the settings of a board, with five choices for what the board is for" width="700"></a>
 
 ### House style
 

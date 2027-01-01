@@ -93,5 +93,4 @@
 
 /* The form of a board. */
 .corkwall-purpose .form-check { padding-block: .3rem; }
-.corkwall-limits[open] > summary { margin-bottom: 1rem; }
-.corkwall-limits > summary { color: var(--template-link-color, inherit); font-weight: 500; cursor: pointer; }
+.corkwall-title { max-width: 60rem; }
