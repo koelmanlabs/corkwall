@@ -261,17 +261,38 @@ class NoteController extends BaseController
         }
 
         $version = Request::string($this->input->post, 'version');
+        $id      = (int) $note->id;
+        $db      = Factory::getContainer()->get(DatabaseInterface::class);
+        $result  = NoteTable::withLockedRows($db, [$id], function (array $notes) use ($id, $board, $note, $version): string {
+            $current = $notes[$id] ?? null;
 
-        // The author changed the note while the moderator was reading it.
-        if (!$note->state && $version !== '' && $version !== NoteTable::getVersion($note)) {
-            $this->back($board, 'COM_CORKWALL_NOTE_CHANGED', 'warning');
+            if (!$current || (int) $current->board_id !== (int) $board->id || !\in_array((int) $current->state, [0, 1], true)) {
+                return 'COM_CORKWALL_NOTE_GONE';
+            }
+
+            if ((int) $current->state !== 0) {
+                return '';
+            }
+
+            if ($version !== NoteTable::getVersion($current)) {
+                return 'COM_CORKWALL_NOTE_CHANGED';
+            }
+
+            if (!$note->load($id)) {
+                return 'COM_CORKWALL_NOTE_GONE';
+            }
+
+            $note->approve($board);
+
+            return 'COM_CORKWALL_NOTE_APPROVED';
+        });
+
+        if ($result === 'COM_CORKWALL_NOTE_APPROVED') {
+            $this->notices()->approved($board, $note);
+        } elseif ($result !== '') {
+            $this->back($board, $result, 'warning');
 
             return;
-        }
-
-        if (!$note->state) {
-            $note->approve($board);
-            $this->notices()->approved($board, $note);
         }
 
         $this->back($board, 'COM_CORKWALL_NOTE_APPROVED');

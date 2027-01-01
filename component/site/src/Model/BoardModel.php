@@ -119,6 +119,7 @@ class BoardModel extends FormModel
         $asked     = $private->countAsked(array_keys($passwords));
 
         foreach ($notes as $note) {
+            $note->version    = NoteTable::getVersion($note);
             $note->responses  = $numbers[(int) $note->id] ?? 0;
             $note->reports    = $open[(int) $note->id] ?? [];
             $note->isReported = \in_array((int) $note->id, $reported, true);
@@ -146,7 +147,6 @@ class BoardModel extends FormModel
             $note->canRespond = !$note->isAnswered && Permissions::respond($user, $board, $note)
                 && ($note->contact === Contact::RELAY ? (bool) Responses::receiver($board, $note) : (bool) $note->user_active);
             $this->addPrivateFlags($board, $note, $passwords[$note->id] ?? null, $access[$note->id] ?? null, $asked[$note->id] ?? 0);
-            $note->version   = NoteTable::getVersion($note);
             $note->canEdit   = Permissions::edit($user, $board, $note);
             $note->canRepeat = Permissions::repeat($user, $board, $note);
             $note->canFulfil = Permissions::fulfil($user, $board, $note);
@@ -435,7 +435,10 @@ class BoardModel extends FormModel
                 $this->lockBoard((int) $board->id);
 
                 // Somebody else can have changed, approved or deleted the note since.
-                if (!$note->load((int) $note->id) || !Permissions::edit($user, $board, $note)) {
+                $id = (int) $note->id;
+
+                if (!NoteTable::lockRows($db, [$id]) || !$note->load($id)
+                    || (int) $note->board_id !== (int) $board->id || !Permissions::edit($user, $board, $note)) {
                     throw new \UnexpectedValueException(Text::_(Labels::key($board, 'COM_CORKWALL_NOTE_GONE')));
                 }
 

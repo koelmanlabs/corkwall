@@ -15,6 +15,7 @@ use Joomla\CMS\Router\Route;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Contact;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Photos;
+use KoelmanLabs\Component\Corkwall\Administrator\Table\NoteTable;
 
 /** @var \KoelmanLabs\Component\Corkwall\Administrator\View\Notes\HtmlView $this */
 
@@ -47,7 +48,12 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 				<?php foreach ($this->items as $i => $item) : ?>
 					<?php $asset = 'com_corkwall.board.' . (int) $item->board_id; ?>
 					<tr>
-						<td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->id); ?></td>
+						<td class="text-center">
+							<?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->id); ?>
+							<?php if ((int) $item->state === 0 && $user->authorise('core.edit.state', $asset)) : ?>
+								<input type="hidden" name="note_version[<?php echo (int) $item->id; ?>]" value="<?php echo NoteTable::getVersion($item); ?>">
+							<?php endif; ?>
+						</td>
 						<td class="text-center"><?php echo HTMLHelper::_('jgrid.published', $item->state, $i, 'notes.', $user->authorise('core.edit.state', $asset)); ?></td>
 						<th scope="row">
 							<div class="corkwall-row">

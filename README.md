@@ -211,7 +211,7 @@ CorkWall cannot hide what authors write in the text or show in a photo.
 
 ## Changing notes, titles and longer texts
 
-Authors who are logged in can change their own notes, as long as they may post on the board. On a board with approval, a changed note waits for approval again. If the author changes a note while a moderator is reading it, the button **Approve** on the board asks the moderator to look again. The list of notes in the administrator does not check this.
+Authors who are logged in can change their own notes, as long as they may post on the board. On a board with approval, a changed note waits for approval again. If the author changes a waiting note while a moderator is reading it, the board and the administrator list ask the moderator to look again. When publishing several notes from the list, the administrator skips the changed notes and shows their IDs.
 
 In the settings of a board, for example for vacancies, you can also turn on:
 
