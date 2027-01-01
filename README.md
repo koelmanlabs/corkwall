@@ -1,4 +1,4 @@
-# CorkWall
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png"><img src="docs/images/logo.png" alt="CorkWall" width="400"></picture></h1>
 
 **Noticeboard for Joomla**
 
