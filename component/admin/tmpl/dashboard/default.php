@@ -24,8 +24,8 @@ foreach ($this->days as $date => $number) {
 ?>
 <div class="cw-page">
 	<header class="cw-card cw-brand">
-		<span class="cw-logo fas fa-thumbtack" aria-hidden="true"></span>
-		<div><h2>CorkWall</h2><p>Noticeboard for Joomla</p></div>
+		<h2><?php foreach (['light' => 'logo.svg', 'dark' => 'logo-dark.svg'] as $theme => $logo) : ?><?php echo HTMLHelper::_('image', 'com_corkwall/' . $logo, 'CorkWall', ['class' => 'cw-logo cw-logo-' . $theme, 'width' => 231, 'height' => 65], true); ?><?php endforeach; ?></h2>
+		<p>Noticeboard for Joomla</p>
 	</header>
 
 	<div class="cw-columns">

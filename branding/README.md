@@ -38,4 +38,4 @@ Repository: https://github.com/koelmanlabs/corkwall
 
 The SVGs are simplified, manually reconstructed vectors based on the approved generated concept; the wordmark is based on Nunito Bold and converted to paths. No external fonts or raster images are required to display them. The dark variation changes only the wordmark color.
 
-The generated concept was used as a visual reference, not embedded. These files are brand assets; they have not been integrated into the Joomla installation package.
+The generated concept was used as a visual reference, not embedded. The dashboard in the administrator uses copies of the two SVG logos: component/media/images/logo.svg and logo-dark.svg.
