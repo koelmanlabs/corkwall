@@ -76,7 +76,7 @@ jobs:
             https://github.com/koelmanlabs/corkwall/releases/download/v1.11.0/pkg_corkwall-1.11.0.zip \
             --output "$RUNNER_TEMP/corkwall-1.11.0.zip"
 
-      - name: Verify clean installation and upgrade from 1.11.0
+      - name: Verify clean installation, visibility and upgrade from 1.11.0
         env:
           CORKWALL_DB_HOST: 127.0.0.1:${{ job.services.mariadb.ports['3306'] }}
           NEW_PACKAGE: ${{ steps.package.outputs.path }}

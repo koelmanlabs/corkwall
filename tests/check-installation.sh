@@ -8,7 +8,8 @@ package=$(realpath "$3")
 php=${PHP_BIN:-php}
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+server_pid=
+trap 'if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; fi; rm -rf "$work"' EXIT
 
 install_joomla() {
     site=$1
@@ -38,6 +39,18 @@ install_joomla "$fresh"
 install_package "$fresh" "$package"
 verify_installed_files "$fresh"
 echo 'Clean installation passed.'
+
+address=127.0.0.1:${CORKWALL_TEST_PORT:-38147}
+"$php" "$fresh/cli/joomla.php" user:add --no-interaction --username=corkwall_member \
+    --name='Test Member' --password='CorkWall-member-test!1829' --email=member@example.invalid --usergroup=Registered
+"$php" "$root/tests/visibility-fixture.php" "$fresh" "http://$address" > "$work/boards.json"
+"$php" "$fresh/cli/joomla.php" finder:index --no-interaction
+"$php" -S "$address" -t "$fresh" > "$work/http.log" 2>&1 &
+server_pid=$!
+if ! python3 "$root/tests/check-visibility.py" "http://$address/" "$work/boards.json"; then
+    cat "$work/http.log" >&2
+    exit 1
+fi
 
 upgrade="$work/upgrade"
 install_joomla "$upgrade"
