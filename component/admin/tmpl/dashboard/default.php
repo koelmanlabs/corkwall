@@ -37,7 +37,7 @@ foreach ($this->days as $date => $number) {
 						<span class="cw-round cw-<?php echo $task['type']; ?>"><?php if ($task['number']) : ?><?php echo $task['number']; ?><?php else : ?><span class="icon-<?php echo $task['icon']; ?>" aria-hidden="true"></span><?php endif; ?></span>
 						<div><strong><?php echo $this->escape($task['title']); ?></strong><small><?php echo $this->escape($task['text']); ?></small></div>
 						<?php if ($task['link'] !== '') : ?>
-							<a class="btn btn-secondary" href="<?php echo Route::_($task['link']); ?>"><?php echo Text::_('COM_CORKWALL_DASHBOARD_OPEN'); ?><span class="visually-hidden">: <?php echo $this->escape($task['title']); ?></span></a>
+							<a class="btn btn-secondary" href="<?php echo Route::_($task['link']); ?>"><?php echo Text::_($task['action']); ?><span class="visually-hidden">: <?php echo $this->escape($task['title']); ?></span></a>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>

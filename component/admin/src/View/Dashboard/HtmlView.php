@@ -25,7 +25,7 @@ class HtmlView extends BaseHtmlView
 {
     private const MAX_BOARDS = 10;
 
-    /** @var array<int, array{number: int, icon: string, type: string, title: string, text: string, link: string}> */
+    /** @var array<int, array{number: int, icon: string, type: string, title: string, text: string, link: string, action: string}> */
     protected $tasks = [];
 
     /** @var array<string, int> Date (Y-m-d) => number of notes */
@@ -134,7 +134,8 @@ class HtmlView extends BaseHtmlView
         }
 
         if (!$boards && $user->authorise('core.create', 'com_corkwall') && $user->authorise('core.edit.state', 'com_corkwall')) {
-            $this->addTask('FIRST', '', 'task=board.add', 0, 'plus');
+            $return = rawurlencode(base64_encode('index.php?option=com_corkwall&view=dashboard#cw-boards'));
+            $this->addTask('FIRST', '', 'task=board.add&return=' . $return, 0, 'plus', action: 'COM_CORKWALL_BOARD_NEW');
         } elseif (!$boards) {
             $this->addTask('NO_BOARDS', '', '', 0, 'info-circle');
         } elseif (!$this->tasks) {
@@ -149,7 +150,15 @@ class HtmlView extends BaseHtmlView
     }
 
     /** @param  string  $name  COM_CORKWALL_TASK_<NAME> and _DESC, where %s is the value */
-    private function addTask(string $name, string $value, string $link, int $number, string $icon = '', string $type = 'alert'): void
+    private function addTask(
+        string $name,
+        string $value,
+        string $link,
+        int $number,
+        string $icon = '',
+        string $type = 'alert',
+        string $action = 'COM_CORKWALL_DASHBOARD_OPEN'
+    ): void
     {
         $key = 'COM_CORKWALL_TASK_' . $name;
 
@@ -160,6 +169,7 @@ class HtmlView extends BaseHtmlView
             'title'  => Text::_($number === 1 ? $key . '_1' : $key),
             'text'   => Text::sprintf($key . '_DESC', $value),
             'link'   => $link === '' || str_starts_with($link, 'index.php') ? $link : 'index.php?option=com_corkwall&' . $link,
+            'action' => $action,
         ];
     }
 

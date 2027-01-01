@@ -31,7 +31,13 @@ class HtmlView extends BaseHtmlView
 
         $this->form->addControlField('task');
 
-        Factory::getApplication()->getInput()->set('hidemainmenu', true);
+        $input = Factory::getApplication()->getInput();
+
+        if ($return = $input->get('return', '', 'base64')) {
+            $this->form->addControlField('return', $return);
+        }
+
+        $input->set('hidemainmenu', true);
 
         $toolbar = $this->getDocument()->getToolbar();
         ToolbarHelper::title(Text::_($this->item->id ? 'COM_CORKWALL_BOARD_EDIT' : 'COM_CORKWALL_BOARD_NEW'), 'thumbtack');
