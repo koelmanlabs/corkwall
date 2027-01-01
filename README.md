@@ -12,7 +12,7 @@ A free message board for Joomla, for short notes. Each board uses one of three t
 - **Cork board**: colored notes on pins that people can move around.
 - **Own style**: like the cork board, but you choose the colors, pattern, frame and font.
 
-All have pages, search and topics, so a busy board stays readable.
+All have pages, search and topics, so a busy board stays readable. On a phone the filters are behind the button **Filter**.
 
 See [all three, and the administrator, in the screenshots](docs/screenshots/README.md).
 
@@ -280,13 +280,13 @@ Type `{corkwall 3}` in an article for the newest notes of the board with ID 3, o
 
 ## Reading a note on a cork board
 
-A note on a cork board shows its title, the details, and the start of the text. Choose **More**, or click the note, and it opens on top of the board with the whole text, the whole photo, the calendar link and **Report**. **Close**, Esc or a click beside it puts it back. The opened note has a link to its own page.
+A note on a cork board shows its title, the details, and the start of the text. Choose **More**, or click the note, and it opens on top of the board with the whole text, the whole photo, the calendar link and **Report**. **Close**, Esc or a click beside it puts it back. **Open** goes to its own page.
 
 Turn on **Open notes under the mouse** in the settings of the board to open a note as soon as the mouse rests on it. Clicking, touch and the keyboard work the same as before. This is off by default.
 
 ## The page of a note
 
-Each note has its own page, with an address to share. It shows the whole note, the whole photo and a **Share** button and a **Print** button. On paper there is only the note, with the header, contact details and address, without the menus of the site. This is `print.css`, which a template can replace. The mails of CorkWall, Smart Search, the module and the articles link to this page. The page follows the rules of the board: who may not see the note on the board, does not see it there either. A note that has expired, waits for approval or is gone gives "not found", except to those who may still see it. The address has only the number of the note, not its title.
+Each note has its own page, with an address to share. **Open** goes there, and so does the title of a note on a message board. It shows the whole note, the whole photo and a **Share** button and a **Print** button. On paper there is only the note, with the header, contact details and address, without the menus of the site. This is `print.css`, which a template can replace. The mails of CorkWall, Smart Search, the module and the articles link to this page. The page follows the rules of the board: who may not see the note on the board, does not see it there either. A note that has expired, waits for approval or is gone gives "not found", except to those who may still see it. The address has only the number of the note, not its title.
 
 ## Featured notes
 

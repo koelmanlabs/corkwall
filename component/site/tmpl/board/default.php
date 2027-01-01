@@ -102,21 +102,28 @@ if ($this->places) {
 				<label for="corkwall-search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
 				<input type="search" id="corkwall-search" name="search" class="form-control" maxlength="100" value="<?php echo $this->escape($this->filters['search']); ?>">
 			</div>
-			<?php foreach ($select as $name => [$label, $options]) : ?>
-				<div>
-					<label for="corkwall-<?php echo $name; ?>"><?php echo $this->escape($label); ?></label>
-					<select id="corkwall-<?php echo $name; ?>" name="<?php echo $name; ?>" class="form-select">
-						<?php foreach ($options as $value => $text) : ?>
-							<option value="<?php echo $this->escape($value); ?>"<?php echo (string) $value === $this->filters[$name] ? ' selected' : ''; ?>><?php echo $this->escape($text); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-			<?php endforeach; ?>
-			<?php if ($member) : ?>
-				<label class="corkwall-mine"><input type="checkbox" name="mine" value="1" class="form-check-input"<?php echo $this->filters['mine'] ? ' checked' : ''; ?>> <?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MINE')); ?></label>
-				<label class="corkwall-mine"><input type="checkbox" name="favourites" value="1" class="form-check-input"<?php echo $this->filters['favourites'] ? ' checked' : ''; ?>> <?php echo Text::_('COM_CORKWALL_FAVOURITES'); ?></label>
-			<?php endif; ?>
 			<button type="submit" class="btn btn-secondary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
+			<?php if ($select || $member) : ?>
+				<details class="corkwall-filters" open data-corkwall-filters<?php echo implode('', array_diff_key($this->filters, ['search' => ''])) !== '' ? '="used"' : ''; ?>>
+					<summary class="btn btn-secondary"><?php echo Text::_('COM_CORKWALL_FILTERS'); ?></summary>
+					<div class="corkwall-filter-fields">
+						<?php foreach ($select as $name => [$label, $options]) : ?>
+							<div>
+								<label for="corkwall-<?php echo $name; ?>"><?php echo $this->escape($label); ?></label>
+								<select id="corkwall-<?php echo $name; ?>" name="<?php echo $name; ?>" class="form-select">
+									<?php foreach ($options as $value => $text) : ?>
+										<option value="<?php echo $this->escape($value); ?>"<?php echo (string) $value === $this->filters[$name] ? ' selected' : ''; ?>><?php echo $this->escape($text); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+						<?php endforeach; ?>
+						<?php if ($member) : ?>
+							<label class="corkwall-mine"><input type="checkbox" name="mine" value="1" class="form-check-input"<?php echo $this->filters['mine'] ? ' checked' : ''; ?>> <?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_MINE')); ?></label>
+							<label class="corkwall-mine"><input type="checkbox" name="favourites" value="1" class="form-check-input"<?php echo $this->filters['favourites'] ? ' checked' : ''; ?>> <?php echo Text::_('COM_CORKWALL_FAVOURITES'); ?></label>
+						<?php endif; ?>
+					</div>
+				</details>
+			<?php endif; ?>
 			<?php if ($filter) : ?>
 				<a href="<?php echo $this->action; ?>"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_SHOW_ALL')); ?></a>
 				<p role="status"><?php echo Text::plural(Labels::key($this->board, 'COM_CORKWALL_N_FOUND'), (int) $this->pagination->total); ?></p>

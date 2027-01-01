@@ -60,7 +60,9 @@ class NoteModel extends AdminModel
                 $board->getRegions() ? [] : ['region'],
                 Extras::hasDays($board) ? [] : ['event_date', 'event_time'],
                 Extras::hasDetails($board) ? [] : ['moment', 'people'],
-                $board->usesPlace() ? [] : ['place']
+                $board->usesPlace() ? [] : ['place'],
+                // Messages have no color and no shape.
+                $board->isWall() ? [] : ['color', 'shape']
             );
             array_map([$form, 'removeField'], $hidden);
 

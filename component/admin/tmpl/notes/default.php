@@ -37,7 +37,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 						<td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
 						<th scope="col" class="w-1 text-center"><?php echo HTMLHelper::_('searchtools.sort', 'JSTATUS', 'a.state', $listDirn, $listOrder); ?></th>
 						<th scope="col"><?php echo Text::_('COM_CORKWALL_FIELD_TEXT'); ?></th>
-						<th scope="col" class="w-15"><?php echo HTMLHelper::_('searchtools.sort', 'COM_CORKWALL_FIELD_BOARD', 'b.title', $listDirn, $listOrder); ?></th>
+						<th scope="col" class="w-15 d-none d-md-table-cell"><?php echo HTMLHelper::_('searchtools.sort', 'COM_CORKWALL_FIELD_BOARD', 'b.title', $listDirn, $listOrder); ?></th>
 						<th scope="col" class="w-15 d-none d-md-table-cell"><?php echo Text::_('JAUTHOR'); ?></th>
 						<th scope="col" class="w-15 d-none d-md-table-cell"><?php echo HTMLHelper::_('searchtools.sort', 'JDATE', 'a.created', $listDirn, $listOrder); ?></th>
 						<th scope="col" class="w-5 d-none d-md-table-cell"><?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?></th>
@@ -50,19 +50,27 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 						<td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->id); ?></td>
 						<td class="text-center"><?php echo HTMLHelper::_('jgrid.published', $item->state, $i, 'notes.', $user->authorise('core.edit.state', $asset)); ?></td>
 						<th scope="row">
-							<?php echo Photos::render($item); ?>
-							<?php $text = $this->escape(mb_strimwidth(($item->title === '' ? '' : $item->title . ': ') . $item->text, 0, 100, '…', 'UTF-8')); ?>
-							<?php if ($user->authorise('core.edit', $asset)) : ?>
-								<a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.edit&id=' . (int) $item->id); ?>"><?php echo $text; ?></a>
-							<?php else : ?>
-								<?php echo $text; ?>
-							<?php endif; ?>
-							<?php if ($item->featured) : ?>
-								<span class="badge bg-warning text-dark"><?php echo Text::_('COM_CORKWALL_FEATURED'); ?></span>
-							<?php endif; ?>
-							<?php echo $item->board_title === null ? '' : Labels::render($item, $item); ?>
+							<div class="corkwall-row">
+								<?php echo Photos::render($item); ?>
+								<div>
+									<?php $text = $this->escape(mb_strimwidth($item->title === '' ? $item->text : $item->title, 0, 100, '…', 'UTF-8')); ?>
+									<?php if ($user->authorise('core.edit', $asset)) : ?>
+										<a href="<?php echo Route::_('index.php?option=com_corkwall&task=note.edit&id=' . (int) $item->id); ?>"><?php echo $text; ?></a>
+									<?php else : ?>
+										<?php echo $text; ?>
+									<?php endif; ?>
+									<?php if ($item->featured) : ?>
+										<span class="badge bg-warning text-dark"><?php echo Text::_('COM_CORKWALL_FEATURED'); ?></span>
+									<?php endif; ?>
+									<?php if ($item->title !== '') : ?>
+										<div class="corkwall-line"><?php echo $this->escape(mb_strimwidth($item->text, 0, 160, '…', 'UTF-8')); ?></div>
+									<?php endif; ?>
+									<div class="small fw-normal d-md-none"><?php echo $this->escape($item->board_title); ?></div>
+									<?php echo $item->board_title === null ? '' : Labels::render($item, $item); ?>
+								</div>
+							</div>
 						</th>
-						<td><?php echo $this->escape($item->board_title); ?></td>
+						<td class="d-none d-md-table-cell"><?php echo $this->escape($item->board_title); ?></td>
 						<td class="d-none d-md-table-cell">
 							<?php echo $this->escape($item->author); ?>
 							<?php if ($item->contact !== Contact::NAME) : ?>
