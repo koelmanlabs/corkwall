@@ -1,0 +1,85 @@
+name: Release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Joomla ${{ matrix.joomla.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla:
+          - family: joomla5
+            version: '5.4.12'
+          - family: joomla6
+            version: '6.2.2'
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: corkwall_test
+          MARIADB_USER: corkwall_test
+          MARIADB_PASSWORD: corkwall-test-only
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      CORKWALL_DB_NAME: corkwall_test
+      CORKWALL_DB_USER: corkwall_test
+      CORKWALL_DB_PASSWORD: corkwall-test-only
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, xml, zip
+          coverage: none
+
+      - name: Check PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+
+      - name: Build and verify the package
+        id: package
+        run: |
+          sh build.sh
+          package=$(python3 tests/check-package.py)
+          echo "path=$package" >> "$GITHUB_OUTPUT"
+
+      - name: Download Joomla and the previous CorkWall release
+        env:
+          JOOMLA_VERSION: ${{ matrix.joomla.version }}
+          JOOMLA_FAMILY: ${{ matrix.joomla.family }}
+        run: |
+          series=${JOOMLA_VERSION//./-}
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://downloads.joomla.org/cms/$JOOMLA_FAMILY/$series/Joomla_$series-Stable-Full_Package.tar.gz" \
+            --output "$RUNNER_TEMP/joomla.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/koelmanlabs/corkwall/releases/download/v1.11.0/pkg_corkwall-1.11.0.zip \
+            --output "$RUNNER_TEMP/corkwall-1.11.0.zip"
+
+      - name: Verify clean installation and upgrade from 1.11.0
+        env:
+          CORKWALL_DB_HOST: 127.0.0.1:${{ job.services.mariadb.ports['3306'] }}
+          NEW_PACKAGE: ${{ steps.package.outputs.path }}
+        run: |
+          sh tests/check-installation.sh "$RUNNER_TEMP/joomla.tar.gz" \
+            "$RUNNER_TEMP/corkwall-1.11.0.zip" "$NEW_PACKAGE"
