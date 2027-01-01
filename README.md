@@ -26,7 +26,9 @@ Tested on Joomla 5.4.12 and 6.2.2, with MySQL 8.0, MariaDB 10.11 and PostgreSQL 
 
 1. Install the package.
 2. Make a board: **Components > CorkWall > Boards > New**.
-3. Make a menu item of the type **CorkWall > Board**. For more boards, one item of the type **CorkWall > List of boards** is enough: it shows the boards that the visitor may see.
+3. On the CorkWall dashboard, choose **Create menu item** beside your board. Joomla opens its menu item form with the board and its access level already selected. Choose a menu and save. Use **View board** to open it on the site.
+
+To link to several boards from one menu item, make an item of the type **CorkWall > List of boards**. It shows the boards that the visitor may see.
 
 After a new installation, registered users may post notes and delete their own. Change this in the options, or for each board in its permissions. If guests may post, set a captcha in the options or in the Global Configuration of Joomla.
 

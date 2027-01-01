@@ -17,6 +17,55 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Reports;
 /** The start page shows the statistics of the last 30 days, and what waits for the user. */
 class DashboardModel extends StatisticsModel
 {
+    /** A site menu in which the current user can create an item. Joomla lets them choose another. */
+    public function getMenuForNewItem(): ?string
+    {
+        $user = $this->getCurrentUser();
+
+        if (!$user->authorise('core.manage', 'com_menus')) {
+            return null;
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'menutype']))
+            ->from($db->quoteName('#__menu_types'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->order($db->quoteName(['title', 'id']));
+
+        foreach ($db->setQuery($query)->loadObjectList() as $menu) {
+            if ($user->authorise('core.create', 'com_menus.menu.' . (int) $menu->id)) {
+                return $menu->menutype;
+            }
+        }
+
+        return null;
+    }
+
+    /** Published site menu items that open an individual CorkWall board. */
+    public function getBoardsWithMenuItem(): array
+    {
+        $db = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('link'))
+            ->from($db->quoteName('#__menu'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' = 1')
+            ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+            ->where($db->quoteName('component_id') . ' = ' . (int) ComponentHelper::getComponent('com_corkwall')->id);
+        $boards = [];
+
+        foreach ($db->setQuery($query)->loadColumn() as $link) {
+            parse_str((string) parse_url($link, PHP_URL_QUERY), $args);
+
+            if (($args['view'] ?? '') === 'board' && is_scalar($args['id'] ?? null)) {
+                $boards[(int) $args['id']] = true;
+            }
+        }
+
+        return $boards;
+    }
+
     /**
      * How many notes wait for approval and how many are reported, for each board that the user moderates and that has them.
      * Null if the user moderates no board. This is on the home dashboard of Joomla, so it only counts what it needs.

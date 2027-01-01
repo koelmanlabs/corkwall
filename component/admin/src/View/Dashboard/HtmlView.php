@@ -36,6 +36,10 @@ class HtmlView extends BaseHtmlView
 
     protected $boardCount = 0;
 
+    protected bool $mayCreateMenuItem = false;
+
+    protected array $boardsWithMenuItem = [];
+
     /** @var array<int, array{icon: string, title: string, text: string, link: string}> */
     protected $pages = [];
 
@@ -49,6 +53,8 @@ class HtmlView extends BaseHtmlView
 
         $this->boardCount = \count($boards);
         $this->days       = $model->getPlaced();
+        $this->mayCreateMenuItem = $boards && $model->getMenuForNewItem() !== null;
+        $this->boardsWithMenuItem = $this->mayCreateMenuItem ? $model->getBoardsWithMenuItem() : [];
 
         foreach (\array_slice($model->getPerBoard(), 0, self::MAX_BOARDS, true) as $id => $number) {
             $boards[$id]->placed = $number;
@@ -115,12 +121,11 @@ class HtmlView extends BaseHtmlView
             }
         }
 
-        // A new board is on the site only after somebody makes a menu item for it.
         if (
             array_filter($boards, static fn (object $board): bool => (int) $board->state === 1)
-            && $user->authorise('core.create', 'com_menus') && !$this->getModel()->isReachable()
+            && $this->mayCreateMenuItem && !$this->getModel()->isReachable()
         ) {
-            $this->addTask('NO_MENU', '', 'index.php?option=com_menus&task=item.add&client_id=0', 0, 'link');
+            $this->addTask('NO_MENU', '', 'index.php?option=com_corkwall&view=dashboard#cw-boards', 0, 'link');
         }
 
         // Only somebody who may change the options and the tasks can do something about this.
