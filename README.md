@@ -96,6 +96,8 @@ The title of a note has a file of its own, `default_title.php`, since 1.10.0. A 
 
 In the settings of a board, choose what you use it for. The form then only shows what fits, and the board only has those functions.
 
+The form starts with the basics. The other settings are on the tabs **Notes**, **Appearance**, **Neighbourhoods and activities**, **Contact**, **More** and **Permissions**. A tab without settings for your choice is not there.
+
 | | Has |
 |---|---|
 | **Simple noticeboard** | Only notes. The default for a new board. |

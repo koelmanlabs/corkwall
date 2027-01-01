@@ -1,6 +1,6 @@
 /**
  * The form of a board. A purpose turns on what belongs to it, unless the administrator made choices there before.
- * The showon attributes in board.xml show the settings that fit.
+ * The showon attributes in board.xml show the settings that fit. Groups and tabs without such a setting are hidden here.
  */
 const form = document.getElementById('board-form');
 const fields = (name) => [...form.querySelectorAll(`[name="jform${name}"]`)];
@@ -87,3 +87,43 @@ fields('[params][purpose]').forEach((field) => field.addEventListener('change', 
 		applied = preset;
 	}
 }));
+
+// Joomla has no showon for a tab. A setting in a hidden row of a subform counts as hidden too.
+const tabset = form.querySelector('joomla-tab');
+const hasSettings = (part) => [...part.querySelectorAll('.control-group')].some((group) => !group.closest('.control-group.hidden'));
+
+customElements.whenDefined('joomla-tab').then(() => {
+	const all = [...tabset.tabs];
+
+	const fit = () => {
+		tabset.querySelectorAll('[data-corkwall-group]').forEach((group) => group.classList.toggle('hidden', !hasSettings(group)));
+
+		const used = all.filter(({ tab }) => !tab.querySelector('[data-corkwall-group]') || hasSettings(tab));
+
+		if (all.some((item) => item.tab.hasAttribute('active') && !used.includes(item))) {
+			tabset.activateTab(all[0].tab, false);
+		}
+
+		all.forEach((item) => [item.tabButton, item.accordionButton].forEach((button) => button.classList.toggle('d-none', !used.includes(item))));
+		// The arrow keys go through this list.
+		tabset.tabs = used;
+	};
+
+	let isWaiting = false;
+	const fitLater = () => {
+		if (!isWaiting) {
+			isWaiting = true;
+			setTimeout(() => { isWaiting = false; fit(); });
+		}
+	};
+
+	['joomla:showon-show', 'joomla:showon-hide'].forEach((name) => form.addEventListener(name, fitLater));
+	fit();
+
+	// The server refused a number, and its tab would stay closed.
+	const wrong = [...tabset.querySelectorAll(':invalid')].map((field) => tabset.tabs.find(({ tab }) => tab.contains(field))).find(Boolean);
+
+	if (wrong) {
+		tabset.activateTab(wrong.tab, false);
+	}
+});

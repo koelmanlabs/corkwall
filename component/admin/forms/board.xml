@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form>
-	<fieldset name="details" addfieldprefix="KoelmanLabs\Component\Corkwall\Administrator\Field">
+<!-- Each fieldset is a group on a tab, see tmpl/board/edit.php. A group or tab without visible fields is hidden, see purpose.js. -->
+<form addfieldprefix="KoelmanLabs\Component\Corkwall\Administrator\Field">
+	<fieldset name="title">
+		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
+	</fieldset>
+	<fieldset name="board">
 		<field name="id" type="hidden" filter="integer" />
 		<!-- The permissions field finds the saved rules with this. -->
 		<field name="asset_id" type="hidden" filter="unset" />
-		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" />
 		<!-- What each purpose has is also in Helper/Purpose.php. -->
 		<fields name="params">
 			<field name="purpose" type="radio" class="corkwall-purpose" label="COM_CORKWALL_FIELD_PURPOSE" description="COM_CORKWALL_FIELD_PURPOSE_DESC" default="simple" validate="options">
@@ -14,35 +17,66 @@
 				<option value="bank">COM_CORKWALL_PURPOSE_BANK</option>
 				<option value="all">COM_CORKWALL_PURPOSE_ALL</option>
 			</field>
+			<field name="relay_hint" type="note" class="alert alert-info" description="COM_CORKWALL_RELAY_HINT" showon="purpose:bank" />
 		</fields>
 		<field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" rows="3" filter="string" />
+	</fieldset>
+	<fieldset name="status">
+		<field name="state" type="list" label="JSTATUS" default="1" class="form-select-color-state" validate="options">
+			<option value="1">JPUBLISHED</option>
+			<option value="0">JUNPUBLISHED</option>
+			<option value="-2">JTRASHED</option>
+		</field>
+		<field name="access" type="accesslevel" label="COM_CORKWALL_FIELD_ACCESS" description="COM_CORKWALL_FIELD_ACCESS_DESC" default="1" filter="uint" />
+	</fieldset>
+	<fieldset name="fill">
 		<field name="topics" type="textarea" label="COM_CORKWALL_FIELD_TOPICS" description="COM_CORKWALL_FIELD_TOPICS_DESC" showon="params.purpose!:simple" rows="4" filter="string" />
-		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" showon="params.purpose:area,all" rows="4" filter="string" />
-		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" showon="params.purpose:area,all" maxlength="50" filter="string" />
-		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" showon="params.purpose:area,all" default="0" filter="integer">
+		<fields name="params">
+			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="max_text" type="list" label="COM_CORKWALL_FIELD_MAX_TEXT" showon="purpose:bank,all" default="500" filter="integer" validate="options">
+				<option value="500">500</option>
+				<option value="1000">1000</option>
+				<option value="2000">2000</option>
+			</field>
+		</fields>
+		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" showon="params.purpose!:simple" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
 		<fields name="params">
-			<field name="jem" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_JEM" description="COM_CORKWALL_FIELD_JEM_DESC" showon=".events:1[AND]purpose:area,all" default="0" filter="integer">
+			<field name="details" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_DETAILS" description="COM_CORKWALL_FIELD_DETAILS_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="jem_categories" type="jemcategories" multiple="true" layout="joomla.form.field.list-fancy-select" label="COM_CORKWALL_FIELD_JEM_CATEGORIES" description="COM_CORKWALL_FIELD_JEM_CATEGORIES_DESC" showon="jem:1[AND].events:1[AND]purpose:area,all" filter="intarray" />
+			<field name="private" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE" description="COM_CORKWALL_FIELD_PRIVATE_DESC" showon="purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="private_password" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS" description="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS_DESC" showon="private:1[AND]purpose!:simple" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
 		</fields>
-		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" showon="params.purpose:area,all" validate="options">
-			<option value="">COM_CORKWALL_MAP_TYPE_NONE</option>
-			<option value="image">COM_CORKWALL_MAP_TYPE_IMAGE</option>
-			<option value="osm">COM_CORKWALL_MAP_TYPE_OSM</option>
+	</fieldset>
+	<fieldset name="rules">
+		<field name="show_author" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_SHOW_AUTHOR" default="1" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
 		</field>
-		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image[AND]params.purpose:area,all" />
-		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image[AND]params.purpose:area,all" />
-		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm[AND]params.purpose:area,all" />
-		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm[AND]params.purpose:area,all" validate="options">
-			<option value="0">COM_CORKWALL_OWN_MARKER_NO</option>
-			<option value="1">COM_CORKWALL_OWN_MARKER_ROUNDED</option>
-			<option value="2">COM_CORKWALL_OWN_MARKER_EXACT</option>
+		<field name="approval" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_APPROVAL" description="COM_CORKWALL_FIELD_APPROVAL_DESC" default="0" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
 		</field>
+		<field name="reports" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_REPORTS" description="COM_CORKWALL_FIELD_REPORTS_DESC" default="1" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
+	</fieldset>
+	<fieldset name="look">
 		<field name="layout" type="list" label="COM_CORKWALL_FIELD_LAYOUT" description="COM_CORKWALL_FIELD_LAYOUT_DESC" default="messages" validate="options">
 			<option value="messages">COM_CORKWALL_LAYOUT_MESSAGES</option>
 			<option value="cork">COM_CORKWALL_LAYOUT_CORK</option>
@@ -52,6 +86,26 @@
 			<option value="cork">COM_CORKWALL_BACKGROUND_CORK</option>
 			<option value="darkcork">COM_CORKWALL_BACKGROUND_DARKCORK</option>
 		</field>
+		<fields name="params">
+			<field name="colors" type="list" label="COM_CORKWALL_BRAND_COLORS" description="COM_CORKWALL_BRAND_COLORS_DESC" default="own" showon=".layout:custom" validate="options">
+				<option value="own">COM_CORKWALL_BRAND_COLORS_OWN</option>
+				<option value="brand">COM_CORKWALL_BRAND_COLORS_BRAND</option>
+			</field>
+			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom[AND]colors:own" validate="color" />
+			<field name="pattern" type="list" label="COM_CORKWALL_FIELD_PATTERN" default="plain" showon=".layout:custom" validate="options">
+				<option value="plain">COM_CORKWALL_PATTERN_PLAIN</option>
+				<option value="dots">COM_CORKWALL_PATTERN_DOTS</option>
+				<option value="grid">COM_CORKWALL_PATTERN_GRID</option>
+				<option value="lines">COM_CORKWALL_PATTERN_LINES</option>
+			</field>
+			<field name="frame" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FRAME" default="1" showon=".layout:custom" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="frame_color" type="color" label="COM_CORKWALL_FIELD_FRAME_COLOR" default="#4a6072" showon=".layout:custom[AND]frame:1[AND]colors:own" validate="color" />
+		</fields>
+	</fieldset>
+	<fieldset name="look_notes">
 		<fields name="params">
 			<field name="shape" type="list" label="COM_CORKWALL_FIELD_SHAPE" description="COM_CORKWALL_FIELD_SHAPE_DESC" default="mix" showon=".layout:cork,custom" validate="options">
 				<option value="mix">COM_CORKWALL_SHAPE_MIX</option>
@@ -72,22 +126,6 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="colors" type="list" label="COM_CORKWALL_BRAND_COLORS" description="COM_CORKWALL_BRAND_COLORS_DESC" default="own" showon=".layout:custom" validate="options">
-				<option value="own">COM_CORKWALL_BRAND_COLORS_OWN</option>
-				<option value="brand">COM_CORKWALL_BRAND_COLORS_BRAND</option>
-			</field>
-			<field name="board_color" type="color" label="COM_CORKWALL_FIELD_BOARD_COLOR" default="#e8eef2" showon=".layout:custom[AND]colors:own" validate="color" />
-			<field name="pattern" type="list" label="COM_CORKWALL_FIELD_PATTERN" default="plain" showon=".layout:custom" validate="options">
-				<option value="plain">COM_CORKWALL_PATTERN_PLAIN</option>
-				<option value="dots">COM_CORKWALL_PATTERN_DOTS</option>
-				<option value="grid">COM_CORKWALL_PATTERN_GRID</option>
-				<option value="lines">COM_CORKWALL_PATTERN_LINES</option>
-			</field>
-			<field name="frame" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FRAME" default="1" showon=".layout:custom" filter="integer">
-				<option value="0">JNO</option>
-				<option value="1">JYES</option>
-			</field>
-			<field name="frame_color" type="color" label="COM_CORKWALL_FIELD_FRAME_COLOR" default="#4a6072" showon=".layout:custom[AND]frame:1[AND]colors:own" validate="color" />
 			<field name="paper" type="list" label="COM_CORKWALL_FIELD_PAPER" description="COM_CORKWALL_FIELD_PAPER_DESC" default="author" showon=".layout:custom" validate="options">
 				<option value="author">COM_CORKWALL_PAPER_AUTHOR</option>
 				<option value="fixed">COM_CORKWALL_PAPER_FIXED</option>
@@ -105,21 +143,37 @@
 			</field>
 		</fields>
 	</fieldset>
-	<fieldset name="settings">
-		<field name="state" type="list" label="JSTATUS" default="1" class="form-select-color-state" validate="options">
-			<option value="1">JPUBLISHED</option>
-			<option value="0">JUNPUBLISHED</option>
-			<option value="-2">JTRASHED</option>
-		</field>
-		<field name="access" type="accesslevel" label="COM_CORKWALL_FIELD_ACCESS" description="COM_CORKWALL_FIELD_ACCESS_DESC" default="1" filter="uint" />
-		<field name="approval" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_APPROVAL" description="COM_CORKWALL_FIELD_APPROVAL_DESC" default="0" filter="integer">
+	<fieldset name="area">
+		<field name="regions" type="textarea" label="COM_CORKWALL_FIELD_REGIONS" description="COM_CORKWALL_FIELD_REGIONS_DESC" showon="params.purpose:area,all" rows="4" filter="string" />
+		<field name="region_label" type="text" label="COM_CORKWALL_FIELD_REGION_LABEL" description="COM_CORKWALL_FIELD_REGION_LABEL_DESC" showon="params.purpose:area,all" maxlength="50" filter="string" />
+		<field name="events" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_EVENTS" description="COM_CORKWALL_FIELD_EVENTS_DESC" showon="params.purpose:area,all" default="0" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
-		<field name="show_author" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_SHOW_AUTHOR" default="1" filter="integer">
-			<option value="0">JNO</option>
-			<option value="1">JYES</option>
+		<fields name="params">
+			<field name="jem" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_JEM" description="COM_CORKWALL_FIELD_JEM_DESC" showon=".events:1[AND]purpose:area,all" default="0" filter="integer">
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+			<field name="jem_categories" type="jemcategories" multiple="true" layout="joomla.form.field.list-fancy-select" label="COM_CORKWALL_FIELD_JEM_CATEGORIES" description="COM_CORKWALL_FIELD_JEM_CATEGORIES_DESC" showon="jem:1[AND].events:1[AND]purpose:area,all" filter="intarray" />
+		</fields>
+	</fieldset>
+	<fieldset name="map">
+		<field name="map_type" type="list" label="COM_CORKWALL_FIELD_MAP_TYPE" description="COM_CORKWALL_FIELD_MAP_TYPE_DESC" showon="params.purpose:area,all" validate="options">
+			<option value="">COM_CORKWALL_MAP_TYPE_NONE</option>
+			<option value="image">COM_CORKWALL_MAP_TYPE_IMAGE</option>
+			<option value="osm">COM_CORKWALL_MAP_TYPE_OSM</option>
 		</field>
+		<field name="map" type="media" types="images" label="COM_CORKWALL_FIELD_MAP" description="COM_CORKWALL_FIELD_MAP_DESC" showon="map_type:image[AND]params.purpose:area,all" />
+		<field name="places" type="places" map="map" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_PLACES_DESC" filter="raw" showon="map_type:image[AND]params.purpose:area,all" />
+		<field name="osm" type="places" label="COM_CORKWALL_FIELD_PLACES" description="COM_CORKWALL_FIELD_OSM_DESC" filter="raw" showon="map_type:osm[AND]params.purpose:area,all" />
+		<field name="own_marker" type="list" label="COM_CORKWALL_FIELD_OWN_MARKER" description="COM_CORKWALL_FIELD_OWN_MARKER_DESC" default="0" filter="uint" showon="map_type:osm[AND]params.purpose:area,all" validate="options">
+			<option value="0">COM_CORKWALL_OWN_MARKER_NO</option>
+			<option value="1">COM_CORKWALL_OWN_MARKER_ROUNDED</option>
+			<option value="2">COM_CORKWALL_OWN_MARKER_EXACT</option>
+		</field>
+	</fieldset>
+	<fieldset name="contact">
 		<fields name="params">
 			<field name="contacts" type="checkboxes" label="COM_CORKWALL_FIELD_CONTACTS" description="COM_CORKWALL_FIELD_CONTACTS_DESC" checked="name" validate="options" showon="purpose:bank,all">
 				<option value="name">COM_CORKWALL_CONTACT_NAME</option>
@@ -138,11 +192,11 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
+		</fields>
+	</fieldset>
+	<fieldset name="respond">
+		<fields name="params">
 			<field name="respond" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_RESPOND" description="COM_CORKWALL_FIELD_RESPOND_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
-				<option value="0">JNO</option>
-				<option value="1">JYES</option>
-			</field>
-			<field name="details" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_DETAILS" description="COM_CORKWALL_FIELD_DETAILS_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
@@ -150,18 +204,10 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="titles" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_TITLES" description="COM_CORKWALL_FIELD_TITLES_DESC" showon="purpose:requests,bank,all" default="0" filter="integer">
-				<option value="0">JNO</option>
-				<option value="1">JYES</option>
-			</field>
-			<field name="private" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE" description="COM_CORKWALL_FIELD_PRIVATE_DESC" showon="purpose!:simple" default="0" filter="integer">
-				<option value="0">JNO</option>
-				<option value="1">JYES</option>
-			</field>
-			<field name="private_password" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS" description="COM_CORKWALL_FIELD_PRIVATE_PASSWORDS_DESC" showon="private:1[AND]purpose!:simple" default="0" filter="integer">
-				<option value="0">JNO</option>
-				<option value="1">JYES</option>
-			</field>
+		</fields>
+	</fieldset>
+	<fieldset name="follow">
+		<fields name="params">
 			<field name="follow" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_FOLLOW" description="COM_CORKWALL_FIELD_FOLLOW_DESC" showon="purpose!:simple" default="0" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
@@ -170,21 +216,7 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-			<field name="max_text" type="list" label="COM_CORKWALL_FIELD_MAX_TEXT" showon="purpose:bank,all" default="500" filter="integer" validate="options">
-				<option value="500">500</option>
-				<option value="1000">1000</option>
-				<option value="2000">2000</option>
-			</field>
 		</fields>
-		<field name="photos" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_PHOTOS" description="COM_CORKWALL_FIELD_PHOTOS_DESC" showon="params.purpose!:simple" default="0" filter="integer">
-			<option value="0">JNO</option>
-			<option value="1">JYES</option>
-		</field>
-		<field name="reports" type="radio" layout="joomla.form.field.radio.switcher" label="COM_CORKWALL_FIELD_REPORTS" description="COM_CORKWALL_FIELD_REPORTS_DESC" default="1" filter="integer">
-			<option value="0">JNO</option>
-			<option value="1">JYES</option>
-		</field>
-		<field name="lifetime" type="number" label="COM_CORKWALL_FIELD_LIFETIME" description="COM_CORKWALL_FIELD_LIFETIME_DESC" default="0" min="0" max="3650" filter="uint" validate="number" />
 	</fieldset>
 	<fieldset name="limits">
 		<field name="per_page" type="number" label="COM_CORKWALL_FIELD_PER_PAGE" default="24" min="4" max="60" filter="uint" validate="number" />
