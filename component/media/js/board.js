@@ -314,3 +314,11 @@ document.querySelectorAll('[data-corkwall]').forEach((root) => {
   const target = wall?.querySelector('.is-target');
   if (target && notes && !root.classList.contains('is-columns')) notes.show(target, true);
 });
+
+// On a phone the filters would push the notes off the screen. Without this script they stay open.
+const narrow = matchMedia('(max-width: 40rem)');
+document.querySelectorAll('[data-corkwall-filters]').forEach((filters) => {
+  const fit = () => { filters.open = !narrow.matches || filters.dataset.corkwallFilters === 'used'; };
+  narrow.addEventListener('change', fit);
+  fit();
+});

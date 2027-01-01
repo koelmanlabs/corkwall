@@ -118,3 +118,47 @@ th > .corkwall-picture { width: 5rem; }
 .corkwall-private .form-control { max-width: 26rem; }
 .corkwall-private-hint { font-size: .85rem; }
 .corkwall-lock::before { content: "\1F512\FE0E" / ""; margin-inline-end: .35rem; }
+
+/* On a phone the filters are behind a button, see board.js. */
+.corkwall-filters { flex-basis: 100%; }
+.corkwall-filter-fields { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.corkwall-search .form-select { max-width: 100%; }
+@media (min-width: 40.01rem) { .corkwall-filters > summary { display: none; } }
+@media (max-width: 40rem) {
+  .corkwall-search > div:first-of-type { flex: 1; min-width: 0; }
+  .corkwall-search > div input { width: 100%; }
+  .corkwall-filters > summary { display: inline-block; }
+  .corkwall-filters[open] > summary { margin-bottom: .75rem; }
+  .corkwall-filter-fields > div { flex: 1 1 9rem; min-width: 0; }
+  .corkwall-filter-fields select { width: 100%; }
+}
+
+/* What a visitor can do with a note, on one line. */
+.corkwall-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; width: 100%; }
+.corkwall-links > * { margin: .35rem 0 0; font-size: .85rem; }
+.corkwall-links > details[open] { flex-basis: 100%; }
+.corkwall-links > .corkwall-report > summary { list-style: none; }
+.corkwall-links > .corkwall-report > summary::-webkit-details-marker { display: none; }
+.corkwall-title a { color: inherit; }
+
+/* The list of notes in the administrator. */
+.corkwall-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .9rem; }
+.corkwall-row > div { grid-column: 2; display: flex; flex-wrap: wrap; gap: .15rem .9rem; align-items: center; }
+.corkwall-row > div > a { flex-basis: 100%; }
+.corkwall-row > .corkwall-picture { margin: 0; grid-row: 1; }
+.corkwall-row .corkwall-picture img { height: 3.25rem; }
+.corkwall-row .corkwall-picture::before, .corkwall-row .corkwall-picture::after { content: none !important; }
+.corkwall-line { flex-basis: 100%; overflow: hidden; font-weight: 400; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+.corkwall-row :is(.corkwall-labels, .corkwall-event) { margin: 0; }
+.corkwall-row .corkwall-details { display: flex; flex-wrap: wrap; gap: 0 1rem; width: auto; margin: 0; }
+.corkwall-row .corkwall-details dt { min-width: 0; }
+.corkwall-row :is(.corkwall-event strong, .corkwall-place) { display: inline; }
+.corkwall-row .corkwall-day { display: inline-flex; gap: .3rem; width: auto; padding-inline: 0 .3rem; font-size: .75rem; }
+.corkwall-row .corkwall-day b { font-size: .8rem; }
+.corkwall-row .corkwall-day span { padding-inline: .3rem; }
+.corkwall-row .corkwall-event strong { margin-inline-end: .4rem; white-space: nowrap; }
+@media (max-width: 62rem) {
+  .corkwall-row { display: block; overflow-wrap: anywhere; }
+  .corkwall-row > .corkwall-picture { width: 4.5rem; margin-bottom: .35rem; }
+  .corkwall-row .corkwall-line { white-space: normal; }
+}

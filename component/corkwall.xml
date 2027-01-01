@@ -50,6 +50,7 @@
 			<menu link="option=com_corkwall&amp;view=notes">COM_CORKWALL_MENU_NOTES</menu>
 			<menu link="option=com_corkwall&amp;view=reports">COM_CORKWALL_MENU_REPORTS</menu>
 			<menu link="option=com_corkwall&amp;view=statistics">COM_CORKWALL_MENU_STATISTICS</menu>
+			<menu link="option=com_corkwall&amp;view=mails">COM_CORKWALL_MENU_MAILS</menu>
 		</submenu>
 		<files folder="admin">
 			<filename>access.xml</filename>

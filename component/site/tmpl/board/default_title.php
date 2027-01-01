@@ -9,6 +9,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 
 /** @var \KoelmanLabs\Component\Corkwall\Site\View\Board\HtmlView $this */
@@ -20,6 +21,11 @@ use KoelmanLabs\Component\Corkwall\Administrator\Helper\Labels;
 	<strong class="corkwall-status corkwall-fulfilled"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_FULFILLED')); ?></strong>
 <?php endif; ?>
 <?php if ($this->note->title !== '') : ?>
-	<?php $tag = $this->isSingle ? 'h1' : 'h2'; ?>
-	<<?php echo $tag; ?> class="corkwall-title"><?php echo $this->escape($this->note->title); ?></<?php echo $tag; ?>>
+	<?php $tag   = $this->isSingle ? 'h1' : 'h2'; ?>
+	<?php $title = $this->escape($this->note->title); ?>
+	<?php // A note on a wall opens on the wall. ?>
+	<?php if (!$this->isSingle && !$this->board->isWall()) : ?>
+		<?php $title = '<a href="' . Route::_(Labels::pageLink($this->note)) . '">' . $title . '</a>'; ?>
+	<?php endif; ?>
+	<<?php echo $tag; ?> class="corkwall-title"><?php echo $title; ?></<?php echo $tag; ?>>
 <?php endif; ?>

@@ -29,6 +29,7 @@ foreach ($this->filters as $name => $value) {
 	$filters .= '<input type="hidden" name="' . $name . '" value="' . $this->escape($value) . '">';
 }
 ?>
+<div class="corkwall-links">
 <?php if (!$this->isSingle) : ?>
 	<p class="corkwall-write corkwall-extra"><a href="<?php echo Route::_(Labels::pageLink($this->note)); ?>"><?php echo Text::_('COM_CORKWALL_PAGE'); ?><span class="visually-hidden">: <?php echo $this->escape(Labels::summary($this->note)); ?></span></a></p>
 <?php endif; ?>
@@ -55,6 +56,24 @@ foreach ($this->filters as $name => $value) {
 		</form>
 	</details>
 <?php endif; ?>
+<?php if ($this->note->isReported) : ?>
+	<p class="corkwall-report"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORTED')); ?></p>
+<?php elseif ($this->note->canReport) : ?>
+	<details class="corkwall-report corkwall-extra">
+		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>
+		<form action="<?php echo $this->action; ?>" method="post">
+			<label for="corkwall-reason-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_REPORT_REASON'); ?></label>
+			<input type="text" id="corkwall-reason-<?php echo (int) $this->note->id; ?>" name="reason" maxlength="200" class="form-control form-control-sm">
+			<button type="submit" name="task" value="note.report" class="btn btn-secondary btn-sm"><?php echo Text::_('COM_CORKWALL_REPORT_SEND'); ?></button>
+			<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
+			<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
+			<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
+			<?php echo $filters; ?>
+			<?php echo HTMLHelper::_('form.token'); ?>
+		</form>
+	</details>
+<?php endif; ?>
+</div>
 <?php if ($this->note->canDelete || $this->note->canRenew || $this->note->canEdit || $this->note->canRepeat || $this->note->canFulfil || $this->note->canFeature || (!$this->note->state && $this->canModerate)) : ?>
 	<form action="<?php echo $this->action; ?>" method="post" class="corkwall-actions">
 		<?php if (!$this->note->state && $this->canModerate) : ?>
@@ -102,21 +121,4 @@ foreach ($this->filters as $name => $value) {
 		<?php echo $filters; ?>
 		<?php echo HTMLHelper::_('form.token'); ?>
 	</form>
-<?php endif; ?>
-<?php if ($this->note->isReported) : ?>
-	<p class="corkwall-report"><?php echo Text::_(Labels::key($this->board, 'COM_CORKWALL_REPORTED')); ?></p>
-<?php elseif ($this->note->canReport) : ?>
-	<details class="corkwall-report corkwall-extra">
-		<summary><?php echo Text::_('COM_CORKWALL_REPORT'); ?></summary>
-		<form action="<?php echo $this->action; ?>" method="post">
-			<label for="corkwall-reason-<?php echo (int) $this->note->id; ?>"><?php echo Text::_('COM_CORKWALL_REPORT_REASON'); ?></label>
-			<input type="text" id="corkwall-reason-<?php echo (int) $this->note->id; ?>" name="reason" maxlength="200" class="form-control form-control-sm">
-			<button type="submit" name="task" value="note.report" class="btn btn-secondary btn-sm"><?php echo Text::_('COM_CORKWALL_REPORT_SEND'); ?></button>
-			<input type="hidden" name="id" value="<?php echo (int) $this->note->id; ?>">
-			<input type="hidden" name="board_id" value="<?php echo (int) $this->board->id; ?>">
-			<input type="hidden" name="start" value="<?php echo (int) $this->pagination->limitstart; ?>">
-			<?php echo $filters; ?>
-			<?php echo HTMLHelper::_('form.token'); ?>
-		</form>
-	</details>
 <?php endif; ?>

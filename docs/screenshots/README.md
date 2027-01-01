@@ -2,7 +2,7 @@
 
 [Back to the main page](../../README.md)
 
-The pictures show CorkWall 1.11.0 on Joomla 6, with the standard template Cassiopeia and with invented names and notes. Most boards come from the [example of a community centre](../../README.md#example-community-centre), which you can load on your own site. Some functions in the pictures are off by default. Select a picture to see it in full size.
+The pictures show CorkWall 1.11.0 on Joomla 6, with the standard template Cassiopeia and with invented names and notes. Some pictures already show small changes that come after 1.11.0. Most boards come from the [example of a community centre](../../README.md#example-community-centre), which you can load on your own site. Some functions in the pictures are off by default. Select a picture to see it in full size.
 
 **For visitors and members:** [Cork board](#cork-board) · [Reading a note](#reading-a-note) · [New note](#new-note) · [Own style](#own-style) · [Activities and a map](#activities-and-a-map) · [Requests](#requests) · [Private details](#private-details) · [On a phone](#on-a-phone)  
 **For administrators:** [Dashboard](#dashboard) · [Settings of a board](#settings-of-a-board) · [House style](#house-style) · [Mail templates](#mail-templates)

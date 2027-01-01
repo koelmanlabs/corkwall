@@ -29,3 +29,4 @@
 .corkwall-single .corkwall-text { font-size: 1.1rem; }
 .corkwall-single .corkwall-picture img { max-height: 32rem; object-fit: contain; }
 .corkwall-single .corkwall-meta { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: .75rem 0 0; font-size: .875rem; }
+.corkwall-message-head > .corkwall-favourite:not(time + *) { margin-inline-start: auto; }
