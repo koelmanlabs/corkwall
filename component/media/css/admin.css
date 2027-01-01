@@ -13,10 +13,11 @@
 .cw-number { text-align: end; font-variant-numeric: tabular-nums; }
 .cw-note { margin: .6rem 0 0; color: var(--cw-muted); font-size: .88rem; }
 
-.cw-brand { display: flex; gap: 1rem 1.4rem; align-items: center; }
-.cw-brand h2 { font-size: 1.7rem; }
+.cw-brand { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
 .cw-brand p { margin: 0; color: var(--cw-muted); }
-.cw-logo { display: grid; flex: none; place-items: center; width: 64px; height: 64px; margin: 0; border-radius: 14px; background: #b9834f; color: #fff; font-size: 1.8rem; }
+.cw-logo { display: block; margin-inline-start: -5px; width: 231px; max-width: 100%; height: auto; }
+.cw-logo-dark, [data-bs-theme="dark"] .cw-logo-light { display: none; }
+[data-bs-theme="dark"] .cw-logo-dark { display: block; }
 
 .cw-columns { display: grid; gap: 1.25rem; }
 .cw-tasks { margin: .6rem 0 0; padding: 0; list-style: none; }
