@@ -2,6 +2,10 @@
 
 **Noticeboard for Joomla**
 
+<a href="docs/screenshots/README.md"><img src="docs/screenshots/cork-board.webp" alt="A cork board in a wooden frame with eight colored notes, two of them polaroids with a picture" width="800"></a>
+
+[Download CorkWall](https://github.com/koelmanlabs/corkwall/releases/latest) · [Screenshots](docs/screenshots/README.md) · [Start](#start) · [Questions and bugs](https://github.com/koelmanlabs/corkwall/issues)
+
 A free message board for Joomla, for short notes. Each board uses one of three templates:
 
 - **Message board** (default): calm cards in columns, newest first.
@@ -9,6 +13,8 @@ A free message board for Joomla, for short notes. Each board uses one of three t
 - **Own style**: like the cork board, but you choose the colors, pattern, frame and font.
 
 All have pages, search and topics, so a busy board stays readable.
+
+See [all three, and the administrator, in the screenshots](docs/screenshots/README.md).
 
 ## Requirements
 
