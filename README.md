@@ -350,6 +350,8 @@ Joomla shows new versions in **System > Update > Extensions**. You can also inst
 
 `./build.sh` makes the packages and `pkg_corkwall-update.xml` in `build/`.
 
+The [release checks](https://github.com/koelmanlabs/corkwall/actions/workflows/release-checks.yml) check PHP syntax, the packages and the update checksum. They also test a clean installation and an upgrade from 1.11.0 on Joomla 5.4 and 6 with MariaDB. The visibility test checks what guests and members can see on a board, in the module, in Smart Search and in RSS.
+
 For a new version, change `<version>` in `component/corkwall.xml`, build, and make a release on GitHub with the tag `v<version>`. Add all files in `build/`. Joomla sites read `pkg_corkwall-update.xml` from the latest release.
 
 ## Support
