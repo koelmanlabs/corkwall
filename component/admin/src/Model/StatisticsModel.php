@@ -76,10 +76,12 @@ class StatisticsModel extends BaseDatabaseModel
         $count   = static fn (string $condition, string $name): string => 'SUM(CASE WHEN ' . $condition . ' THEN 1 ELSE 0 END) AS ' . $db->quoteName($name);
         $boards  = $db->setQuery(
             $db->getQuery(true)
-                ->select($db->quoteName(['id', 'title', 'state', 'max_notes']))
-                ->from($db->quoteName('#__corkwall_boards'))
-                ->whereIn($db->quoteName('state'), [0, 1])
-                ->order($db->quoteName('title'))
+                ->select($db->quoteName(['b.id', 'b.title', 'b.state', 'b.max_notes', 'b.access']))
+                ->select($db->quoteName('v.title', 'access_title'))
+                ->from($db->quoteName('#__corkwall_boards', 'b'))
+                ->join('LEFT', $db->quoteName('#__viewlevels', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('b.access'))
+                ->whereIn($db->quoteName('b.state'), [0, 1])
+                ->order($db->quoteName('b.title'))
         )->loadObjectList('id');
         $figures = $db->setQuery(
             $db->getQuery(true)

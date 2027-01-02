@@ -25,7 +25,7 @@ class HtmlView extends BaseHtmlView
 {
     private const MAX_BOARDS = 10;
 
-    /** @var array<int, array{number: int, icon: string, type: string, title: string, text: string, link: string}> */
+    /** @var array<int, array{number: int, icon: string, type: string, title: string, text: string, link: string, action: string}> */
     protected $tasks = [];
 
     /** @var array<string, int> Date (Y-m-d) => number of notes */
@@ -35,6 +35,10 @@ class HtmlView extends BaseHtmlView
     protected $boards = [];
 
     protected $boardCount = 0;
+
+    protected bool $mayCreateMenuItem = false;
+
+    protected array $boardsWithMenuItem = [];
 
     /** @var array<int, array{icon: string, title: string, text: string, link: string}> */
     protected $pages = [];
@@ -49,6 +53,8 @@ class HtmlView extends BaseHtmlView
 
         $this->boardCount = \count($boards);
         $this->days       = $model->getPlaced();
+        $this->mayCreateMenuItem = $boards && $model->getMenuForNewItem() !== null;
+        $this->boardsWithMenuItem = $this->mayCreateMenuItem ? $model->getBoardsWithMenuItem() : [];
 
         foreach (\array_slice($model->getPerBoard(), 0, self::MAX_BOARDS, true) as $id => $number) {
             $boards[$id]->placed = $number;
@@ -115,12 +121,11 @@ class HtmlView extends BaseHtmlView
             }
         }
 
-        // A new board is on the site only after somebody makes a menu item for it.
         if (
             array_filter($boards, static fn (object $board): bool => (int) $board->state === 1)
-            && $user->authorise('core.create', 'com_menus') && !$this->getModel()->isReachable()
+            && $this->mayCreateMenuItem && !$this->getModel()->isReachable()
         ) {
-            $this->addTask('NO_MENU', '', 'index.php?option=com_menus&task=item.add&client_id=0', 0, 'link');
+            $this->addTask('NO_MENU', '', 'index.php?option=com_corkwall&view=dashboard#cw-boards', 0, 'link');
         }
 
         // Only somebody who may change the options and the tasks can do something about this.
@@ -129,7 +134,8 @@ class HtmlView extends BaseHtmlView
         }
 
         if (!$boards && $user->authorise('core.create', 'com_corkwall') && $user->authorise('core.edit.state', 'com_corkwall')) {
-            $this->addTask('FIRST', '', 'task=board.add', 0, 'plus');
+            $return = rawurlencode(base64_encode('index.php?option=com_corkwall&view=dashboard#cw-boards'));
+            $this->addTask('FIRST', '', 'task=board.add&return=' . $return, 0, 'plus', action: 'COM_CORKWALL_BOARD_NEW');
         } elseif (!$boards) {
             $this->addTask('NO_BOARDS', '', '', 0, 'info-circle');
         } elseif (!$this->tasks) {
@@ -144,7 +150,15 @@ class HtmlView extends BaseHtmlView
     }
 
     /** @param  string  $name  COM_CORKWALL_TASK_<NAME> and _DESC, where %s is the value */
-    private function addTask(string $name, string $value, string $link, int $number, string $icon = '', string $type = 'alert'): void
+    private function addTask(
+        string $name,
+        string $value,
+        string $link,
+        int $number,
+        string $icon = '',
+        string $type = 'alert',
+        string $action = 'COM_CORKWALL_DASHBOARD_OPEN'
+    ): void
     {
         $key = 'COM_CORKWALL_TASK_' . $name;
 
@@ -155,6 +169,7 @@ class HtmlView extends BaseHtmlView
             'title'  => Text::_($number === 1 ? $key . '_1' : $key),
             'text'   => Text::sprintf($key . '_DESC', $value),
             'link'   => $link === '' || str_starts_with($link, 'index.php') ? $link : 'index.php?option=com_corkwall&' . $link,
+            'action' => $action,
         ];
     }
 

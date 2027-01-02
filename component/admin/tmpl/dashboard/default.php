@@ -37,7 +37,7 @@ foreach ($this->days as $date => $number) {
 						<span class="cw-round cw-<?php echo $task['type']; ?>"><?php if ($task['number']) : ?><?php echo $task['number']; ?><?php else : ?><span class="icon-<?php echo $task['icon']; ?>" aria-hidden="true"></span><?php endif; ?></span>
 						<div><strong><?php echo $this->escape($task['title']); ?></strong><small><?php echo $this->escape($task['text']); ?></small></div>
 						<?php if ($task['link'] !== '') : ?>
-							<a class="btn btn-secondary" href="<?php echo Route::_($task['link']); ?>"><?php echo Text::_('COM_CORKWALL_DASHBOARD_OPEN'); ?><span class="visually-hidden">: <?php echo $this->escape($task['title']); ?></span></a>
+							<a class="btn btn-secondary" href="<?php echo Route::_($task['link']); ?>"><?php echo Text::_($task['action']); ?><span class="visually-hidden">: <?php echo $this->escape($task['title']); ?></span></a>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
@@ -57,6 +57,7 @@ foreach ($this->days as $date => $number) {
 	</div>
 
 	<?php if ($this->boards) : ?>
+		<?php $viewLevels = $this->getCurrentUser()->getAuthorisedViewLevels(); ?>
 		<section class="cw-card" aria-labelledby="cw-boards">
 			<h2 id="cw-boards"><?php echo Text::_('COM_CORKWALL_DASHBOARD_ACTIVE'); ?></h2>
 			<table class="table">
@@ -66,6 +67,7 @@ foreach ($this->days as $date => $number) {
 						<th scope="col" class="cw-number"><?php echo Text::_('COM_CORKWALL_DASHBOARD_NEW'); ?></th>
 						<th scope="col" class="cw-number"><?php echo Text::_('COM_CORKWALL_DASHBOARD_VISIBLE'); ?></th>
 						<th scope="col" class="cw-number d-none d-md-table-cell"><?php echo Text::_('COM_CORKWALL_DASHBOARD_LAST'); ?></th>
+						<th scope="col"><?php echo Text::_('COM_CORKWALL_DASHBOARD_BOARD_ON_SITE'); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -76,10 +78,29 @@ foreach ($this->days as $date => $number) {
 								<?php if (!(int) $board->state) : ?>
 									<span class="badge bg-secondary"><?php echo Text::_('JUNPUBLISHED'); ?></span>
 								<?php endif; ?>
+								<?php if ($board->access_title) : ?>
+									<small class="d-block fw-normal"><?php echo $this->escape($board->access_title); ?></small>
+								<?php endif; ?>
 							</th>
 							<td class="cw-number"><?php echo $board->placed; ?></td>
 							<td class="cw-number"><?php echo $board->visible; ?></td>
 							<td class="cw-number d-none d-md-table-cell"><?php echo $board->last_created ? HTMLHelper::_('date', $board->last_created, Text::_('DATE_FORMAT_LC4')) : '–'; ?></td>
+							<td>
+								<?php if ((int) $board->state === 1) : ?>
+									<div class="d-flex flex-wrap gap-2">
+										<?php if (\in_array((int) $board->access, $viewLevels, true)) : ?>
+											<a class="btn btn-sm btn-secondary" href="<?php echo Route::link('site', 'index.php?option=com_corkwall&view=board&id=' . (int) $board->id); ?>" target="_blank" rel="noopener"><?php echo Text::_('COM_CORKWALL_DASHBOARD_VIEW_BOARD'); ?><span class="visually-hidden">: <?php echo $this->escape($board->title); ?></span></a>
+										<?php endif; ?>
+										<?php if ($this->mayCreateMenuItem && empty($this->boardsWithMenuItem[(int) $board->id])) : ?>
+											<form action="<?php echo Route::_('index.php?option=com_corkwall&task=board.menuItem'); ?>" method="post">
+												<input type="hidden" name="board_id" value="<?php echo (int) $board->id; ?>">
+												<button type="submit" class="btn btn-sm btn-secondary"><?php echo Text::_('COM_CORKWALL_DASHBOARD_CREATE_MENU_ITEM'); ?><span class="visually-hidden">: <?php echo $this->escape($board->title); ?></span></button>
+												<?php echo HTMLHelper::_('form.token'); ?>
+											</form>
+										<?php endif; ?>
+									</div>
+								<?php endif; ?>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
