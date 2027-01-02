@@ -105,7 +105,46 @@ class NoteTable extends Table
     /** Changes when the author changes the note, so nobody approves something else than what the page showed. */
     public static function getVersion(object $note): string
     {
-        return md5(json_encode(array_map(static fn (string $field): string => (string) $note->$field, [...self::CONTENT, 'photo'])));
+        return md5(json_encode(array_map(static fn (string $field): string => (string) $note->$field, ['board_id', ...self::CONTENT, 'photo'])));
+    }
+
+    /** Reads and locks the latest rows until the caller's transaction ends. */
+    public static function lockRows(DatabaseInterface $db, array $ids): array
+    {
+        $ids = implode(',', array_map('intval', $ids));
+        $id  = $db->quoteName('id');
+        $db->setQuery('SELECT * FROM ' . $db->quoteName('#__corkwall_notes') . " WHERE $id IN ($ids) ORDER BY $id FOR UPDATE");
+
+        return $db->loadObjectList('id');
+    }
+
+    /** Keeps the version check and publication together and reindexes only committed changes. */
+    public static function withLockedRows(DatabaseInterface $db, array $ids, \Closure $change): mixed
+    {
+        $db->transactionStart();
+        Search::hold();
+
+        try {
+            $result = $change(self::lockRows($db, $ids));
+
+            if ($result === false) {
+                $db->transactionRollback();
+                Search::cancel();
+
+                return false;
+            }
+
+            $db->transactionCommit();
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+            Search::cancel();
+
+            throw $e;
+        }
+
+        Search::release();
+
+        return $result;
     }
 
     /** Puts a note that waited on the board. Its lifetime starts now. */
@@ -113,7 +152,9 @@ class NoteTable extends Table
     {
         $this->state        = 1;
         $this->publish_down = $this->getExpiry($board) ?? $this->publish_down;
-        $this->store(true);
+        if (!$this->store(true)) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_RECORD'));
+        }
     }
 
     /** When this note disappears if it is on the board from now on, or null. A note with a day stays until the end of that day. */

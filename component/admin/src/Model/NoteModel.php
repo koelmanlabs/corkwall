@@ -153,7 +153,8 @@ class NoteModel extends AdminModel
         $this->protectPrivate((int) $this->getState($this->getName() . '.id'), $current);
 
         // A date that the administrator chose in the form stays.
-        $this->approve($waited, \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down']);
+        $keepDate = \array_key_exists('publish_down', $data) && (string) $current->publish_down !== (string) $data['publish_down'];
+        $this->notifyApproved($this->completeApproval($waited, $keepDate));
         $this->tellRemoved($shown);
         $this->tellRelay((int) $this->getState($this->getName() . '.id'), $current);
 
@@ -287,15 +288,67 @@ class NoteModel extends AdminModel
 
     public function publish(&$pks, $value = 1)
     {
-        $waited = $value === 1 ? $this->getWaiting((array) $pks) : [];
-        $shown  = $value === -2 ? $this->getCurrent((array) $pks) : [];
+        if ((int) $value === 1 && $pks) {
+            return $this->publishReviewed($pks);
+        }
+
+        $shown = $value === -2 ? $this->getCurrent((array) $pks) : [];
 
         if (!parent::publish($pks, $value)) {
             return false;
         }
 
-        $this->approve($waited);
         $this->tellRemoved($shown);
+
+        return true;
+    }
+
+    private function publishReviewed(&$pks): bool
+    {
+        $app      = Factory::getApplication();
+        $versions = $app->getInput()->post->get('note_version', [], 'array');
+        $ids      = array_values(array_unique(array_map('intval', (array) $pks)));
+        $skipped  = [];
+
+        $approved = NoteTable::withLockedRows($this->getDatabase(), $ids, function (array $notes) use ($ids, $versions, &$pks, &$skipped) {
+            $pks    = [];
+            $waited = [];
+
+            foreach ($ids as $id) {
+                $note    = $notes[$id] ?? null;
+                $version = $versions[$id] ?? null;
+
+                if (!$note || ((int) $note->state === 0 && $version !== NoteTable::getVersion($note))
+                    || ($version !== null && !\in_array((int) $note->state, [0, 1], true))) {
+                    $skipped[] = $id;
+                    continue;
+                }
+
+                $pks[] = $id;
+
+                if ((int) $note->state === 0) {
+                    $waited[] = $id;
+                }
+            }
+
+            if ($pks && !parent::publish($pks, 1)) {
+                return false;
+            }
+
+            return $this->completeApproval(array_intersect($waited, $pks));
+        });
+
+        if ($skipped) {
+            $app->enqueueMessage(Text::sprintf('COM_CORKWALL_NOTES_REVIEW_AGAIN', implode(', ', $skipped)), 'warning');
+        }
+
+        if ($approved === false) {
+            $pks = [];
+
+            return false;
+        }
+
+        $this->notifyApproved($approved);
 
         return true;
     }
@@ -368,10 +421,10 @@ class NoteModel extends AdminModel
         return $db->setQuery($query)->loadColumn();
     }
 
-    /** The lifetime of notes that waited and are published now starts, and their authors hear about it. */
-    private function approve(array $ids, bool $keepDate = false): void
+    /** The lifetime of notes that waited and are published now starts. */
+    private function completeApproval(array $ids, bool $keepDate = false): array
     {
-        $notices = new Notices($this->getDatabase());
+        $approved = [];
 
         foreach ($ids as $id) {
             $note  = $this->getTable();
@@ -387,8 +440,19 @@ class NoteModel extends AdminModel
 
             // With a date in the past, the note is not on the board.
             if (!$note->publish_down || $note->publish_down > Factory::getDate()->toSql()) {
-                $notices->approved($board, $note);
+                $approved[] = [$board, $note];
             }
+        }
+
+        return $approved;
+    }
+
+    private function notifyApproved(array $approved): void
+    {
+        $notices = new Notices($this->getDatabase());
+
+        foreach ($approved as [$board, $note]) {
+            $notices->approved($board, $note);
         }
     }
 
